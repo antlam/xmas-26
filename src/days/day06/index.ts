@@ -4,11 +4,12 @@ import type { DayContext } from '../types';
 import { fitBox, h } from '../../lib/dom';
 import { addToGallery } from '../../lib/gallery';
 import { sfx } from '../../lib/sound';
-import { load, save } from '../../lib/storage';
+import { save } from '../../lib/storage';
 import { toast } from '../../lib/ui';
 import { blowUp } from '../../lib/pixel';
 import { ICE, ICE_LIGHT, SNOW, mosaic, rng } from '../../lib/flat';
-import { COLORS, COLOR_NAMES, PET_STYLE_NAMES, SPRITE_H, SPRITE_W, STYLE_NAMES, drawElf, drawPet, type Outfit } from './elf';
+import { COLORS, COLOR_NAMES, PET_STYLE_NAMES, SPRITE_H, SPRITE_W, STYLE_NAMES, type Outfit } from './elf';
+import { KID, NAMES_KEY, OUTFITS_KEY as KEY, PET, familySprite as sprite, loadNames, loadOutfits } from './family';
 import './day06.css';
 import { type IconName, setLabel, withIcon } from '../../lib/icons';
 
@@ -28,8 +29,6 @@ const PET_PARTS: Record<Part, { label: string; icon: IconName }> = {
   shoes: { label: 'Collars', icon: 'bell' },
   extra: { label: 'Accessories', icon: 'gift' },
 };
-const KEY = 'day06.elves';
-const NAMES_KEY = 'day06.names'; // the names you type under the elves (kept in this browser only)
 
 const PX = 13; // one art pixel = 13 design pixels
 const ART_W = 64;
@@ -39,8 +38,6 @@ const STAGE_H = 640;
 const GROUND = 42; // first row of snowy ground
 const TOP = GROUND - SPRITE_H; // sprites stand with their outline on the ground
 const ORIGINS = [0, 16, 32, 48]; // left column of each character
-const PET = 3; // the fourth one is the family pet (a dog or a cat)
-const KID = 2; // the third one is the kid: a shorter elf
 const centreX = (i: number) => (ORIGINS[i] + SPRITE_W / 2) * PX;
 
 /** Which rows of the sprite each part's preview shows. */
@@ -48,22 +45,13 @@ const CROP: Record<Part, [number, number]> = { hat: [0, 10], ears: [5, 10], tuni
 const KID_CROP: Record<Part, [number, number]> = { hat: [3, 10], ears: [8, 10], tunic: [16, 8], shoes: [20, 6], extra: [10, 14] };
 const PET_CROP: Record<Part, [number, number]> = { hat: [4, 13], ears: [8, 18], tunic: [16, 10], shoes: [10, 13], extra: [12, 14] };
 
-const DEFAULTS: Outfit[] = [
-  { hat: { style: 0, color: 0 }, ears: { style: 0 }, tunic: { style: 1, color: 0 }, shoes: { style: 1, color: 3 }, extra: { style: 0, color: 0 } },
-  { hat: { style: 2, color: 1 }, ears: { style: 1 }, tunic: { style: 2, color: 1 }, shoes: { style: 0, color: 0 }, extra: { style: 0, color: 0 } },
-  { hat: { style: 1, color: 2 }, ears: { style: 2 }, tunic: { style: 0, color: 3 }, shoes: { style: 2, color: 0 }, extra: { style: 0, color: 0 } },
-  { hat: { style: 0, color: 0 }, ears: { style: 0 }, tunic: { style: 0, color: 1 }, shoes: { style: 0, color: 0 }, extra: { style: 0, color: 0 } },
-];
 
 let cleanup: (() => void) | null = null;
 
 export function mount(container: HTMLElement, ctx: DayContext) {
   const defaultNames = [...ctx.content.family.names, ctx.content.family.pet];
-  const savedNames = load<string[]>(NAMES_KEY, []);
-  const names = defaultNames.map((n, i) => savedNames[i] || n);
-
-  const saved = load<Outfit[]>(KEY, []);
-  const elves: Outfit[] = DEFAULTS.map((d, i) => ({ ...structuredClone(d), ...(saved[i] ?? {}) }));
+  const names = loadNames(defaultNames);
+  const elves: Outfit[] = loadOutfits();
   let who = 0;
   let part: Part = 'hat';
 
@@ -160,8 +148,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     mosaic(b, 0, GROUND - 4, ART_W, 4, 2, ICE_LIGHT, rand);
     mosaic(b, 0, GROUND, ART_W, ART_H - GROUND, 1, SNOW, rand);
   }
-
-  const sprite = (i: number, o: Outfit) => (i === PET ? drawPet(o) : drawElf(i, o, i === KID));
 
   function drawScene() {
     g.clearRect(0, 0, ART_W, ART_H);

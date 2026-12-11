@@ -2,12 +2,13 @@ import type { DayModule } from './types';
 
 type Loader = () => Promise<DayModule>;
 
-// Which game opens on which day. The folder names are the games' first
+// Which game opens on which day. Most folder names are the games' first
 // numbers (kept so saved progress and file names don't change); Elf Yourselves
-// moved to Day 1 so its characters can turn up in later games.
+// moved to Day 1 so its characters can turn up in later games, and Snowball
+// Toss took over Day 2.
 const loaders: Record<number, Loader> = {
   1: () => import('./day06/index.ts'), // Elf Yourselves
-  2: () => import('./day01/index.ts'), // String the Lights
+  2: () => import('./snowball/index.ts'), // Snowball Toss (String the Lights, in day01, is set aside)
   3: () => import('./day02/index.ts'), // Build a Snowman
   4: () => import('./day03/index.ts'), // Reindeer Catch
   5: () => import('./day04/index.ts'), // Gingerbread Icing

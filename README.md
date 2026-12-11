@@ -97,10 +97,10 @@ To use a different file name or format, change its path in `assets.json`.
 All positions are in the house picture's own pixels (1600×1000):
 
 - `doors`: the 12 things you click on the home screen (`x`, `y`, `w`, `h`): Day 1
-  is the present in the yard by the snowman, 2 the left window, 3 the snowman,
+  is the present in the yard by the snowman, 2 (Snowball Toss) the left window, 3 the snowman,
   4 the tree, 5 the right window, 6-9 presents on the roof, 10 and 11 presents
   in the yard, and 12 the front door.
-- `lightPoints`: the dots you click on Day 2 to hang lights. Keep the `id`s
+- `lightPoints`: the dots for String the Lights (`src/days/day01`, not on any day right now). Keep the `id`s
   stable once lights are saved, or saved strands will lose those points.
 - `rooms`: Day 10's rooms; `hit` is the clickable area and `windows` are the
   panes that glow when the room is lit.
@@ -123,7 +123,9 @@ All positions are in the house picture's own pixels (1600×1000):
 - `src/days/dayNN/index.ts`: each game exports `mount(container, ctx)` and
   `unmount()`. `src/days/registry.ts` says which game opens on which day. The
   folder numbers are the games' original days and no longer match for Days 1-6:
-  Day 1 is `day06` (Elf Yourselves), then `day01`-`day05` are Days 2-6. The
+  Day 1 is `day06` (Elf Yourselves), Day 2 is `snowball` (Snowball Toss, which
+  uses the Day 1 elves via `src/days/day06/family.ts`), and `day02`-`day05` are
+  Days 3-6. String the Lights (`day01`) is set aside, not on any day. The
   folders and save keys kept their names so nothing saved is lost.
   Days not built yet show a "still being wrapped" placeholder in preview.
 - `src/engine/`: shared retro arcade engine for Days 4, 6 and 11
