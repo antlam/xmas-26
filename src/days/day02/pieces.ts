@@ -25,6 +25,7 @@ export const PAL: Record<string, string> = {
   l: '#5fa35a',
   v: '#b47de0',
   B: '#6fb6e8',
+  N: '#34407e',
 };
 
 export interface Piece {
@@ -109,13 +110,13 @@ export const PIECES: Piece[] = [
   { id: 'button3', label: 'button', at: [54, 25], z: 4, tray: [72, 276], rows: BUTTON },
   // Unicorn and fairy extras: optional, for decorating.
   { id: 'horn', label: 'unicorn horn', at: [54, 5], z: 6, tray: [184, 276], rows: ['.Y.', '.P.', 'YYY', 'PYY', 'YYP', 'YYY'] },
-  { id: 'mane', label: 'rainbow mane', at: [49, 11], z: 6, tray: [296, 276], rows: ['rr.', 'OOr', 'yyO', 'ggy', 'BBg', 'vvB', '.vv'] },
+  { id: 'tutu', label: 'rainbow dress', at: [49, 21], z: 5, tray: [296, 276], rows: ['..rrrrrrrrr..', '.yyyyyyyyyyy.', 'BBBBBBBBBBBBB', 'v.v.v.v.v.v.v'] },
   { id: 'wings', label: 'fairy wings', at: [43, 13], z: -1, tray: [408, 276], rows: ['.CCCC...............CCCC.', 'CPPppCC...........CCppPPC', 'CPPpppcCC.......CCcpppPPC', 'CPpppcccCC.....CCcccpppPC', '.CPppccccCCC.CCCccccppPC.', '..CCppccccCC.CCccccppCC..', '....CCCCCCcC.CcCCCCCC....', '....CPpccC.....CccpPC....', '....CPpcC.......CcpPC....', '.....CCC.........CCC.....'] },
   { id: 'wand', label: 'magic wand', at: [63, 10], z: 8, tray: [520, 276], rows: ['...Y.', '..YYY', '..wY.', '.w...', 'w....'] },
   { id: 'tiara', label: 'tiara', at: [52, 9], z: 8, tray: [72, 380], rows: ['...P...', 'Y.YYY.Y', 'YYYYYYY'] },
   { id: 'flowers', label: 'flower crown', at: [52, 10], z: 8, tray: [184, 380], rows: ['.PlYlP.', 'lllllll'] },
-  { id: 'star', label: 'gold star', at: [53, 3], z: 8, tray: [296, 380], rows: ['..Y..', 'YYYYY', '.YYY.', '.Y.Y.'] },
-  { id: 'rainbow', label: 'rainbow', at: [43, 9], z: 1, tray: [408, 380], rows: ['..rrrrr..', '.rOOOOOr.', 'rOyyyyyOr', 'rOy...yOr', 'rOy...yOr'] },
+  { id: 'cape', label: 'starry cape', at: [46, 16], z: -2, tray: [296, 380], rows: ['....NNNNNNNNNNN....', '...NNNNNNNNNNNNN...', '...NNNNNNNNNNNNN...', '..NNNNNNNNNNNNNNN..', '..NYNNNNNNNNNNNYN..', '..NNNNNNNNNNNNNNN..', '.NYNNNNNNNNNNNNNYN.', '.NNNNNNNNNNNNNNNNN.', '.NYNNNNNNNNNNNNNYN.', 'NNNNNNNNNNNNNNNNNNN', 'NNNNNNNNNNNNNNNNNNN', 'NYNNYNNNNNNNNNYNNYN', 'NNNNNNNNNNNNNNNNNNN'] },
+  { id: 'sled', label: 'rainbow sled', at: [46, 28], z: 9, tray: [408, 380], rows: ['.................YY.', 'rrrrrrrrrrrrrrrr..Y.', 'yyyyyyyyyyyyyyyy..Y.', 'BBBBBBBBBBBBBBBB.Y..', '..Y.........Y..Y....', 'YYYYYYYYYYYYYYYY....'] },
 ];
 
 /** The snowglobe, in art pixels: the glass circle and the snow floor inside it. */
