@@ -51,7 +51,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   box.append(...backdrop());
   const snow = snowfall(ctx.reducedMotion);
   box.append(snow.el, glassShine());
-  const bubble = h('div', { class: 'speech', 'aria-live': 'polite' });
+  const bubble = h('div', { class: 'speech', 'aria-live': 'polite', title: 'Click to close' });
   const again = h('button', { class: 'btn primary', type: 'button' }, withIcon('smile', 'Say something else!'));
   const reset = h('button', { class: 'btn', type: 'button' }, withIcon('snowman', 'Build again'));
   const shake = h('button', { class: 'btn', type: 'button' }, withIcon('snowflake', 'Shake the globe'));
@@ -205,15 +205,28 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     void bubble.offsetWidth;
     bubble.classList.add('show');
     sfx.silly();
+    // It goes away by itself after a few seconds, or with a click.
+    clearTimeout(hideTimer);
+    hideTimer = window.setTimeout(hideBubble, 4500);
   }
+  let hideTimer = 0;
+  function hideBubble() {
+    clearTimeout(hideTimer);
+    bubble.classList.remove('show');
+  }
+  bubble.addEventListener('click', hideBubble);
 
   // No ending: keep decorating as long as you like. Once all three snowballs
   // are out he starts talking, and the day quietly counts as done.
+  let talked = false;
   function update(justPlaced: boolean) {
     const built = CORE.every((id) => spots.has(id));
     again.hidden = !built;
-    if (!built) bubble.classList.remove('show');
-    else if (justPlaced && !bubble.classList.contains('show')) talk();
+    if (!built) hideBubble();
+    else if (justPlaced && !talked) {
+      talked = true; // he says hello once; after that, only when asked
+      talk();
+    }
     if (built) ctx.complete({ quiet: true });
   }
 
@@ -227,6 +240,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   });
   reset.addEventListener('click', () => {
     spots.clear();
+    talked = false;
     persist();
     PIECES.forEach(home);
     sfx.click();
@@ -236,6 +250,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   update(false);
   cleanup = () => {
     snow.stop();
+    clearTimeout(hideTimer);
     fit.destroy();
   };
 }
