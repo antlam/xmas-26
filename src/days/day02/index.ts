@@ -16,7 +16,6 @@ const H = 660;
 const ART_W = Math.ceil(W / PX);
 const ART_H = Math.ceil(H / PX);
 
-const PRAISE = ['Great!', 'Perfect!', 'Brrr-illiant!', 'Snow good!', 'Yay!', 'Super!'];
 let cleanup: (() => void) | null = null;
 
 type Spot = [number, number]; // top-left, in art pixels
@@ -175,15 +174,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     });
   }
 
-  function praise(p: Piece) {
-    const at = spots.get(p.id)!;
-    const el = h('div', { class: 'praise', text: pick(PRAISE) });
-    el.style.left = `${at[0] * PX + size(p).w / 2}px`;
-    el.style.top = `${at[1] * PX - 30}px`;
-    box.appendChild(el);
-    setTimeout(() => el.remove(), 1100);
-  }
-
   function drop(p: Piece, at: Spot) {
     const isNew = !spots.has(p.id);
     spots.set(p.id, at);
@@ -191,7 +181,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     home(p);
     sfx.pop();
     if (isNew) {
-      praise(p);
       update(true);
     }
   }
