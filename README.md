@@ -54,12 +54,13 @@ All text lives in `src/data/content.json`:
 
 | Key | What it is |
 | --- | --- |
-| `family.names` | First names of the three of us |
+| `family.names`, `family.pet` | Names (or initials) of the three of us, and the pet, for Day 6 |
 | `home` | Home-screen headline messages |
 | `days."1"` … `days."12"` | Each day's `title`, `message` (shown at the top and read aloud) and `activity` ("Tonight's family activity") |
 | `snowmanLines` | Silly things the Day 2 snowman says |
 | `reindeerNames`, `reindeerCheers` | Day 3 reindeer names and end-of-game cheers |
 | `roomMoments` | Day 10: the family moment shown in each room |
+| `spelling` | Day 11: the `easy` and `tricky` word lists, `roundSize`, `cheers` and the `done` line. Each word needs a picture in `src/days/day11/sprites.ts` (others show a present) |
 | `holoCards`, `secretCard` | Day 12 trading cards: name, title, stats, flavour text |
 
 ## Add art
@@ -88,7 +89,6 @@ characters **facing right**.
 | `day05-snowman.png`, `day05-ice.png`, `day05-snowball.png`, `day05-presents.png`, `day05-candy-cane-fence.png` | Snow Day Dash obstacles |
 | `day05-cookie.png`, `day05-santa-house.png` | Snow Day Dash collectible and finish line |
 | `day06-face-1.png`, `day06-face-2.png`, `day06-face-3.png` | Faces for the three elves, in the same order as `family.names` (cropped to a circle, so draw the face filling a square) |
-| `day11-sleigh.png`, `day11-present.png`, `day11-cookie.png`, `day11-star.png`, `day11-bell.png`, `day11-cloud.png` | Santa's Night Flight sprites |
 | `day12-pack.png` | Foil booster pack |
 | `day12-card-1.png`, `day12-card-2.png`, `day12-card-3.png` | Card art for each family member (same order as `holoCards`) |
 | `day12-card-secret.png` | The secret "Merry Christmas" card |
@@ -106,7 +106,7 @@ All positions are in the house picture's own pixels (1600×1000):
   stable once lights are saved, or saved strands will lose those points.
 - `rooms`: Day 10's rooms; `hit` is the clickable area and `windows` are the
   panes that glow when the room is lit.
-- `chimney`: where Santa drops the last present on Day 11.
+- `chimney`: the top of the chimney (not used by any day right now).
 
 ## How it's built
 

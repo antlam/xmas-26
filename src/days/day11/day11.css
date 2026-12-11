@@ -1,0 +1,65 @@
+/* Day 11: Spelling Presents */
+.day11 { display: flex; padding: 10px; }
+.spell-stage {
+  position: relative; flex: 1; display: flex; flex-direction: column; align-items: center;
+  background: var(--pine); padding: 18px 28px 24px; gap: 14px;
+  box-shadow: 0 0 0 6px var(--ink);
+}
+
+.spell-bar { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+.spell-modes { display: flex; gap: 6px; }
+.spell-modes .btn { font-size: 20px; min-height: 46px; padding: 6px 18px; }
+.spell-modes .btn[aria-pressed='true'] { background: var(--butter); }
+.spell-presents { display: flex; gap: 10px; }
+.spell-present { display: grid; place-items: center; width: 44px; height: 44px; color: #ffffff33; }
+.spell-present .px-icon { width: 36px; height: 36px; }
+.spell-present.wrapped { color: var(--butter); animation: spell-pop 0.4s steps(3); }
+
+.spell-puzzle { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.spell-puzzle[hidden], .spell-end[hidden] { display: none; }
+.spell-pic { width: 176px; height: 176px; padding: 12px; background: #ffffff14; box-shadow: 0 0 0 4px #ffffff22; }
+.spell-pic canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.spell-pic.hop canvas { animation: spell-hop 0.6s steps(4) 2; }
+
+.spell-slots { display: flex; gap: 12px; }
+.spell-slot {
+  position: relative; display: grid; place-items: center; width: 72px; height: 84px;
+  background: var(--cream);
+  box-shadow: 0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink), -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink), inset 0 -6px 0 0 #0002;
+  font-family: var(--pixel); font-size: 40px;
+}
+.spell-slot .ghost { color: var(--ink); opacity: 0.18; }
+.spell-slot .letter { color: var(--berry); animation: spell-pop 0.25s steps(2); }
+.spell-slot.done { background: #fff8e4; }
+
+.spell-tiles { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; max-width: 760px; min-height: 76px; }
+.spell-tile {
+  width: 68px; height: 68px; border: 0; cursor: pointer;
+  background: var(--butter); color: var(--ink);
+  font-family: var(--pixel); font-size: 34px;
+  box-shadow: 0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink), -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink), inset 0 -6px 0 0 #0002, 0 10px 0 0 #0005;
+  transition: transform 0.08s steps(2);
+}
+.spell-tile:hover { transform: translateY(-3px); background: #f5d88a; }
+.spell-tile:focus-visible { outline: 4px solid var(--cream); outline-offset: 6px; }
+.spell-tile:disabled { visibility: hidden; }
+.spell-tile.shake { animation: spell-shake 0.35s steps(4); background: #e9a09a; }
+.spell-tile.wiggle { animation: spell-wiggle 0.5s steps(4) 3; background: #fff4c4; }
+
+.spell-tools { display: flex; gap: 10px; }
+.spell-tools .btn { font-size: 20px; min-height: 46px; }
+.spell-cheer { min-height: 34px; font-family: var(--pixel); font-size: 24px; color: var(--butter); text-shadow: 3px 3px 0 var(--ink); }
+
+.spell-end { display: flex; flex-direction: column; align-items: center; gap: 26px; margin-top: 30px; }
+.spell-end-title { font-family: var(--pixel); font-size: 28px; color: var(--cream); text-shadow: 4px 4px 0 var(--berry-deep); text-align: center; }
+.spell-end-words { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; max-width: 900px; }
+.spell-end-word { display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: var(--pixel); font-size: 18px; color: var(--cream); }
+.spell-end-word canvas { width: 88px; height: 88px; image-rendering: pixelated; }
+
+@keyframes spell-pop { from { transform: scale(0.4); } to { transform: scale(1); } }
+@keyframes spell-hop { 50% { transform: translateY(-16px); } }
+@keyframes spell-shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+@keyframes spell-wiggle { 25% { transform: rotate(-10deg) translateY(-4px); } 75% { transform: rotate(10deg) translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .spell-tile.shake, .spell-tile.wiggle, .spell-pic.hop canvas, .spell-present.wrapped, .spell-slot .letter { animation: none; }
+}

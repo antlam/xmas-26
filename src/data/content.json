@@ -63,8 +63,8 @@
       "activity": "Share your favourite memory from this year. Grown-ups go first!"
     },
     "11": {
-      "title": "Santa's Night Flight",
-      "message": "Fly Santa's sleigh over the town and drop presents down the chimneys!",
+      "title": "Spelling Presents",
+      "message": "Spell the Christmas words to wrap up a present for each one!",
       "activity": "Put out a snack for Santa and a carrot for the reindeer before bed."
     },
     "12": {
@@ -96,6 +96,13 @@
     "craft-room": "Remember the masterpiece we made together?",
     "kitchen": "Our best yummy thing we cooked this year!",
     "living-room": "Family movie night, all snuggled up."
+  },
+  "spelling": {
+    "easy": ["TREE", "STAR", "BELL", "SNOW", "GIFT", "HAT", "ELF", "SOCK", "SLED", "MOON"],
+    "tricky": ["CANDY", "SANTA", "COOKIE", "ANGEL", "WREATH", "TREE", "STAR", "BELL"],
+    "roundSize": 6,
+    "cheers": ["Great spelling!", "You did it!", "Super speller!", "Wow, well done!", "Yes! That's it!"],
+    "done": "You wrapped {n} presents! Super spelling!"
   },
   "holoCards": [
     {
