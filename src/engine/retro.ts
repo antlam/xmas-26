@@ -21,6 +21,8 @@ export interface RetroGameHooks {
   onEnd?(): void;
   /** Optional idle update on title / end screens (e.g. scenery drift). */
   idle?(dt: number): void;
+  /** End screen: a lighter dim and text at the top, to show off the scene behind. */
+  endShowcase?: boolean;
 }
 
 export interface RetroGameOpts {
@@ -172,18 +174,30 @@ export class RetroGame {
       return;
     }
 
-    g.fillStyle = '#0c1d12cc';
-    g.fillRect(0, 0, w, h);
+    const showcase = this.phase === 'ended' && hooks.endShowcase;
+    if (showcase) {
+      g.fillStyle = '#0c1d12cc';
+      g.fillRect(0, 0, w, 24 + hooks.endLines().length * 16);
+    } else {
+      g.fillStyle = '#0c1d12cc';
+      g.fillRect(0, 0, w, h);
+    }
     const lines = this.phase === 'title' ? hooks.titleLines() : hooks.endLines();
-    let y = h / 2 - lines.length * 9 - 10;
+    let y = showcase ? 10 : h / 2 - lines.length * 9 - 10;
     lines.forEach((line, i) => {
       const big = i === 0;
-      this.text(line, w / 2, y, big ? 16 : 8, big ? '#edc76a' : '#f6eedd', 'center');
+      this.text(line, w / 2, y, big ? Math.min(16, Math.floor((w - 24) / Math.max(1, line.length))) : 8, big ? '#edc76a' : '#f6eedd', 'center');
       y += big ? 26 : 16;
     });
     const blink = reducedMotion() || Math.floor(this.t * 2) % 2 === 0;
     const prompt = this.phase === 'title' ? 'PRESS SPACE TO START' : this.endTimer > 1.2 ? 'SPACE TO PLAY AGAIN' : '';
-    if (prompt && blink) this.text(prompt, w / 2, h - 34, 8, '#9cbf8a', 'center');
+    if (prompt && blink) {
+      if (showcase) {
+        g.fillStyle = '#0c1d12cc';
+        g.fillRect(0, h - 22, w, 22);
+      }
+      this.text(prompt, w / 2, showcase ? h - 15 : h - 34, 8, '#9cbf8a', 'center');
+    }
   }
 
   text(s: string, x: number, y: number, size: number, color: string, align: CanvasTextAlign) {

@@ -55,3 +55,42 @@ export function renderRooms(g: SVGGElement, lit: string[]) {
     }
   }
 }
+
+/**
+ * Paints the house with its Day 1 lights and Day 10 room glows into a canvas
+ * (w px wide). Used by Day 11's ending. Returns null if the art can't load.
+ */
+export async function houseSnapshot(w: number, lit: string[], drawLights: (g: SVGGElement) => void): Promise<HTMLCanvasElement | null> {
+  try {
+    const url = assetUrl('house');
+    if (!url) return null;
+    const blob = await (await fetch(url)).blob();
+    const dataUrl = await new Promise<string>((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result));
+      r.onerror = () => rej(r.error);
+      r.readAsDataURL(blob);
+    });
+    const view = createHouseView();
+    view.svg.querySelector('image')?.setAttribute('href', dataUrl);
+    view.svg.setAttribute('width', String(HOUSE_W));
+    view.svg.setAttribute('height', String(HOUSE_H));
+    svg('style', {}, view.svg).textContent = '.bulb-glow{opacity:.35}.room-pane{mix-blend-mode:screen}';
+    renderRooms(view.rooms, lit);
+    drawLights(view.lights);
+    const src = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(view.svg)], { type: 'image/svg+xml' }));
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = Math.round((w * HOUSE_H) / HOUSE_W);
+    const g = c.getContext('2d')!;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(src);
+    return c;
+  } catch {
+    return null;
+  }
+}

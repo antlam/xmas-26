@@ -6,7 +6,7 @@ import { h } from './lib/dom';
 import { isSoundOn, sfx } from './lib/sound';
 import { speak, stopSpeaking } from './lib/speech';
 import { isCompleted, markCompleted, markOpened } from './lib/storage';
-import { readButton, soundToggle } from './lib/ui';
+import { soundToggle } from './lib/ui';
 
 /** Builds the page around a day: title, message, tools, stage, activity card. Returns cleanup. */
 export function openDay(root: HTMLElement, day: number): () => void {
@@ -24,8 +24,7 @@ export function openDay(root: HTMLElement, day: number): () => void {
     activityText,
   ]);
   const keepPlaying = h('button', { class: 'btn', type: 'button', text: 'Keep playing' });
-  const readCard = readButton(() => `Tonight's family activity. ${text.activity}`);
-  card.append(h('div', { class: 'activity-buttons' }, [readCard, keepPlaying, h('a', { class: 'btn primary', href: '#/', text: '🏠 Back to House' })]));
+  card.append(h('div', { class: 'activity-buttons' }, [keepPlaying, h('a', { class: 'btn primary', href: '#/', text: '🏠 Back to House' })]));
   card.hidden = true;
 
   const peek = h('button', { class: 'btn peek', type: 'button', text: "⭐ Tonight's activity" });
@@ -50,7 +49,7 @@ export function openDay(root: HTMLElement, day: number): () => void {
       h('header', { class: 'shell-bar' }, [
         back,
         h('div', { class: 'shell-title' }, [h('span', { class: 'day-chip', text: `Day ${day}` }), h('h1', { text: text.title })]),
-        h('div', { class: 'shell-tools' }, [sound.el, readButton(() => `${text.title}. ${text.message}${cardShown ? ` Tonight's family activity: ${text.activity}` : ''}`)]),
+        h('div', { class: 'shell-tools' }, [sound.el]),
       ]),
       h('p', { class: 'shell-message', text: text.message }),
       stage,

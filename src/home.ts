@@ -7,7 +7,7 @@ import { h, svg } from './lib/dom';
 import { startSnow } from './lib/snow';
 import { sfx } from './lib/sound';
 import { isOpened, load, KEYS } from './lib/storage';
-import { readButton, soundToggle, toast } from './lib/ui';
+import { soundToggle, toast } from './lib/ui';
 
 const fmt = (n: number) => String(n).padStart(2, '0');
 
@@ -57,7 +57,7 @@ export function mountHome(root: HTMLElement): () => void {
       h('div', { class: 'moon', 'aria-hidden': 'true' }),
       h('header', { class: 'home-bar' }, [
         h('div', {}, [h('h1', { text: content.home.title }), message]),
-        h('div', { class: 'shell-tools' }, [sound.el, readButton(() => message.textContent ?? '')]),
+        h('div', { class: 'shell-tools' }, [sound.el]),
       ]),
       h('div', { class: 'home-stage' }, [view.svg]),
       snowCanvas,

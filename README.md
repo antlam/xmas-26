@@ -112,7 +112,7 @@ All positions are in the house picture's own pixels (1600×1000):
 - `src/main.ts`: hash router (`#/` home, `#/day/N`).
 - `src/home.ts`: the house, doors, snowfall, and saved lights/rooms/snowflakes.
 - `src/shell.ts`: the page around each day (title, message, Back to House,
-  sound toggle (off by default), Read it to me, activity card).
+  sound toggle (off by default), activity card).
 - `src/days/dayNN/index.ts`: each day exports `mount(container, ctx)` and
   `unmount()`. Register new days in `src/days/registry.ts`; days not built yet
   show a "still being wrapped" placeholder in preview.
