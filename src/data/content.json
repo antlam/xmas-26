@@ -99,7 +99,7 @@
   },
   "holoCards": [
     {
-      "name": "Mom",
+      "name": "A",
       "title": "Cozy Commander",
       "type": "Hug",
       "hp": 120,
@@ -110,7 +110,7 @@
       "flavor": "Always knows where everything is."
     },
     {
-      "name": "Dad",
+      "name": "J",
       "title": "Joke Machine",
       "type": "Silly",
       "hp": 110,
@@ -121,7 +121,7 @@
       "flavor": "His jokes are so bad they're good."
     },
     {
-      "name": "Kiddo",
+      "name": "T",
       "title": "Sparkle Star",
       "type": "Magic",
       "hp": 150,
