@@ -68,10 +68,13 @@ export function drawCandy(g: CanvasRenderingContext2D, k: Candy, x: number, y: n
     g.arc(-4, -8, 8, 0, Math.PI, true);
     g.stroke();
     g.shadowColor = 'transparent';
+    // red stripes with flat ends, so white shows between them
+    g.lineCap = 'butt';
     g.strokeStyle = '#d9473a';
     g.lineWidth = 9;
-    g.setLineDash([4, 6]);
+    g.setLineDash([5, 5]);
     g.stroke();
+    g.setLineDash([]);
   }
   g.restore();
 }
