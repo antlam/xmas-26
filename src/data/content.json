@@ -64,7 +64,7 @@
     },
     "11": {
       "title": "Spelling Presents",
-      "message": "Spell the Christmas words to wrap up a present for each one!",
+      "message": "Spell each word, then press Check. Every right word wraps a present!",
       "activity": "Put out a snack for Santa and a carrot for the reindeer before bed."
     },
     "12": {
@@ -98,10 +98,17 @@
     "living-room": "Family movie night, all snuggled up."
   },
   "spelling": {
-    "easy": ["TREE", "STAR", "BELL", "SNOW", "GIFT", "HAT", "ELF", "SOCK", "SLED", "MOON"],
-    "tricky": ["CANDY", "SANTA", "COOKIE", "ANGEL", "WREATH", "TREE", "STAR", "BELL"],
+    "christmas": {
+      "easy": ["ELF", "HAT", "BOW", "TREE", "STAR", "BELL", "SNOW", "GIFT", "SOCK", "SLED"],
+      "tricky": ["CANDY", "SANTA", "ANGEL", "COOKIE", "CANDLE", "MITTEN", "WREATH", "SLEIGH", "SNOWMAN", "PRESENT"]
+    },
+    "everyday": {
+      "easy": ["CAT", "DOG", "SUN", "BUS", "CUP", "FISH", "FROG", "BOOK", "CAKE", "MOON"],
+      "tricky": ["APPLE", "HOUSE", "PIZZA", "TRAIN", "ROBOT", "PENCIL", "RABBIT", "TURTLE", "ROCKET", "FLOWER"]
+    },
     "roundSize": 6,
-    "cheers": ["Great spelling!", "You did it!", "Super speller!", "Wow, well done!", "Yes! That's it!"],
+    "cheers": ["Great spelling!", "You got it!", "Super speller!", "Wow, well done!", "Perfect spelling!"],
+    "tryAgain": ["So close! Fill the empty boxes and check again.", "Nearly there! Try those boxes again.", "Good try! Fix the empty boxes and check again."],
     "done": "You wrapped {n} presents! Super spelling!"
   },
   "holoCards": [

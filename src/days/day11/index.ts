@@ -1,16 +1,21 @@
-// Day 11: Spelling Presents. Spell a Christmas word by clicking letter tiles (or
-// typing); each word spelled wraps a present.
+// Day 11: Spelling Presents. Fill the boxes with letter tiles (or the keyboard)
+// at your own pace, change your mind any time, then press Check. Nothing is timed
+// and nothing is marked until Check. A right word gets confetti and wraps a present.
 import type { DayContext } from '../types';
 import { fitBox, h, pick } from '../../lib/dom';
 import { sfx } from '../../lib/sound';
 import { speak } from '../../lib/speech';
 import { load, save } from '../../lib/storage';
-import { icon, setLabel, withIcon } from '../../lib/icons';
+import { icon, withIcon } from '../../lib/icons';
+import { confetti } from '../../lib/confetti';
 import { picture } from './sprites';
 import './day11.css';
 
-type Mode = 'easy' | 'tricky';
-const MODE_KEY = 'day11.mode';
+type Level = 'easy' | 'tricky';
+type Theme = 'christmas' | 'everyday';
+type Phase = 'spelling' | 'checking' | 'right';
+const LEVEL_KEY = 'day11.mode';
+const THEME_KEY = 'day11.theme';
 const ALPHABET = 'ABCDEFGHIJKLMNOPRSTUWY';
 
 let cleanup: (() => void) | null = null;
@@ -24,34 +29,49 @@ const shuffle = <T>(list: T[]): T[] => {
   return a;
 };
 
+const restart = (el: Element, cls: string) => {
+  el.classList.remove(cls);
+  void (el as HTMLElement).offsetWidth;
+  el.classList.add(cls);
+};
+
 export function mount(container: HTMLElement, ctx: DayContext) {
   const text = ctx.content.spelling;
-  let mode: Mode = load<Mode>(MODE_KEY, 'easy') === 'tricky' ? 'tricky' : 'easy';
+  let level: Level = load<Level>(LEVEL_KEY, 'easy') === 'tricky' ? 'tricky' : 'easy';
+  let theme: Theme = load<Theme>(THEME_KEY, 'christmas') === 'everyday' ? 'everyday' : 'christmas';
   let words: string[] = [];
   let index = 0;
-  let filled = 0;
-  let busy = false;
+  let placed: (HTMLButtonElement | null)[] = [];
+  let phase: Phase = 'spelling';
   const timers: number[] = [];
   const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
+  let stopConfetti: (() => void) | null = null;
 
   const fit = fitBox(container, 1200, 660);
   const box = fit.box;
   box.classList.add('day11');
 
-  // Top bar: easy / tricky, and a row of presents to wrap.
+  // Top bar: level, the Christmas words switch, and the presents to wrap.
   const easyBtn = h('button', { class: 'btn', type: 'button', text: 'Easy' });
   const trickyBtn = h('button', { class: 'btn', type: 'button', text: 'Tricky' });
+  const themeSwitch = h('button', { class: 'spell-switch', type: 'button', role: 'switch' }, [
+    h('span', { class: 'track' }, [h('span', { class: 'knob' })]),
+    h('span', { class: 'label', text: 'Christmas words' }),
+  ]);
   const presents = h('div', { class: 'spell-presents', 'aria-label': 'Presents wrapped' });
-  const bar = h('div', { class: 'spell-bar' }, [h('div', { class: 'spell-modes' }, [easyBtn, trickyBtn]), presents]);
+  const bar = h('div', { class: 'spell-bar' }, [h('div', { class: 'spell-modes' }, [easyBtn, trickyBtn, themeSwitch]), presents]);
 
-  // The puzzle: picture, letter boxes, letter tiles.
+  // The puzzle: picture, letter boxes, letter tiles, buttons.
   const pic = h('div', { class: 'spell-pic' });
   const slots = h('div', { class: 'spell-slots' });
   const tiles = h('div', { class: 'spell-tiles' });
   const cheer = h('div', { class: 'spell-cheer', role: 'status' });
   const hear = h('button', { class: 'btn', type: 'button' }, withIcon('soundOn', 'Hear it'));
   const hint = h('button', { class: 'btn', type: 'button' }, withIcon('sparkle', 'Hint'));
-  const puzzle = h('div', { class: 'spell-puzzle' }, [pic, slots, tiles, h('div', { class: 'spell-tools' }, [hear, hint]), cheer]);
+  const erase = h('button', { class: 'btn', type: 'button' }, withIcon('undo', 'Erase'));
+  const check = h('button', { class: 'btn primary spell-check', type: 'button', text: 'Check' });
+  const next = h('button', { class: 'btn primary spell-check', type: 'button', text: 'Next word' });
+  const puzzle = h('div', { class: 'spell-puzzle' }, [pic, slots, tiles, h('div', { class: 'spell-tools' }, [hear, hint, erase, check, next]), cheer]);
 
   // The end of a round.
   const endTitle = h('h2', { class: 'spell-end-title' });
@@ -60,16 +80,21 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   const end = h('div', { class: 'spell-end' }, [endTitle, endWords, again]);
   end.hidden = true;
 
-  box.append(h('div', { class: 'spell-stage' }, [bar, puzzle, end]));
+  const stage = h('div', { class: 'spell-stage' }, [bar, puzzle, end]);
+  box.append(stage);
 
   const word = () => words[index];
+  const liveTiles = () => [...tiles.querySelectorAll<HTMLButtonElement>('.spell-tile:not([disabled])')];
+  const slotEl = (i: number) => slots.children[i] as HTMLButtonElement;
 
   function startRound() {
-    const pool = shuffle(mode === 'easy' ? text.easy : text.tricky);
+    stopConfetti?.();
+    const pool = shuffle(text[theme][level]);
     words = pool.slice(0, Math.min(text.roundSize, pool.length));
     index = 0;
-    easyBtn.setAttribute('aria-pressed', String(mode === 'easy'));
-    trickyBtn.setAttribute('aria-pressed', String(mode === 'tricky'));
+    easyBtn.setAttribute('aria-pressed', String(level === 'easy'));
+    trickyBtn.setAttribute('aria-pressed', String(level === 'tricky'));
+    themeSwitch.setAttribute('aria-checked', String(theme === 'christmas'));
     presents.replaceChildren(...words.map(() => h('span', { class: 'spell-present' }, [icon('gift')])));
     end.hidden = true;
     puzzle.hidden = false;
@@ -78,65 +103,143 @@ export function mount(container: HTMLElement, ctx: DayContext) {
 
   function showWord() {
     const w = word();
-    filled = 0;
-    busy = false;
+    phase = 'spelling';
+    placed = [...w].map(() => null);
     cheer.textContent = '';
+    cheer.classList.remove('big');
     const c = picture(w);
     c.className = 'pixel';
     pic.replaceChildren(c);
     pic.classList.remove('hop');
+    tiles.classList.remove('done');
     slots.replaceChildren(
-      ...[...w].map((ch) => h('span', { class: 'spell-slot' }, [h('span', { class: 'ghost', text: mode === 'easy' ? ch : '' })])),
+      ...[...w].map((_, i) => {
+        const s = h('button', { class: 'spell-slot', type: 'button', 'aria-label': `Box ${i + 1}, empty` });
+        s.addEventListener('click', () => removeAt(i));
+        return s;
+      }),
     );
     // The word's letters plus a few decoys that aren't in it.
-    const decoys = shuffle([...ALPHABET].filter((ch) => !w.includes(ch))).slice(0, mode === 'easy' ? 1 : 3);
+    const decoys = shuffle([...ALPHABET].filter((ch) => !w.includes(ch))).slice(0, level === 'easy' ? 1 : 3);
     tiles.replaceChildren(
       ...shuffle([...w, ...decoys]).map((ch) => {
         const t = h('button', { class: 'spell-tile', type: 'button', text: ch, 'aria-label': `Letter ${ch}` });
-        t.addEventListener('click', () => tryLetter(ch, t));
+        t.addEventListener('click', () => place(t));
         return t;
       }),
     );
+    [...w].forEach((_, i) => renderSlot(i));
+    check.hidden = false;
+    next.hidden = true;
+    updateButtons();
   }
 
-  function tryLetter(ch: string, tile?: HTMLButtonElement) {
-    if (busy) return;
-    const w = word();
-    const t = tile ?? [...tiles.querySelectorAll<HTMLButtonElement>('.spell-tile:not([disabled])')].find((b) => b.textContent === ch);
-    if (ch !== w[filled]) {
-      if (t) {
-        t.classList.remove('shake');
-        void t.offsetWidth;
-        t.classList.add('shake');
-      }
-      sfx.bump();
-      return;
+  function renderSlot(i: number) {
+    const s = slotEl(i);
+    const t = placed[i];
+    if (t) {
+      s.replaceChildren(h('span', { class: 'letter', text: t.textContent ?? '' }));
+      s.setAttribute('aria-label', `Box ${i + 1}, ${t.textContent}. Click to take it back`);
+      s.classList.add('filled');
+    } else {
+      s.replaceChildren(h('span', { class: 'ghost', text: level === 'easy' ? word()[i] : '' }));
+      s.setAttribute('aria-label', `Box ${i + 1}, empty`);
+      s.classList.remove('filled', 'ok');
     }
-    // The right letter: use a matching tile, even if a different one was clicked.
-    const use = t && !t.disabled ? t : [...tiles.querySelectorAll<HTMLButtonElement>('.spell-tile:not([disabled])')].find((b) => b.textContent === ch);
-    if (use) use.disabled = true;
-    tiles.querySelectorAll('.wiggle').forEach((b) => b.classList.remove('wiggle'));
-    const slot = slots.children[filled] as HTMLElement;
-    slot.replaceChildren(h('span', { class: 'letter', text: ch }));
-    slot.classList.add('done');
-    sfx.plink(filled);
-    filled++;
-    if (filled === w.length) wordDone();
   }
 
-  function wordDone() {
-    busy = true;
-    const line = pick(text.cheers);
-    cheer.textContent = `${word()}! ${line}`;
-    pic.classList.add('hop');
-    sfx.chime();
-    ctx.say(`${word()}! ${line}`);
-    presents.children[index]?.classList.add('wrapped');
+  function updateButtons() {
+    const full = !placed.includes(null);
+    check.disabled = !full || phase !== 'spelling';
+    check.classList.toggle('ready', full && phase === 'spelling');
+    erase.disabled = !placed.some(Boolean) || phase !== 'spelling';
+    hint.disabled = phase !== 'spelling';
+  }
+
+  function place(t: HTMLButtonElement) {
+    if (phase !== 'spelling' || t.disabled) return;
+    const i = placed.indexOf(null);
+    if (i < 0) return;
+    placed[i] = t;
+    t.disabled = true;
+    slotEl(i).classList.remove('wrong');
+    tiles.querySelectorAll('.wiggle').forEach((b) => b.classList.remove('wiggle'));
+    renderSlot(i);
+    sfx.plink(i);
+    updateButtons();
+  }
+
+  function removeAt(i: number, quiet = false) {
+    if (phase !== 'spelling' && !quiet) return;
+    const t = placed[i];
+    if (!t) return;
+    t.disabled = false;
+    placed[i] = null;
+    renderSlot(i);
+    if (!quiet) sfx.click();
+    updateButtons();
+  }
+
+  function eraseLast() {
+    for (let i = placed.length - 1; i >= 0; i--) {
+      if (placed[i]) return removeAt(i);
+    }
+  }
+
+  function doCheck() {
+    if (phase !== 'spelling' || placed.includes(null)) return;
+    const w = word();
+    const wrong = placed.map((t, i) => t!.textContent !== w[i]);
+    if (!wrong.includes(true)) return celebrate();
+    // Not yet: keep the right letters, send the others back to the tiles.
+    phase = 'checking';
+    updateButtons();
+    wrong.forEach((bad, i) => slotEl(i).classList.toggle(bad ? 'wrong' : 'ok', true));
+    cheer.textContent = pick(text.tryAgain);
+    sfx.bump();
     later(() => {
-      index++;
-      if (index < words.length) showWord();
-      else roundDone();
-    }, 1600);
+      phase = 'spelling';
+      wrong.forEach((bad, i) => bad && removeAt(i, true));
+      updateButtons();
+    }, 1200);
+  }
+
+  function celebrate() {
+    phase = 'right';
+    updateButtons();
+    const w = word();
+    const line = pick(text.cheers);
+    cheer.textContent = `${w}! ${line}`;
+    cheer.classList.add('big');
+    [...slots.children].forEach((s, i) => {
+      s.classList.remove('wrong');
+      s.classList.add('ok', 'win');
+      (s as HTMLElement).style.animationDelay = `${i * 70}ms`;
+    });
+    restart(pic, 'hop');
+    tiles.classList.add('done');
+    presents.children[index]?.classList.add('wrapped');
+    sfx.win();
+    ctx.say(`${w}! ${line}`);
+    if (!ctx.reducedMotion) {
+      stopConfetti?.();
+      const r = slots.getBoundingClientRect();
+      const s = stage.getBoundingClientRect();
+      const scale = s.width / stage.offsetWidth || 1;
+      stopConfetti = confetti(stage, { x: (r.left + r.width / 2 - s.left) / scale, y: (r.top - s.top) / scale });
+    }
+    check.hidden = true;
+    next.hidden = false;
+    next.textContent = index === words.length - 1 ? 'See my presents' : 'Next word';
+    next.focus({ preventScroll: true });
+  }
+
+  function goNext() {
+    if (phase !== 'right') return;
+    sfx.click();
+    index++;
+    if (index < words.length) showWord();
+    else roundDone();
   }
 
   function roundDone() {
@@ -150,54 +253,90 @@ export function mount(container: HTMLElement, ctx: DayContext) {
         return h('div', { class: 'spell-end-word' }, [c, h('span', { text: w })]);
       }),
     );
-    sfx.win();
+    sfx.chime();
     ctx.say(endTitle.textContent);
+    if (!ctx.reducedMotion) {
+      stopConfetti?.();
+      stopConfetti = confetti(stage, { x: stage.offsetWidth / 2, y: stage.offsetHeight * 0.6 }, 220);
+    }
     ctx.complete();
   }
 
-  function setMode(m: Mode) {
-    if (m === mode) return;
-    mode = m;
-    save(MODE_KEY, mode);
+  function setLevel(l: Level) {
+    if (l === level) return;
+    level = l;
+    save(LEVEL_KEY, level);
     sfx.click();
     startRound();
   }
 
-  easyBtn.addEventListener('click', () => setMode('easy'));
-  trickyBtn.addEventListener('click', () => setMode('tricky'));
+  easyBtn.addEventListener('click', () => setLevel('easy'));
+  trickyBtn.addEventListener('click', () => setLevel('tricky'));
+  themeSwitch.addEventListener('click', () => {
+    theme = theme === 'christmas' ? 'everyday' : 'christmas';
+    save(THEME_KEY, theme);
+    sfx.click();
+    startRound();
+  });
   again.addEventListener('click', () => {
     sfx.start();
     startRound();
   });
-  // "Hear it" reads the word aloud even with sound off: a grown-up or child pressed it on purpose.
+  check.addEventListener('click', doCheck);
+  next.addEventListener('click', goNext);
+  erase.addEventListener('click', eraseLast);
+  // "Hear it" reads the word aloud even with sound off: someone pressed it on purpose.
   hear.addEventListener('click', () => speak(word().toLowerCase()));
   hint.addEventListener('click', () => {
-    const next = word()[filled];
-    const t = [...tiles.querySelectorAll<HTMLButtonElement>('.spell-tile:not([disabled])')].find((b) => b.textContent === next);
-    if (!t) return;
-    t.classList.remove('wiggle');
-    void t.offsetWidth;
-    t.classList.add('wiggle');
+    if (phase !== 'spelling') return;
+    const w = word();
+    const i = placed.findIndex((t, k) => !t || t.textContent !== w[k]);
+    if (i < 0) return;
+    // A wrong letter in the way: wiggle its box so it can be taken back.
+    if (placed[i]) {
+      restart(slotEl(i), 'wiggle');
+    } else {
+      const t = liveTiles().find((b) => b.textContent === w[i]);
+      if (t) restart(t, 'wiggle');
+      else {
+        // The letter it needs is sitting in a wrong box: wiggle that box.
+        const k = placed.findIndex((p, j) => p && p.textContent === w[i] && w[j] !== w[i]);
+        if (k >= 0) restart(slotEl(k), 'wiggle');
+      }
+    }
     sfx.pop();
   });
 
-  // Typing works too.
+  // The keyboard works too: letters, Backspace to erase, Enter to check.
   const onKey = (e: KeyboardEvent) => {
     if (puzzle.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (!/^[a-z]$/i.test(e.key)) return;
     const target = e.target as HTMLElement | null;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      if (phase === 'spelling') eraseLast();
+      return;
+    }
+    if (e.key === 'Enter') {
+      if (target?.tagName === 'BUTTON') return; // the button handles its own Enter
+      e.preventDefault();
+      if (phase === 'right') goNext();
+      else doCheck();
+      return;
+    }
+    if (!/^[a-z]$/i.test(e.key)) return;
     e.preventDefault();
-    tryLetter(e.key.toUpperCase());
+    const t = liveTiles().find((b) => b.textContent === e.key.toUpperCase());
+    if (t) place(t);
   };
   window.addEventListener('keydown', onKey);
 
-  setLabel(hear, 'soundOn', 'Hear it');
   startRound();
 
   cleanup = () => {
     window.removeEventListener('keydown', onKey);
     timers.forEach((t) => clearTimeout(t));
+    stopConfetti?.();
     fit.destroy();
   };
 }

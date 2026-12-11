@@ -60,7 +60,7 @@ All text lives in `src/data/content.json`:
 | `snowmanLines` | Silly things the Day 2 snowman says |
 | `reindeerNames`, `reindeerCheers` | Day 3 reindeer names and end-of-game cheers |
 | `roomMoments` | Day 10: the family moment shown in each room |
-| `spelling` | Day 11: the `easy` and `tricky` word lists, `roundSize`, `cheers` and the `done` line. Each word needs a picture in `src/days/day11/sprites.ts` (others show a present) |
+| `spelling` | Day 11: word lists under `christmas` and `everyday`, each with `easy` (3–4 letters, about age 6) and `tricky` (5–7 letters, ages 8–9); `roundSize`, `cheers`, `tryAgain` and the `done` line. Each word needs a picture in `src/days/day11/sprites.ts` (others show a present) |
 | `holoCards`, `secretCard` | Day 12 trading cards: name, title, stats, flavour text |
 
 ## Add art
