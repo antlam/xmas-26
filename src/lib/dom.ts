@@ -64,3 +64,22 @@ export function fitBox(stage: HTMLElement, w: number, h: number) {
     },
   };
 }
+
+/** Pointer position in a canvas's design units (its CSS size before any scaling). */
+export function canvasPoint(canvas: HTMLCanvasElement, e: { clientX: number; clientY: number }, designW: number, designH: number) {
+  const r = canvas.getBoundingClientRect();
+  return { x: ((e.clientX - r.left) / r.width) * designW, y: ((e.clientY - r.top) / r.height) * designH };
+}
+
+/** A canvas drawn at 2x for crisp results, sized w x h in design units. */
+export function hiDpiCanvas(w: number, h: number, className = '', ratio = 2) {
+  const c = document.createElement('canvas');
+  c.width = w * ratio;
+  c.height = h * ratio;
+  c.style.width = `${w}px`;
+  c.style.height = `${h}px`;
+  if (className) c.className = className;
+  const g = c.getContext('2d')!;
+  g.scale(ratio, ratio);
+  return { canvas: c, g };
+}

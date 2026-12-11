@@ -7,6 +7,10 @@ const loaders: Record<number, Loader> = {
   1: () => import('./day01/index.ts'),
   2: () => import('./day02/index.ts'),
   3: () => import('./day03/index.ts'),
+  4: () => import('./day04/index.ts'),
+  5: () => import('./day05/index.ts'),
+  6: () => import('./day06/index.ts'),
+  7: () => import('./day07/index.ts'),
 };
 
 export async function loadDay(day: number): Promise<DayModule> {

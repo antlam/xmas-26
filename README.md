@@ -15,9 +15,11 @@ Anyone can read this repo, so:
 - **No family photos** in the repo. Kid's drawings are fine.
 - The site has `noindex, nofollow` and a `robots.txt` that disallows all
   crawling, but anyone with the link can still open it.
-- Everything the family makes (lights, snowman, drawings, scores) is saved
-  only in the browser's localStorage on the computer you use. Nothing is
-  uploaded.
+- Everything the family makes (lights, snowman, outfits, scores) is saved
+  only in this browser on the computer you use: settings and progress in
+  localStorage, keepsake pictures (Days 4, 6, 7, 9) in the browser's
+  IndexedDB, because a few paintings would fill localStorage's ~5 MB.
+  Nothing is uploaded.
 
 ## Run locally
 
@@ -40,7 +42,8 @@ Days unlock at local midnight: Day N opens on `START_DATE + (N - 1)`, set in
 - Jump straight to a day with a hash: `?preview=all#/day/3`
 
 Both work on the live site too. To reset saved progress, open the browser's
-dev tools and clear localStorage for the site (all keys start with `xmas26:`).
+dev tools and clear the site's storage (localStorage keys start with
+`xmas26:`; keepsake pictures are in the IndexedDB database `xmas26`).
 
 ## Edit the words
 
@@ -81,7 +84,7 @@ characters **facing right**.
 | `day05-hero.png` | Snow Day Dash main character |
 | `day05-snowman.png`, `day05-ice.png`, `day05-snowball.png`, `day05-presents.png`, `day05-candy-cane-fence.png` | Snow Day Dash obstacles |
 | `day05-cookie.png`, `day05-santa-house.png` | Snow Day Dash collectible and finish line |
-| `day06-face-1.png`, `day06-face-2.png`, `day06-face-3.png` | Faces for the three elves |
+| `day06-face-1.png`, `day06-face-2.png`, `day06-face-3.png` | Faces for the three elves, in the same order as `family.names` (cropped to a circle, so draw the face filling a square) |
 | `day11-sleigh.png`, `day11-present.png`, `day11-cookie.png`, `day11-star.png`, `day11-bell.png`, `day11-cloud.png` | Santa's Night Flight sprites |
 | `day12-pack.png` | Foil booster pack |
 | `day12-card-1.png`, `day12-card-2.png`, `day12-card-3.png` | Card art for each family member (same order as `holoCards`) |
@@ -115,6 +118,7 @@ All positions are in the house picture's own pixels (1600×1000):
   collisions, HUD, start and end screens, arcade cabinet frame). The pixel
   font (Press Start 2P, OFL) is bundled from `@fontsource`.
 - `src/lib/storage.ts`: every localStorage read/write is wrapped in try/catch.
+- `src/lib/gallery.ts`: keepsake pictures (PNG) in IndexedDB, also wrapped.
 
 ## Deploy
 

@@ -1,0 +1,7 @@
+.day07 { display: flex; gap: 22px; padding: 10px; }
+.day07-canvas { position: relative; width: 900px; height: 640px; flex: none; border-radius: 22px; overflow: hidden; }
+.day07-canvas .layer { position: absolute; inset: 0; }
+.day07-panel { width: 258px; flex: none; }
+.day07-panel .big { margin-top: auto; }
+.aurora-swatch { box-shadow: 0 0 18px currentColor, inset 0 0 0 3px #0002; }
+.aurora-swatch.magic { background: conic-gradient(#6ef0a8, #5ae0d8, #b58cff, #6ef0a8); }
