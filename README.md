@@ -56,7 +56,7 @@ All text lives in `src/data/content.json`:
 | --- | --- |
 | `family.names`, `family.pet` | Names (or initials) of the three of us, and the pet, for Day 6 |
 | `home` | Home-screen headline messages |
-| `days."1"` … `days."12"` | Each day's `title`, `message` (shown at the top) and `activity` ("Tonight's family activity") |
+| `days."1"` … `days."12"` | Each day's `title`, `message` (not shown at the moment) and `activity` ("Tonight's family activity") |
 | `snowmanLines` | Silly things the Day 2 snowman says |
 | `reindeerNames`, `reindeerCheers` | Day 3 reindeer names and end-of-game cheers |
 | `roomMoments` | Day 10: the family moment shown in each room |

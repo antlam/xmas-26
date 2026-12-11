@@ -4,7 +4,7 @@ import { loadDay } from './days/registry';
 import type { DayContext, DayModule, DayText } from './days/types';
 import { h } from './lib/dom';
 import { sfx } from './lib/sound';
-import { isCompleted, markCompleted, markOpened } from './lib/storage';
+import { markCompleted, markOpened } from './lib/storage';
 import { soundToggle } from './lib/ui';
 import { pauseMusic } from './lib/music';
 
@@ -32,32 +32,25 @@ export function openDay(root: HTMLElement, day: number): () => void {
   card.append(h('div', { class: 'activity-buttons' }, [keepPlaying, h('a', { class: 'btn primary', href: '#/' }, withIcon('home', 'Back to House'))]));
   card.hidden = true;
 
-  const peek = h('button', { class: 'btn peek', type: 'button' }, withIcon('star', 'Activity'));
-  peek.setAttribute('aria-label', "Tonight's activity");
-  peek.hidden = !isCompleted(day);
 
   let cardShown = false;
   const showCard = () => {
     card.hidden = false;
-    peek.hidden = true;
     requestAnimationFrame(() => card.classList.add('in'));
   };
   const hideCard = () => {
     card.classList.remove('in');
     card.hidden = true;
-    peek.hidden = false;
   };
   keepPlaying.addEventListener('click', hideCard);
-  peek.addEventListener('click', showCard);
 
   root.replaceChildren(
     h('div', { class: 'shell' }, [
       h('header', { class: 'shell-bar' }, [
         back,
         h('div', { class: 'shell-title' }, [h('span', { class: 'day-chip', text: `Day ${day}` }), h('h1', { text: text.title })]),
-        h('div', { class: 'shell-tools' }, [peek, sound.el]),
+        h('div', { class: 'shell-tools' }, [sound.el]),
       ]),
-      h('p', { class: 'shell-message', text: text.message }),
       stage,
       card,
     ]),
