@@ -8,7 +8,7 @@ const PALETTE = [
   '#2d5a3a', '#1f4029', '#163020', '#0e2017', '#3f7a4f', '#c3402e', '#9e2f20', '#b9432f', '#e2513b',
   '#f6eedd', '#efe3c8', '#e3d6b8', '#ffffff', '#9cbf8a', '#6f9a63', '#8bb27a', '#edc76a', '#f5d27a',
   '#f3c9c0', '#d6a874', '#b8875a', '#8a5a35', '#5a3a22', '#2b2218', '#e88a3a', '#f1c7a5', '#e0ac85',
-  '#f6d3b8', '#c98b52', '#16301f', '#c0604f', '#d9af83', '#d9cfb8', '#b5ad9c', '#8a8478', '#5e5a52', '#3d3a35', '#bfe8ff', '#7fd6f0', '#c9b8ff', '#fff4dc',
+  '#f6d3b8', '#c98b52', '#16301f', '#c0604f', '#d9af83', '#d9cfb8', '#b5ad9c', '#8a8478', '#5e5a52', '#3d3a35', '#5f6f7c', '#53626e', '#e8d7b9', '#d6c3a2', '#6e655c', '#5a524b', '#b7bec2', '#a9b0b3', '#c9ced1', '#dfe3e5', '#b65c46', '#8a4a3a', '#bfe8ff', '#7fd6f0', '#c9b8ff', '#fff4dc',
 ].map((hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]);
 
 /**

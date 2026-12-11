@@ -78,7 +78,7 @@ characters **facing right**.
 
 | File | Used for |
 | --- | --- |
-| `house.svg` | The house on the home screen, Day 1 and Day 10. Keep it 1600×1000 (or the same proportions), then move things in `src/data/house.json` to match (see below) |
+| `house.svg` | Our house (a drawing based on a photo, with no house number), shown on the home screen, Days 1, 7, 10 and 11. Keep it 1600×1000 (or the same proportions), then move things in `src/data/house.json` to match (see below) |
 | `day02-ball-bottom.png`, `day02-ball-middle.png`, `day02-head.png` | Snowman body and head (head can include a face) |
 | `day02-hat.png`, `day02-scarf.png`, `day02-carrot.png`, `day02-button.png` | Snowman accessories (carrot points right) |
 | `day03-reindeer.png` | Reindeer Catch hero (nose near the top right; adjust `NOSE` in `src/days/day03/index.ts` if it isn't) |
@@ -99,7 +99,9 @@ To use a different file name or format, change its path in `assets.json`.
 
 All positions are in the house picture's own pixels (1600×1000):
 
-- `doors`: the 12 windows/doors you click on the home screen (`x`, `y`, `w`, `h`).
+- `doors`: the 12 things you click on the home screen (`x`, `y`, `w`, `h`): Days
+  1-6 are window panes, 7-11 are presents (three on the roof, two in the yard)
+  and 12 is the front door.
 - `lightPoints`: the dots you click on Day 1 to hang lights. Keep the `id`s
   stable once lights are saved, or saved strands will lose those points.
 - `rooms`: Day 10's rooms; `hit` is the clickable area and `windows` are the
