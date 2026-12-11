@@ -42,7 +42,7 @@ const CHEEK = '#f4a7a3';
 const MOUTH = '#a3362c';
 const SKINS = ['#f6cfae', '#e3ae86', '#f9dcc4'];
 const HAIR = ['#3d3a3c']; // everyone's hair: dark grey, almost black (a touch lighter than the outline)
-/** Who has long hair, by place in the family (A and T). */
+/** Who has long hair, by place in the family (the first and the kid). */
 const LONG_HAIR = new Set([0, 2]);
 
 const light = (c: string) => c === CREAM || c === GOLD || c === '#f4a7c0';
