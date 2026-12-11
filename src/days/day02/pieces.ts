@@ -91,7 +91,7 @@ export const PIECES: Piece[] = [
     label: 'scarf',
     at: [52, 16],
     z: 5,
-    tray: [72, 172],
+    tray: [520, 68],
     rows: ['rrrrrrr', 'rwrwrwr', '....rr.', '....rw.'],
   },
   {
@@ -99,7 +99,7 @@ export const PIECES: Piece[] = [
     label: 'carrot nose',
     at: [55, 13],
     z: 6,
-    tray: [520, 68],
+    tray: [72, 172],
     rows: ['......', 'OOOOo.', '......'],
   },
   { id: 'armL', label: 'left stick arm', at: [46, 14], z: 0, tray: [184, 172], rows: ARM },
@@ -110,14 +110,12 @@ export const PIECES: Piece[] = [
   // Unicorn and fairy extras: optional, for decorating.
   { id: 'horn', label: 'unicorn horn', at: [54, 5], z: 6, tray: [184, 276], rows: ['.Y.', '.P.', 'YYY', 'PYY', 'YYP', 'YYY'] },
   { id: 'mane', label: 'rainbow mane', at: [49, 11], z: 6, tray: [296, 276], rows: ['rr.', 'OOr', 'yyO', 'ggy', 'BBg', 'vvB', '.vv'] },
-  { id: 'wings', label: 'fairy wings', at: [47, 15], z: -1, tray: [408, 276], rows: ['CC.............CC', 'CppC.........CppC', 'CpppC.......CpppC', 'CpppC.......CpppC', '.CppC.......CppC.', '..CC.........CC..', '.CcC.........CcC.', '..C...........C..'] },
+  { id: 'wings', label: 'fairy wings', at: [43, 13], z: -1, tray: [408, 276], rows: ['.CCCC...............CCCC.', 'CPPppCC...........CCppPPC', 'CPPpppcCC.......CCcpppPPC', 'CPpppcccCC.....CCcccpppPC', '.CPppccccCCC.CCCccccppPC.', '..CCppccccCC.CCccccppCC..', '....CCCCCCcC.CcCCCCCC....', '....CPpccC.....CccpPC....', '....CPpcC.......CcpPC....', '.....CCC.........CCC.....'] },
   { id: 'wand', label: 'magic wand', at: [63, 10], z: 8, tray: [520, 276], rows: ['...Y.', '..YYY', '..wY.', '.w...', 'w....'] },
   { id: 'tiara', label: 'tiara', at: [52, 9], z: 8, tray: [72, 380], rows: ['...P...', 'Y.YYY.Y', 'YYYYYYY'] },
   { id: 'flowers', label: 'flower crown', at: [52, 10], z: 8, tray: [184, 380], rows: ['.PlYlP.', 'lllllll'] },
-  { id: 'bow', label: 'pink bow', at: [57, 10], z: 8, tray: [296, 380], rows: ['PP.PP', '.PpP.', 'PP.PP'] },
-  { id: 'heart', label: 'heart', at: [57, 19], z: 4, tray: [408, 380], rows: ['P.P', 'PPP', '.P.'] },
-  { id: 'star', label: 'gold star', at: [53, 3], z: 8, tray: [520, 380], rows: ['..Y..', 'YYYYY', '.YYY.', '.Y.Y.'] },
-  { id: 'rainbow', label: 'rainbow', at: [43, 9], z: 1, tray: [72, 484], rows: ['..rrrrr..', '.rOOOOOr.', 'rOyyyyyOr', 'rOy...yOr', 'rOy...yOr'] },
+  { id: 'star', label: 'gold star', at: [53, 3], z: 8, tray: [296, 380], rows: ['..Y..', 'YYYYY', '.YYY.', '.Y.Y.'] },
+  { id: 'rainbow', label: 'rainbow', at: [43, 9], z: 1, tray: [408, 380], rows: ['..rrrrr..', '.rOOOOOr.', 'rOyyyyyOr', 'rOy...yOr', 'rOy...yOr'] },
 ];
 
 /** The snowglobe, in art pixels: the glass circle and the snow floor inside it. */
