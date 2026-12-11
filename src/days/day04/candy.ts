@@ -46,7 +46,7 @@ export function drawCandy(g: CanvasRenderingContext2D, k: Candy, x: number, y: n
     g.closePath();
     g.fill();
   } else if (k === 'heart') {
-    g.fillStyle = '#d9473a';
+    g.fillStyle = '#9b5fd6';
     g.beginPath();
     g.moveTo(0, 16);
     g.bezierCurveTo(-26, -2, -12, -22, 0, -8);
