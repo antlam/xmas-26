@@ -22,6 +22,28 @@ type Spot = [number, number]; // top-left, in art pixels
 const size = (p: Piece) => ({ w: p.rows[0].length * PX, h: p.rows.length * PX });
 const trayRight = (TRAY.x + TRAY.w) * PX;
 
+/** The inside of the glass, as rows of art pixels: [row, first col, last col]. */
+const GLASS_ROWS: [number, number, number][] = [];
+{
+  const { cx, cy, r } = GLOBE;
+  const rr = (r - 1) ** 2; // inside the pale glass rim
+  for (let y = 0; y < 64; y++) {
+    const xs: number[] = [];
+    for (let x = 0; x < 128; x++) if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= rr) xs.push(x);
+    if (xs.length) GLASS_ROWS.push([y, xs[0], xs[xs.length - 1]]);
+  }
+}
+/** Is the art pixel (x, y) inside the glass? */
+const inGlass = (x: number, y: number) => GLASS_ROWS.some(([row, a, b]) => row === Math.floor(y) && x >= a && x < b + 1);
+
+/** A stepped clip outline of the glass, relative to a piece whose top-left is at art (ax, ay). */
+function glassClip(ax: number, ay: number) {
+  const pt = (x: number, y: number) => `${(x - ax) * PX}px ${(y - ay) * PX}px`;
+  const right = GLASS_ROWS.flatMap(([y, , b]) => [pt(b + 1, y), pt(b + 1, y + 1)]);
+  const left = [...GLASS_ROWS].reverse().flatMap(([y, a]) => [pt(a, y + 1), pt(a, y)]);
+  return `polygon(${[...right, ...left].join(', ')})`;
+}
+
 /** Saved positions; older saves were just a list of placed pieces. */
 function loadSpots(): Map<string, Spot> {
   const raw = load<unknown>(KEYS.snowman, {});
@@ -81,10 +103,13 @@ export function mount(container: HTMLElement, ctx: DayContext) {
       el.style.top = `${at[1] * PX}px`;
       el.style.transform = 'scale(1)';
       el.style.zIndex = String(10 + p.z);
+      // Only the part inside the glass shows.
+      el.style.clipPath = glassClip(at[0], at[1]);
       el.classList.add('placed');
     } else {
       moveTo(el, p, p.tray[0], p.tray[1], trayScale(p));
       el.style.zIndex = '30';
+      el.style.clipPath = '';
       el.classList.remove('placed');
     }
   }
@@ -124,6 +149,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
       moved = false;
       el.classList.remove('settle');
       el.classList.add('dragging');
+      el.style.clipPath = ''; // show all of it while it's carried
       el.style.zIndex = '60';
       sfx.click();
     });
@@ -154,8 +180,8 @@ export function mount(container: HTMLElement, ctx: DayContext) {
         else home(p);
         return;
       }
-      // Dropped back on the tray: it goes home to the tray.
-      if (cx < trayRight) {
+      // Dropped on the tray, or outside the globe: it goes home to the tray.
+      if (cx < trayRight || !inGlass(cx / PX, cy / PX)) {
         const was = spots.delete(p.id);
         persist();
         home(p);
