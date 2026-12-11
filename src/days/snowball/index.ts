@@ -1,5 +1,9 @@
 // Day 2: Snowball Toss. The family's elves from Day 1 (and the pet) pop up from
 // behind snow walls; click to throw a snowball at them. Flat pixel art.
+//
+// Two depths: a far row of three walls, drawn with smaller pixels and a little
+// haze, and a near row of two walls in front of the gaps. Each row is its own
+// canvas, so the pixels stay crisp at both sizes.
 import type { DayContext } from '../types';
 import { fitBox, h, pick } from '../../lib/dom';
 import { sfx } from '../../lib/sound';
@@ -12,20 +16,30 @@ import './snowball.css';
 
 const W = 1200;
 const H = 660;
-const PX = 12; // one art pixel = 12 design pixels
-const ART_W = W / PX; // 100
-const ART_H = H / PX; // 55
-const HORIZON = 28; // where the far snow starts
-const WALL_TOP = 36; // top row of the snow walls
-const FRONT = 44; // the near snow starts here and hides everyone's legs
-const WALLS = [4, 28, 52, 76]; // left column of each wall (each 20 wide)
-const WALL_W = 20;
+const WALL_W = 20; // art pixels, at either depth
 const PEEK = 18; // rows of a sprite that show above the wall when fully up
 const ROUND = 45; // seconds
 const BEST_KEY = 'day02.snowball.best';
+const INK = '#2b1d1d';
 // Roughly where each one's face is on their sprite (row), for the snow splat.
 const FACE = [10, 10, 13, 14];
 const CHEERS = ['SPLAT!', 'BULLSEYE!', 'GOTCHA!', 'BOOF!'];
+
+/** One depth of the scene: its pixel size and where its walls stand. */
+interface Layer {
+  px: number; // design pixels per art pixel
+  w: number;
+  h: number;
+  wallTop: number; // top row of this row's walls
+  wallBottom: number;
+  walls: number[]; // left column of each wall
+}
+const FAR: Layer = { px: 8, w: 150, h: 83, wallTop: 43, wallBottom: 50, walls: [8, 65, 122] };
+const NEAR: Layer = { px: 12, w: 100, h: 55, wallTop: 38, wallBottom: 46, walls: [18, 62] };
+const HORIZON = 33; // far layer row where the snow starts
+
+/** Every hiding spot, near ones first (they're in front for hit tests). */
+const LANES = [...NEAR.walls.map((x) => ({ layer: NEAR, x })), ...FAR.walls.map((x) => ({ layer: FAR, x }))];
 
 type SlotState = 'down' | 'rising' | 'up' | 'hit' | 'ducking';
 interface Slot {
@@ -66,13 +80,20 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     return c;
   });
 
-  const art = document.createElement('canvas');
-  art.width = ART_W;
-  art.height = ART_H;
-  art.className = 'pixel snowball-art';
-  const g = art.getContext('2d')!;
+  const layerCanvas = (l: Layer, cls: string) => {
+    const c = document.createElement('canvas');
+    c.width = l.w;
+    c.height = l.h;
+    c.className = `pixel snowball-art ${cls}`;
+    return c;
+  };
+  const far = layerCanvas(FAR, 'far');
+  const near = layerCanvas(NEAR, 'near');
+  const gFar = far.getContext('2d')!;
+  const gNear = near.getContext('2d')!;
   const bg = paintBackground();
-  const front = paintFront();
+  const farWalls = paintWalls(FAR);
+  const nearFront = paintNearFront();
 
   const hud = h('div', { class: 'snowball-hud' });
   const hits = h('span', { text: 'HITS 0' });
@@ -80,7 +101,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   hud.append(hits, clock);
   const popLayer = h('div', { class: 'snowball-pops' });
   const card = h('div', { class: 'snowball-card' });
-  box.append(art, popLayer, hud, card);
+  box.append(far, near, popLayer, hud, card);
 
   let slots: Slot[] = [];
   let balls: Ball[] = [];
@@ -94,7 +115,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   let last = performance.now();
 
   function reset() {
-    slots = WALLS.map(() => ({ who: -1, state: 'down', rise: 0, timer: 0, splat: false }));
+    slots = LANES.map(() => ({ who: -1, state: 'down', rise: 0, timer: 0, splat: false }));
     balls = [];
     puffs = [];
     score = 0;
@@ -132,10 +153,11 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     showCard("Time's up!", [`You scored ${score}!`, newBest && score > 0 ? 'New best score!' : best ? `Best: ${best}` : ''], 'Play again');
   }
 
+  /** A floating message, at a spot in design pixels. */
   function popup(x: number, y: number, text: string, big = false) {
     const el = h('div', { class: `snowball-pop${big ? ' big' : ''}`, text });
-    el.style.left = `${x * PX}px`;
-    el.style.top = `${y * PX}px`;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
     popLayer.append(el);
     setTimeout(() => el.remove(), 900);
   }
@@ -188,12 +210,14 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     puffs = puffs.filter((p) => p.t < 1);
   }
 
-  /** A snowball arrives: did it hit someone peeking over a wall? */
+  /** A snowball arrives (near-layer art pixels): did it hit someone peeking over a wall? */
   function land(b: Ball) {
+    const dx = b.tx * NEAR.px;
+    const dy = b.ty * NEAR.px;
     const i = slots.findIndex((s, k) => {
       if (s.who < 0 || (s.state !== 'up' && s.state !== 'rising') || s.rise < 5) return false;
-      const top = WALL_TOP - s.rise;
-      return b.tx >= WALLS[k] + 2 && b.tx < WALLS[k] + WALL_W - 2 && b.ty >= top && b.ty < WALL_TOP;
+      const { layer: l, x } = LANES[k];
+      return dx >= (x + 2) * l.px && dx < (x + WALL_W - 2) * l.px && dy >= (l.wallTop - s.rise) * l.px && dy < l.wallTop * l.px;
     });
     puffs.push({ x: b.tx, y: b.ty, t: 0 });
     if (i < 0) {
@@ -201,6 +225,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
       return;
     }
     const s = slots[i];
+    const { layer: l, x } = LANES[i];
     const pet = s.who === PET;
     s.state = 'hit';
     s.splat = true;
@@ -209,44 +234,58 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     hits.textContent = `HITS ${score}`;
     if (pet) sfx.bonus();
     else sfx.coin();
-    popup(WALLS[i] + WALL_W / 2, WALL_TOP - PEEK - 3, `${pick(CHEERS)} ${names[s.who]} +${pet ? 3 : 1}`, pet);
+    popup((x + WALL_W / 2) * l.px, (l.wallTop - PEEK - 3) * l.px, `${pick(CHEERS)} ${names[s.who]} +${pet ? 3 : 1}`, pet);
   }
 
-  function render(t: number) {
-    g.drawImage(bg, 0, 0);
+  /** Everyone peeking over this layer's walls. */
+  function drawPeekers(g: CanvasRenderingContext2D, layer: Layer) {
     slots.forEach((s, k) => {
-      if (s.who < 0 || s.rise <= 0) return;
+      const lane = LANES[k];
+      if (lane.layer !== layer || s.who < 0 || s.rise <= 0) return;
       // Stand them behind the wall, poking up by `rise` rows.
-      const x = WALLS[k] + (WALL_W - SPRITE_W) / 2;
-      const y = Math.round(WALL_TOP - s.rise) - (s.who === KID ? 3 : s.who === PET ? 5 : 0);
+      const x = lane.x + (WALL_W - SPRITE_W) / 2;
+      const y = Math.round(layer.wallTop - s.rise) - (s.who === KID ? 3 : s.who === PET ? 5 : 0);
       g.save();
       g.beginPath();
-      g.rect(0, 0, ART_W, WALL_TOP + 1);
+      g.rect(0, 0, layer.w, layer.wallTop + 1);
       g.clip();
       g.drawImage(sprites[s.who], x, y);
       if (s.splat) splat(g, x + 8, y + FACE[s.who]);
       g.restore();
     });
-    g.drawImage(front, 0, 0);
+  }
+
+  function render(t: number) {
+    // Far row: sky, far snow, then the far elves and their walls, softened by a little haze.
+    gFar.drawImage(bg, 0, 0);
+    drawPeekers(gFar, FAR);
+    gFar.drawImage(farWalls, 0, 0);
+    gFar.fillStyle = 'rgba(228, 240, 248, 0.22)';
+    gFar.fillRect(0, 0, FAR.w, FAR.wallBottom + 1);
+
+    // Near row, on top: its elves, walls, the near snow, and the snowballs in flight.
+    gNear.clearRect(0, 0, NEAR.w, NEAR.h);
+    drawPeekers(gNear, NEAR);
+    gNear.drawImage(nearFront, 0, 0);
     for (const b of balls) {
       const x = b.fx + (b.tx - b.fx) * b.t;
       const y = b.fy + (b.ty - b.fy) * b.t - Math.sin(Math.PI * b.t) * 8;
       const r = b.t < 0.5 ? 2 : 1;
-      g.fillStyle = '#2b1d1d';
-      g.fillRect(Math.round(x) - r - 1, Math.round(y) - r, r * 2 + 2, r * 2);
-      g.fillRect(Math.round(x) - r, Math.round(y) - r - 1, r * 2, r * 2 + 2);
-      g.fillStyle = '#ffffff';
-      g.fillRect(Math.round(x) - r, Math.round(y) - r, r * 2, r * 2);
+      gNear.fillStyle = INK;
+      gNear.fillRect(Math.round(x) - r - 1, Math.round(y) - r, r * 2 + 2, r * 2);
+      gNear.fillRect(Math.round(x) - r, Math.round(y) - r - 1, r * 2, r * 2 + 2);
+      gNear.fillStyle = '#ffffff';
+      gNear.fillRect(Math.round(x) - r, Math.round(y) - r, r * 2, r * 2);
     }
     for (const p of puffs) {
       const n = Math.round(1 + p.t * 3);
-      g.fillStyle = `rgba(255,255,255,${1 - p.t})`;
-      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [1, -1], [-1, 1]]) g.fillRect(Math.round(p.x + dx * n), Math.round(p.y + dy * n), 1, 1);
+      gNear.fillStyle = `rgba(255,255,255,${1 - p.t})`;
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [1, -1], [-1, 1]]) gNear.fillRect(Math.round(p.x + dx * n), Math.round(p.y + dy * n), 1, 1);
     }
     // The snowball pile twinkles a little to show where they come from.
     if (Math.floor(t * 2) % 2 === 0) {
-      g.fillStyle = '#c9dce8';
-      g.fillRect(48, 46, 1, 1);
+      gNear.fillStyle = '#c9dce8';
+      gNear.fillRect(48, 46, 1, 1);
     }
   }
 
@@ -258,10 +297,10 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     raf = requestAnimationFrame(frame);
   }
 
-  art.addEventListener('pointerdown', (e) => {
+  near.addEventListener('pointerdown', (e) => {
     if (!playing) return;
     const p = fit.toLocal(e);
-    balls.push({ fx: ART_W / 2, fy: ART_H - 5, tx: p.x / PX, ty: p.y / PX, t: 0 });
+    balls.push({ fx: NEAR.w / 2, fy: NEAR.h - 5, tx: p.x / NEAR.px, ty: p.y / NEAR.px, t: 0 });
     sfx.jump();
   });
 
@@ -291,50 +330,64 @@ function splat(g: CanvasRenderingContext2D, cx: number, cy: number) {
   g.fillRect(cx - 2, cy + 2, 4, 1);
 }
 
+/** Sky, far pines and the snowfield, in the far layer's pixels. */
 function paintBackground(): HTMLCanvasElement {
   const c = document.createElement('canvas');
-  c.width = ART_W;
-  c.height = ART_H;
+  c.width = FAR.w;
+  c.height = FAR.h;
   const g = c.getContext('2d')!;
   const rand = rng(2);
-  mosaic(g, 0, 0, ART_W, HORIZON, 2, ICE, rand);
-  // A row of little pines along the far snow.
-  for (const [x, hgt] of [[3, 9], [14, 7], [40, 8], [63, 7], [88, 9], [97, 6]]) {
+  mosaic(g, 0, 0, FAR.w, HORIZON, 2, ICE, rand);
+  mosaic(g, 0, HORIZON, FAR.w, FAR.h - HORIZON, 1, SNOW, rand);
+  // A soft line where the far snow meets the sky.
+  g.fillStyle = '#e6f0f6';
+  g.fillRect(0, HORIZON, FAR.w, 1);
+  // Small pines along the horizon, and two bigger ones a little nearer.
+  for (const [x, hgt, base] of [[5, 10, HORIZON], [20, 7, HORIZON], [48, 9, HORIZON], [100, 8, HORIZON], [139, 11, HORIZON], [33, 14, HORIZON + 5], [112, 13, HORIZON + 4]]) {
     g.fillStyle = '#3f7a4f';
-    for (let r = 0; r < hgt; r++) g.fillRect(x - Math.floor(r / 2), HORIZON - hgt + r, Math.floor(r / 2) * 2 + 1, 1);
+    for (let r = 0; r < hgt; r++) g.fillRect(x - Math.floor(r / 2), base - hgt + r, Math.floor(r / 2) * 2 + 1, 1);
     g.fillStyle = '#6b4226';
-    g.fillRect(x, HORIZON, 1, 1);
+    g.fillRect(x, base, 1, 1);
   }
-  mosaic(g, 0, HORIZON, ART_W, ART_H - HORIZON, 1, SNOW, rand);
   return c;
 }
 
-/** The snow walls and the near snow, drawn over everyone. */
-function paintFront(): HTMLCanvasElement {
+/** Outlined snow walls for one row, on a transparent layer. */
+function paintWalls(l: Layer): HTMLCanvasElement {
   const c = document.createElement('canvas');
-  c.width = ART_W;
-  c.height = ART_H;
+  c.width = l.w;
+  c.height = l.h;
   const g = c.getContext('2d')!;
-  const rand = rng(9);
-  const INK = '#2b1d1d';
-  for (const x0 of WALLS) {
+  for (const x0 of l.walls) {
+    const top = l.wallTop;
+    const bottom = l.wallBottom;
     // Outlined like the elves, so the walls stand out from the snow.
     g.fillStyle = INK;
-    g.fillRect(x0 + 1, WALL_TOP, WALL_W - 2, 1);
-    g.fillRect(x0, WALL_TOP + 1, WALL_W, FRONT - WALL_TOP + 1);
+    g.fillRect(x0 + 1, top, WALL_W - 2, 1);
+    g.fillRect(x0, top + 1, WALL_W, bottom - top + 1);
     g.fillStyle = '#f4f9fc';
-    g.fillRect(x0 + 1, WALL_TOP + 1, WALL_W - 2, FRONT - WALL_TOP - 1);
+    g.fillRect(x0 + 1, top + 1, WALL_W - 2, bottom - top - 1);
     // Snow blocks, and a shaded bottom.
     g.fillStyle = '#b9d2e2';
-    for (let y = WALL_TOP + 3; y < FRONT - 1; y += 3) g.fillRect(x0 + 1, y, WALL_W - 2, 1);
-    for (let y = WALL_TOP + 1, row = 0; y < FRONT - 1; y += 3, row++)
+    for (let y = top + 3; y < bottom - 1; y += 3) g.fillRect(x0 + 1, y, WALL_W - 2, 1);
+    for (let y = top + 1, row = 0; y < bottom - 1; y += 3, row++)
       for (let x = x0 + (row % 2 ? 4 : 7); x < x0 + WALL_W - 2; x += 7) g.fillRect(x, y, 1, 2);
     g.fillStyle = '#d6e6f0';
-    g.fillRect(x0 + 1, FRONT - 1, WALL_W - 2, 1);
+    g.fillRect(x0 + 1, bottom - 1, WALL_W - 2, 1);
     g.fillStyle = '#ffffff';
-    g.fillRect(x0 + 2, WALL_TOP + 1, WALL_W - 4, 1);
+    g.fillRect(x0 + 2, top + 1, WALL_W - 4, 1);
+    // A soft shadow on the snow in front.
+    g.fillStyle = '#dbe8f1';
+    g.fillRect(x0 + 1, bottom + 2, WALL_W - 2, 1);
   }
-  mosaic(g, 0, FRONT, ART_W, ART_H - FRONT, 1, SNOW, rand);
+  return c;
+}
+
+/** The near walls, the near snow and the snowball pile, drawn over everyone. */
+function paintNearFront(): HTMLCanvasElement {
+  const c = paintWalls(NEAR);
+  const g = c.getContext('2d')!;
+  mosaic(g, 0, NEAR.wallBottom + 2, NEAR.w, NEAR.h - NEAR.wallBottom - 2, 1, SNOW, rng(9));
   // A pile of outlined snowballs at the bottom, where the thrower stands.
   for (const [x, y] of [[48, 46], [46, 49], [50, 49], [44, 52], [48, 52], [52, 52]]) {
     g.fillStyle = INK;
