@@ -12,8 +12,10 @@ interface Flake {
   vr: number;
 }
 
+const PX = 4; // one snow pixel = 4 screen pixels
+
 /**
- * Gentle snowfall on a full-size canvas. `special` images (Day 9's saved
+ * Gentle pixel snowfall. `special` images (Day 9's saved
  * snowflakes) drift down among the ordinary flakes, larger and slower.
  */
 export function startSnow(canvas: HTMLCanvasElement, special: string[] = [], density = 1) {
@@ -32,23 +34,22 @@ export function startSnow(canvas: HTMLCanvasElement, special: string[] = [], den
     images.push(img);
   }
 
+  canvas.classList.add('pixel');
   const resize = () => {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
     const r = canvas.getBoundingClientRect();
-    w = r.width;
-    hgt = r.height;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(hgt * dpr);
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    w = Math.max(1, Math.round(r.width / PX));
+    hgt = Math.max(1, Math.round(r.height / PX));
+    canvas.width = w;
+    canvas.height = hgt;
     if (still) draw();
   };
 
   const make = (anywhere: boolean, img?: HTMLImageElement): Flake => ({
     x: Math.random() * w,
-    y: anywhere ? Math.random() * hgt : -40,
-    r: img ? 34 + Math.random() * 22 : 1 + Math.random() * 3,
-    vy: img ? 14 + Math.random() * 10 : 18 + Math.random() * 40,
-    drift: 10 + Math.random() * 20,
+    y: anywhere ? Math.random() * hgt : -12,
+    r: img ? 8 + Math.random() * 5 : Math.random() < 0.75 ? 1 : 2,
+    vy: (img ? 14 + Math.random() * 10 : 18 + Math.random() * 40) / PX,
+    drift: (10 + Math.random() * 20) / PX,
     phase: Math.random() * Math.PI * 2,
     img,
     rot: Math.random() * Math.PI,
@@ -70,18 +71,10 @@ export function startSnow(canvas: HTMLCanvasElement, special: string[] = [], den
       const x = f.x + Math.sin(f.phase) * f.drift;
       if (f.img) {
         if (!f.img.complete || !f.img.naturalWidth) continue;
-        g.save();
-        g.globalAlpha = 0.9;
-        g.translate(x, f.y);
-        g.rotate(f.rot);
-        g.drawImage(f.img, -f.r, -f.r, f.r * 2, f.r * 2);
-        g.restore();
+        g.drawImage(f.img, Math.round(x - f.r), Math.round(f.y - f.r), Math.round(f.r * 2), Math.round(f.r * 2));
       } else {
-        g.globalAlpha = 0.55 + f.r * 0.12;
-        g.fillStyle = '#f6eedd';
-        g.beginPath();
-        g.arc(x, f.y, f.r, 0, Math.PI * 2);
-        g.fill();
+        g.fillStyle = f.r > 1 ? '#ffffff' : '#f6eedd';
+        g.fillRect(Math.round(x), Math.round(f.y), f.r, f.r);
       }
     }
     g.globalAlpha = 1;
@@ -94,7 +87,7 @@ export function startSnow(canvas: HTMLCanvasElement, special: string[] = [], den
       f.y += f.vy * dt;
       f.phase += dt * 0.8;
       f.rot += f.vr * dt;
-      if (f.y > hgt + 60) Object.assign(f, make(false, f.img));
+      if (f.y > hgt + 16) Object.assign(f, make(false, f.img));
     }
     draw();
     raf = requestAnimationFrame(tick);

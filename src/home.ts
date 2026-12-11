@@ -1,8 +1,10 @@
 import content from './data/content.json';
 import house from './data/house.json';
 import { DAY_COUNT, isUnlocked, latestUnlocked, msUntil, sleepsUntil, unlockTime } from './config';
-import { createHouseView, renderRooms } from './lib/house';
-import { renderLights, emptyLights, type LightsState } from './lib/lights';
+import { createPixelHouse } from './lib/pixelHouse';
+import { pixelArt } from './engine/sprites';
+import { pixelCanvas } from './lib/pixel';
+import { emptyLights, type LightsState } from './lib/lights';
 import { h, svg } from './lib/dom';
 import { startSnow } from './lib/snow';
 import { sfx } from './lib/sound';
@@ -30,14 +32,42 @@ function headline(): string {
   return content.home.allOpened;
 }
 
+/** A little pixel moon with craters. */
+function moon(): HTMLElement {
+  const c = pixelCanvas(16, 16, 'moon');
+  c.setAttribute('aria-hidden', 'true');
+  pixelArt(
+    [
+      '.....cccccc.....',
+      '...cccccccccc...',
+      '..ccccccccccpc..',
+      '.ccccppcccccccc.',
+      '.cccpppccccccpc.',
+      'cccccppcccccccpc',
+      'ccccccccccccccpc',
+      'cccccccccppccccp',
+      'ccccccccpppcccpp',
+      'cccpcccccppccccp',
+      'ccppcccccccccccp',
+      '.ccccccccccccpp.',
+      '.cccccccccccpcp.',
+      '..ccccccccccpp..',
+      '...cccccccpcp...',
+      '.....cccppp.....',
+    ],
+    { c: '#f6eedd', p: '#e3d6b8' },
+  )(c.getContext('2d')!, 16, 16);
+  return c;
+}
+
 export function mountHome(root: HTMLElement): () => void {
   const sound = soundToggle();
   const message = h('p', { class: 'home-message', text: headline() });
-  const view = createHouseView('home-house');
+  const view = createPixelHouse('home-house');
 
   // Persisted creations from earlier days.
-  renderLights(view.lights, load<LightsState>(KEYS.lights, emptyLights()));
-  renderRooms(view.rooms, load<string[]>(KEYS.rooms, []));
+  view.setLights(load<LightsState>(KEYS.lights, emptyLights()));
+  view.setRooms(load<string[]>(KEYS.rooms, []));
 
   const snowCanvas = h('canvas', { class: 'snow', 'aria-hidden': 'true' });
   const stars = h('div', { class: 'stars', 'aria-hidden': 'true' });
@@ -47,19 +77,19 @@ export function mountHome(root: HTMLElement): () => void {
     s.style.top = `${Math.random() * 45}%`;
     s.style.animationDelay = `${(Math.random() * 4).toFixed(2)}s`;
     const r = Math.random();
-    s.className = r < 0.15 ? 'big' : r < 0.28 ? 'berry' : r < 0.45 ? 'cream' : '';
+    s.className = r < 0.18 ? 'big' : r < 0.3 ? 'berry' : r < 0.5 ? 'cream' : '';
     stars.appendChild(s);
   }
 
   root.replaceChildren(
     h('div', { class: 'home' }, [
       stars,
-      h('div', { class: 'moon', 'aria-hidden': 'true' }),
+      moon(),
       h('header', { class: 'home-bar' }, [
         h('div', {}, [h('h1', { text: content.home.title }), message]),
         h('div', { class: 'shell-tools' }, [sound.el]),
       ]),
-      h('div', { class: 'home-stage' }, [view.svg]),
+      h('div', { class: 'home-stage' }, [view.el]),
       snowCanvas,
     ]),
   );
@@ -85,20 +115,20 @@ export function mountHome(root: HTMLElement): () => void {
       svg('rect', { class: 'door-hit', x: d.x - 8, y: d.y - 8, width: d.w + 16, height: d.h + 16, rx: 14 }, g);
       let count: SVGTextElement | undefined;
       if (state === 'locked') {
-        svg('rect', { class: 'frost', x: d.x, y: d.y, width: d.w, height: d.h, rx: 6, fill: 'url(#frost)' }, g);
+        svg('rect', { class: 'frost', x: d.x, y: d.y, width: d.w, height: d.h, fill: 'url(#pxfrost)' }, g);
         svg('text', { class: 'door-num locked-num', x: cx, y: cy - 4 }, g).textContent = String(d.day);
         count = svg('text', { class: 'door-count', x: cx, y: cy + 40 }, g);
         count.textContent = countdownText(d.day);
       } else if (state === 'ready') {
-        svg('rect', { class: 'ready-ring', x: d.x - 4, y: d.y - 4, width: d.w + 8, height: d.h + 8, rx: 10 }, g);
-        svg('circle', { class: 'num-badge', cx, cy: cy - 6, r: 44 }, g);
+        svg('rect', { class: 'ready-ring', x: d.x - 5, y: d.y - 5, width: d.w + 10, height: d.h + 10 }, g);
+        svg('rect', { class: 'num-badge', x: cx - 40, y: cy - 46, width: 80, height: 80 }, g);
         svg('text', { class: 'door-num ready-num', x: cx, y: cy - 4 }, g).textContent = String(d.day);
         svg('text', { class: 'door-hint', x: cx, y: d.y + d.h - 10 }, g).textContent = 'Open me!';
       } else {
-        svg('circle', { class: 'opened-badge', cx: d.x + d.w - 6, cy: d.y + 6, r: 24 }, g);
+        svg('rect', { class: 'opened-badge', x: d.x + d.w - 30, y: d.y - 18, width: 48, height: 48 }, g);
         svg('text', { class: 'opened-num', x: d.x + d.w - 6, y: d.y + 7 }, g).textContent = String(d.day);
       }
-      svg('rect', { class: 'focus-ring', x: d.x - 10, y: d.y - 10, width: d.w + 20, height: d.h + 20, rx: 16 }, g);
+      svg('rect', { class: 'focus-ring', x: d.x - 10, y: d.y - 10, width: d.w + 20, height: d.h + 20 }, g);
 
       const activate = () => {
         if (isUnlocked(d.day)) {
@@ -142,6 +172,7 @@ export function mountHome(root: HTMLElement): () => void {
   return () => {
     clearInterval(timer);
     stopSnow();
+    view.destroy();
     sound.destroy();
   };
 }

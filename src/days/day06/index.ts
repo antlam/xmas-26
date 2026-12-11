@@ -5,6 +5,7 @@ import { addToGallery } from '../../lib/gallery';
 import { sfx } from '../../lib/sound';
 import { load, save } from '../../lib/storage';
 import { toast } from '../../lib/ui';
+import { blowUp, pixelCanvas, pixelize, svgToImage } from '../../lib/pixel';
 import { COLORS, COLOR_NAMES, STYLE_NAMES, elfSvg, ears, hat, shoes, skin, tunic, legs, type Outfit } from './elf';
 import './day06.css';
 
@@ -19,6 +20,7 @@ const KEY = 'day06.elves';
 const SW = 820;
 const SH = 640;
 const ELF_X = [150, 410, 670];
+const PX = 5; // one art pixel = 5 scene units
 
 const DEFAULTS: Outfit[] = [
   { hat: { style: 0, color: 0 }, ears: { style: 0 }, tunic: { style: 0, color: 1 }, shoes: { style: 0, color: 0 } },
@@ -79,6 +81,10 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
   box.classList.add('day06');
 
   const scene = svg('svg', { viewBox: `0 0 ${SW} ${SH}`, width: SW, height: SH, class: 'elf-scene', xmlns: 'http://www.w3.org/2000/svg' });
+  // The pixel picture underneath; the SVG on top keeps the names and the click areas.
+  const art = pixelCanvas(SW / PX, SH / PX, 'elf-art');
+  let small: HTMLCanvasElement | null = null;
+  let version = 0;
   const elfGroups = ELF_X.map((x, i) => {
     const g = svg('g', { class: 'elf', transform: `translate(${x - 120} 70)`, role: 'button', tabindex: 0, 'aria-label': `Dress ${names[i]}` }, scene);
     g.addEventListener('click', () => select(i));
@@ -111,7 +117,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
   const savePic = h('button', { class: 'btn primary big', type: 'button', text: '📸 Save picture' });
 
   box.append(
-    h('div', { class: 'elf-stage' }, [scene]),
+    h('div', { class: 'elf-stage' }, [art, scene]),
     h('div', { class: 'tool-panel day06-panel' }, [
       h('div', { class: 'tool-row who-row' }, whoBtns),
       h('div', { class: 'tool-row part-row' }, partBtns),
@@ -137,17 +143,42 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
 
   function renderScene() {
     scene.querySelector('.bg')?.remove();
-    const bg = svg('g', { class: 'bg' });
+    const bg = svg('g', { class: 'bg art' });
     bg.innerHTML = sceneBackground();
     scene.prepend(bg);
     elfGroups.forEach((g, i) => {
       g.innerHTML =
-        `<ellipse class="ui select-ring" cx="120" cy="468" rx="104" ry="20" ${i === who ? '' : 'opacity="0"'}/>` +
+        `<ellipse class="ui select-ring" cx="120" cy="468" rx="104" ry="20"/>` +
+        `<g class="art">` +
+        (i === who ? `<ellipse cx="120" cy="468" rx="104" ry="22" fill="none" stroke="#edc76a" stroke-width="10"/>` : '') +
         `<ellipse cx="120" cy="466" rx="80" ry="10" fill="#2b2218" opacity="0.15"/>` +
         elfSvg(i, elves[i], faces[i]) +
+        `</g>` +
         `<text class="name" x="120" y="530">${names[i]}</text>`;
       g.classList.toggle('selected', i === who);
     });
+    void drawPixels();
+  }
+
+  async function drawPixels() {
+    const v = ++version;
+    const clone = scene.cloneNode(true) as SVGSVGElement;
+    clone.querySelectorAll('.ui, .name').forEach((n) => n.remove());
+    try {
+      const img = await svgToImage(new XMLSerializer().serializeToString(clone), SW, SH);
+      if (v !== version) return;
+      small = pixelize(img, SW, SH, PX);
+      art.getContext('2d')!.drawImage(small, 0, 0);
+    } catch {
+      /* keep the last picture */
+    }
+  }
+
+  function pixelPreview(markup: string, viewBox: string): HTMLCanvasElement {
+    const [, , vw, vh] = viewBox.split(' ').map(Number);
+    const c = pixelCanvas(vw / PX, vh / PX);
+    void svgToImage(markup, vw, vh).then((img) => c.getContext('2d')!.drawImage(pixelize(img, vw, vh, PX, true), 0, 0));
+    return c;
   }
 
   function preview(p: Part, style: number) {
@@ -170,7 +201,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
     styleRow.replaceChildren(
       ...STYLE_NAMES[part].map((name, s) => {
         const b = h('button', { class: 'style-btn', type: 'button', 'aria-label': name, 'aria-pressed': String(current.style === s) });
-        b.innerHTML = preview(part, s);
+        b.append(pixelPreview(preview(part, s), PREVIEW_VIEWBOX[part]));
         b.addEventListener('click', () => apply((o) => (o[part].style = s)));
         return b;
       }),
@@ -211,34 +242,19 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
   });
 
   async function exportPicture(): Promise<boolean> {
-    const clone = scene.cloneNode(true) as SVGSVGElement;
-    clone.querySelectorAll('.ui, .name').forEach((n) => n.remove());
-    const scale = 2;
-    clone.setAttribute('width', String(SW * scale));
-    clone.setAttribute('height', String(SH * scale));
-    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' }));
+    if (!small) return false;
     try {
-      const img = new Image();
-      await new Promise<void>((res, rej) => {
-        img.onload = () => res();
-        img.onerror = () => rej(new Error('svg'));
-        img.src = url;
-      });
-      const out = document.createElement('canvas');
-      out.width = SW * scale;
-      out.height = SH * scale;
+      // The pixel picture, blown up with hard edges, and the names in the pixel font.
+      const scale = 2;
+      const out = blowUp(small, PX * scale);
       const g = out.getContext('2d')!;
-      g.drawImage(img, 0, 0);
-      // Names in the hand-lettered font (SVG pictures can't use web fonts).
-      g.font = `${44 * scale}px "Patrick Hand", cursive`;
+      g.font = `${22 * scale}px "Press Start 2P", monospace`;
       g.textAlign = 'center';
       g.fillStyle = '#2b2218';
       ELF_X.forEach((x, i) => g.fillText(names[i], x * scale, 600 * scale));
       return await addToGallery(6, 'Elf Family', out);
     } catch {
       return false;
-    } finally {
-      URL.revokeObjectURL(url);
     }
   }
 

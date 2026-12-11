@@ -1,5 +1,5 @@
 import type { DayContext } from '../types';
-import { assetElement } from '../../lib/assets';
+import { pixelAssetElement, pixelCanvas } from '../../lib/pixel';
 import { fitBox, h, pick } from '../../lib/dom';
 import { sfx } from '../../lib/sound';
 import { load, save, KEYS } from '../../lib/storage';
@@ -34,6 +34,7 @@ const PIECES: Piece[] = [
 
 const PRAISE = ['Great!', 'Perfect!', 'Brrr-illiant!', 'Snow good!', 'Yay!', 'Super!'];
 const SNAP_DISTANCE = 150;
+const PX = 6; // one art pixel = 6 design pixels
 
 let cleanup: (() => void) | null = null;
 
@@ -43,10 +44,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   box.classList.add('day02');
   const placed = new Set(load<string[]>(KEYS.snowman, []).filter((id) => PIECES.some((p) => p.id === id)));
 
-  box.append(
-    h('div', { class: 'day02-tray-bg' }),
-    h('div', { class: 'day02-ground' }),
-  );
+  box.append(backdrop());
   const ghosts = h('div', { class: 'ghosts' });
   box.append(ghosts);
   const bubble = h('div', { class: 'speech', 'aria-live': 'polite' });
@@ -80,7 +78,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
 
   for (const p of PIECES) {
     // Ghost outline showing where each piece goes.
-    const ghost = h('div', { class: `ghost ghost-${p.id}` });
+    const ghost = ghostOutline(p);
     ghost.style.left = `${p.slot[0] - p.w / 2}px`;
     ghost.style.top = `${p.slot[1] - p.h / 2}px`;
     ghost.style.width = `${p.w}px`;
@@ -90,7 +88,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     const el = h('div', { class: `piece piece-${p.id}`, role: 'button', tabindex: '0', 'aria-label': `Snowman ${p.id.replace(/\d/, '')}` });
     el.style.width = `${p.w}px`;
     el.style.height = `${p.h}px`;
-    el.appendChild(assetElement(p.asset, FALLBACK[p.asset]));
+    el.appendChild(pixelAssetElement(p.asset, FALLBACK[p.asset], p.w, p.h, PX));
     box.appendChild(el);
     els.set(p.id, el);
     home(p);
@@ -197,6 +195,75 @@ export function mount(container: HTMLElement, ctx: DayContext) {
 
   update(false);
   cleanup = () => fit.destroy();
+}
+
+/** Night sky, the tray, and a snowy hill, all in chunky pixels. */
+function backdrop(): HTMLCanvasElement {
+  const w = W / PX;
+  const hh = H / PX;
+  const c = pixelCanvas(w, hh, 'day02-bg');
+  const g = c.getContext('2d')!;
+  const bands = ['#132a1c', '#173222', '#1d3b28', '#234a30', '#2d5a3a'];
+  bands.forEach((col, i) => {
+    g.fillStyle = col;
+    g.fillRect(0, Math.floor((i * hh) / bands.length), w, Math.ceil(hh / bands.length) + 1);
+  });
+  for (let i = 0; i < 40; i++) {
+    g.fillStyle = i % 4 ? '#f6eedd' : '#edc76a';
+    g.fillRect(Math.floor(70 + Math.random() * (w - 70)), Math.floor(Math.random() * 60), 1, 1);
+  }
+  // Tray: a darker box with a dashed border.
+  g.fillStyle = '#0e201766';
+  g.fillRect(3, 3, 59, hh - 6);
+  g.fillStyle = '#f6eedd55';
+  for (let x = 3; x < 62; x += 3) (g.fillRect(x, 3, 2, 1), g.fillRect(x, hh - 4, 2, 1));
+  for (let y = 3; y < hh - 3; y += 3) (g.fillRect(3, y, 1, 2), g.fillRect(61, y, 1, 2));
+  // Snowy hill.
+  for (let x = 64; x < w; x++) {
+    const t = (x - 64) / (w - 64);
+    const top = Math.round(hh - 18 + 7 * (2 * t - 1.1) ** 2);
+    g.fillStyle = '#efe3c8';
+    g.fillRect(x, top, 1, hh - top);
+    g.fillStyle = '#f6eedd';
+    g.fillRect(x, top + 2, 1, hh - top);
+  }
+  return c;
+}
+
+/** Dashed pixel outline showing where a piece goes. */
+function ghostOutline(p: Piece): HTMLElement {
+  const w = Math.round(p.w / PX);
+  const hh = Math.round(p.h / PX);
+  const c = pixelCanvas(w, hh, `ghost ghost-${p.id}`);
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#f6eedd66';
+  const round = ['bottom', 'middle', 'head'].includes(p.id) || p.id.startsWith('button');
+  const seen = new Set<string>();
+  const steps = (w + hh) * 4;
+  for (let i = 0; i < steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    let x: number;
+    let y: number;
+    if (round) {
+      x = Math.round((w - 1) / 2 + Math.cos(a) * ((w - 1) / 2));
+      y = Math.round((hh - 1) / 2 + Math.sin(a) * ((hh - 1) / 2));
+    } else {
+      // Walk around the rectangle.
+      const per = 2 * (w + hh);
+      let d = (i / steps) * per;
+      if (d < w) (x = d), (y = 0);
+      else if ((d -= w) < hh) (x = w - 1), (y = d);
+      else if ((d -= hh) < w) (x = w - 1 - d), (y = hh - 1);
+      else (x = 0), (y = hh - 1 - (d - w));
+      x = Math.round(x);
+      y = Math.round(y);
+    }
+    const k = `${x},${y}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    if (seen.size % 3 !== 0) g.fillRect(x, y, 1, 1);
+  }
+  return c;
 }
 
 export function unmount() {

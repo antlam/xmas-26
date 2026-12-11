@@ -3,6 +3,8 @@ import { fitBox, h, pick } from '../../lib/dom';
 import { audio, isSoundOn, note, onSoundChange, setSoundOn, sfx } from '../../lib/sound';
 import { toast } from '../../lib/ui';
 import { SONG } from './song';
+import { pixelArt } from '../../engine/sprites';
+import { pixelCanvas } from '../../lib/pixel';
 import './day08.css';
 
 // Eight bells, one per keyboard key, C major from middle C.
@@ -42,6 +44,33 @@ function bell(freq: number) {
 
 let cleanup: (() => void) | null = null;
 
+/** A little pixel bell in the key's colour, with a shine and a clapper. */
+function bellIcon(color: string): HTMLCanvasElement {
+  const c = pixelCanvas(14, 15, 'bell');
+  c.setAttribute('aria-hidden', 'true');
+  pixelArt(
+    [
+      '......kk......',
+      '.....kddk.....',
+      '....kccccck...',
+      '...kcwccccck..',
+      '...kcwcccccck.',
+      '..kcwccccccck.',
+      '..kcccccccccck',
+      '..kcccccccccck',
+      '.kccccccccccck',
+      '.kccccccccccck',
+      'kccccccccccccck',
+      'kddddddddddddk',
+      '.kkkkkkkkkkkkk',
+      '......kyk.....',
+      '.......k......',
+    ].map((r) => r.padEnd(14, '.').slice(0, 14)),
+    { k: '#2b2218', c: color, d: '#00000044', w: '#ffffffaa', y: '#edc76a' },
+  )(c.getContext('2d')!, 14, 15);
+  return c;
+}
+
 export function mount(container: HTMLElement, ctx: DayContext) {
   const fit = fitBox(container, 1200, 640);
   const box = fit.box;
@@ -64,7 +93,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
 
   const keyEls = KEYS.map((k, i) => {
     const el = h('button', { class: 'bell-key', type: 'button', 'aria-label': `${k.note[0]} bell, key ${k.label}` }, [
-      h('span', { class: 'bell', 'aria-hidden': 'true' }),
+      bellIcon(k.color),
       h('span', { class: 'key-letter', text: k.label }),
     ]);
     el.style.setProperty('--c', k.color);

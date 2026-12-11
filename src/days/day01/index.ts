@@ -1,7 +1,7 @@
 import house from '../../data/house.json';
 import type { DayContext } from '../types';
-import { createHouseView, renderRooms } from '../../lib/house';
-import { renderLights, emptyLights, type LightsState } from '../../lib/lights';
+import { createPixelHouse } from '../../lib/pixelHouse';
+import { emptyLights, type LightsState } from '../../lib/lights';
 import { h, svg, pick } from '../../lib/dom';
 import { sfx } from '../../lib/sound';
 import { load, save, KEYS } from '../../lib/storage';
@@ -16,16 +16,16 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   let state = load<LightsState>(KEYS.lights, emptyLights());
   if (!state.strands.length) state.strands = [[]];
 
-  const view = createHouseView('day01-house');
-  renderRooms(view.rooms, load<string[]>(KEYS.rooms, []));
+  const view = createPixelHouse('day01-house');
+  view.setRooms(load<string[]>(KEYS.rooms, []));
   const cheers = svg('g', { class: 'cheers' });
 
   const pointEls = new Map<string, SVGGElement>();
   for (const p of house.lightPoints) {
     const g = svg('g', { class: 'snap', tabindex: 0, role: 'button', 'aria-label': `Hang a light here (${p.id})`, transform: `translate(${p.x} ${p.y})` }, view.overlay);
-    svg('circle', { class: 'snap-hit', r: 34 }, g);
-    svg('circle', { class: 'snap-dot', r: 17 }, g);
-    svg('circle', { class: 'snap-core', r: 6 }, g);
+    svg('rect', { class: 'snap-hit', x: -35, y: -35, width: 70, height: 70 }, g);
+    svg('rect', { class: 'snap-dot', x: -15, y: -15, width: 30, height: 30 }, g);
+    svg('rect', { class: 'snap-core', x: -5, y: -5, width: 10, height: 10 }, g);
     g.addEventListener('click', () => addPoint(p.id));
     g.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -48,7 +48,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
 
   container.replaceChildren(
     h('div', { class: 'day01' }, [
-      h('div', { class: 'day01-sky' }, [view.svg]),
+      h('div', { class: 'day01-sky' }, [view.el]),
       h('div', { class: 'day01-controls' }, [sw, undo, fresh, clear]),
     ]),
   );
@@ -57,7 +57,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   const bulbCount = () => state.strands.reduce((n, s) => n + s.length, 0);
 
   function paint() {
-    renderLights(view.lights, state);
+    view.setLights({ strands: state.strands, on: state.on });
     const end = current().at(-1);
     for (const [id, g] of pointEls) g.classList.toggle('end', id === end);
     view.svg.classList.toggle('lit', state.on);
@@ -120,7 +120,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   });
 
   paint();
-  cleanup = () => container.replaceChildren();
+  cleanup = () => (view.destroy(), container.replaceChildren());
 }
 
 export function unmount() {

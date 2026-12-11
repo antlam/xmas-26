@@ -1,7 +1,7 @@
 import house from '../../data/house.json';
 import type { DayContext } from '../types';
-import { createHouseView, renderRooms } from '../../lib/house';
-import { renderLights, emptyLights, type LightsState } from '../../lib/lights';
+import { createPixelHouse } from '../../lib/pixelHouse';
+import { emptyLights, type LightsState } from '../../lib/lights';
 import { h, svg } from '../../lib/dom';
 import { sfx } from '../../lib/sound';
 import { KEYS, load, save } from '../../lib/storage';
@@ -14,13 +14,13 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   let lit = load<string[]>(KEYS.rooms, []).filter((id) => house.rooms.some((r) => r.id === id));
   let shown: string | null = lit.at(-1) ?? null;
 
-  const view = createHouseView('day10-house');
-  renderLights(view.lights, load<LightsState>(KEYS.lights, emptyLights()));
+  const view = createPixelHouse('day10-house');
+  view.setLights(load<LightsState>(KEYS.lights, emptyLights()));
 
   const roomEls = house.rooms.map((room) => {
     const [x, y, w, hh] = room.hit;
     const g = svg('g', { class: 'room', tabindex: 0, role: 'button', 'aria-label': `Turn on the ${room.label} light` }, view.overlay);
-    svg('rect', { class: 'room-hit', x, y, width: w, height: hh, rx: 18 }, g);
+    svg('rect', { class: 'room-hit', x, y, width: w, height: hh }, g);
     const go = () => toggle(room.id);
     g.addEventListener('click', go);
     g.addEventListener('keydown', (e) => {
@@ -41,13 +41,13 @@ export function mount(container: HTMLElement, ctx: DayContext) {
 
   container.replaceChildren(
     h('div', { class: 'day10' }, [
-      h('div', { class: 'day10-sky' }, [view.svg]),
+      h('div', { class: 'day10-sky' }, [view.el]),
       h('div', { class: 'tool-panel day10-panel' }, [count, card, chips, lightsOut]),
     ]),
   );
 
   function paint() {
-    renderRooms(view.rooms, lit);
+    view.setRooms([...lit]);
     roomEls.forEach(({ id, g }) => {
       const on = lit.includes(id);
       g.classList.toggle('lit', on);
@@ -104,7 +104,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   });
 
   paint();
-  cleanup = () => container.replaceChildren();
+  cleanup = () => (view.destroy(), container.replaceChildren());
 }
 
 export function unmount() {
