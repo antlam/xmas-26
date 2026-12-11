@@ -1,11 +1,13 @@
 import type { DayContext } from '../types';
 import { RetroGame, type Phase } from '../../engine/retro';
 import { hits, type Box } from '../../engine/collide';
-import { loadSprite, flipped } from '../../engine/sprites';
+import { loadSprite } from '../../engine/sprites';
+import { SPRITE_H, SPRITE_W } from '../day06/elf';
+import { familySprite, loadNames, loadOutfits } from '../day06/family';
 import { pick } from '../../lib/dom';
 import { sfx } from '../../lib/sound';
 import { load, save } from '../../lib/storage';
-import { heroArt, snowmanArt, presentsArt, fenceArt, cookieArt, santaHouseArt, snowballArt, iceArt } from './art';
+import { snowmanArt, presentsArt, fenceArt, cookieArt, santaHouseArt, snowballArt, iceArt } from './art';
 
 const W = 320;
 const H = 240;
@@ -47,8 +49,7 @@ function rng(seed: number) {
 let game: RetroGame | null = null;
 
 export async function mount(container: HTMLElement, ctx: DayContext) {
-  const [heroR, snowman, presents, fence, cookie, santaHouse, snowball, ice] = await Promise.all([
-    loadSprite('day05-hero', 16, 24, heroArt),
+  const [snowman, presents, fence, cookie, santaHouse, snowball, ice] = await Promise.all([
     loadSprite('day05-snowman', 16, 24, snowmanArt),
     loadSprite('day05-presents', 16, 20, presentsArt),
     loadSprite('day05-candy-cane-fence', 24, 14, fenceArt),
@@ -58,7 +59,11 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
     loadSprite('day05-ice', 30, 4, iceArt),
   ]);
   if (!container.isConnected) return;
-  const heroL = flipped(heroR);
+  // The runner is one of the family from Day 1 (Elf Yourselves), picked at random each round.
+  const names = loadNames([...ctx.content.family.names, ctx.content.family.pet]).map((n) => n.toUpperCase());
+  const runners = loadOutfits().map((o, i) => runnerSprite(familySprite(i, o)));
+  let runner = 0;
+  let resets = 0; // the engine resets once for the title, once when Space starts it, then once per replay
   const sprites: Record<Kind, HTMLCanvasElement> = { snowman, presents, fence, snowball, ice };
   const sky = paintSky();
   const hills = paintHills();
@@ -99,7 +104,10 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
     hooks: {
       reset() {
         build();
-        Object.assign(p, { x: 40, y: GROUND - 24, vx: 0, vy: 0, face: 1, ground: true, coyote: 0, buffer: 0, blink: 0 });
+        // Keep the one the title screen named; a new one for each replay.
+        if (resets++ !== 1) runner = Math.floor(Math.random() * runners.length);
+        p.h = runners[runner].height;
+        Object.assign(p, { x: 40, y: GROUND - p.h, vx: 0, vy: 0, face: 1, ground: true, coyote: 0, buffer: 0, blink: 0 });
         popups = [];
         got = 0;
         cam = 0;
@@ -203,7 +211,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
         ctx.complete();
       },
       hud: () => ({ left: `COOKIES ${got}`, right: `SANTA ${Math.max(0, Math.ceil((LEVEL_END - p.x) / 40))}M` }),
-      titleLines: () => ['SNOW DAY DASH', '', 'RUN TO SANTA\'S HOUSE!', 'SPACE TO JUMP AND GRAB COOKIES', `TRIP ${TRIPS} TIMES AND IT'S OVER`],
+      titleLines: () => ['SNOW DAY DASH', `STARRING ${names[runner]}`, 'RUN TO SANTA\'S HOUSE!', 'SPACE TO JUMP AND GRAB COOKIES', `TRIP ${TRIPS} TIMES AND IT'S OVER`],
       endLines: () =>
         fallen > 0
           ? ['OOPS! 3 TRIPS!', `ONLY ${Math.max(0, Math.ceil((LEVEL_END - p.x) / 40))}M TO SANTA'S`, `COOKIES: ${got}`, 'TRY AGAIN!']
@@ -248,7 +256,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
           if (x < -12 || x > W + 4) continue;
           g.drawImage(cookie, x, Math.round(c.y + Math.sin(t * 3 + c.bob) * 2));
         }
-        if (!(p.blink > 0 && Math.floor(t * 12) % 2 === 0)) g.drawImage(p.face > 0 ? heroR : heroL, sx(p.x), Math.round(p.y));
+        if (!(p.blink > 0 && Math.floor(t * 12) % 2 === 0)) g.drawImage(runners[runner], sx(p.x), Math.round(p.y));
 
         // Progress bar to Santa's house.
         if (phase === 'playing') {
@@ -286,6 +294,29 @@ const HEART = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...']
 function heart(g: CanvasRenderingContext2D, x: number, y: number, color: string) {
   g.fillStyle = color;
   HEART.forEach((row, r) => [...row].forEach((ch, c) => ch === 'X' && g.fillRect(x + c, y + r, 1, 1)));
+}
+
+/** A family sprite cropped to what's drawn, so they stand on the ground and bump with their hat. */
+function runnerSprite(sprite: { draw(g: CanvasRenderingContext2D): void }): HTMLCanvasElement {
+  const full = document.createElement('canvas');
+  full.width = SPRITE_W;
+  full.height = SPRITE_H;
+  const fg = full.getContext('2d', { willReadFrequently: true })!;
+  sprite.draw(fg);
+  const data = fg.getImageData(0, 0, SPRITE_W, SPRITE_H).data;
+  let top = 0;
+  let bottom = SPRITE_H - 1;
+  const rowEmpty = (y: number) => {
+    for (let x = 0; x < SPRITE_W; x++) if (data[(y * SPRITE_W + x) * 4 + 3]) return false;
+    return true;
+  };
+  while (top < bottom && rowEmpty(top)) top++;
+  while (bottom > top && rowEmpty(bottom)) bottom--;
+  const c = document.createElement('canvas');
+  c.width = SPRITE_W;
+  c.height = bottom - top + 1;
+  c.getContext('2d')!.drawImage(full, 0, -top);
+  return c;
 }
 
 function confetti(g: CanvasRenderingContext2D, t: number) {

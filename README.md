@@ -83,7 +83,6 @@ characters **facing right**.
 | `day03-reindeer.png` | Reindeer Catch hero (nose near the top right; adjust `NOSE` in `src/days/day03/index.ts` if it isn't) |
 | `day03-carrot.png`, `day03-golden-carrot.png`, `day03-coal.png` | Falling things in Reindeer Catch |
 | `day04-gingerbread-house.png` | Gingerbread house to decorate |
-| `day05-hero.png` | Snow Day Dash main character |
 | `day05-snowman.png`, `day05-ice.png`, `day05-snowball.png`, `day05-presents.png`, `day05-candy-cane-fence.png` | Snow Day Dash obstacles |
 | `day05-cookie.png`, `day05-santa-house.png` | Snow Day Dash collectible and finish line |
 | `day12-pack.png` | Foil booster pack |
