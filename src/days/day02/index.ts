@@ -1,43 +1,31 @@
+// Day 2: Build a Snowman, inside a snowglobe. Flat pixel art, no outlines.
 import type { DayContext } from '../types';
-import { pixelAssetElement, pixelCanvas } from '../../lib/pixel';
 import { fitBox, h, pick } from '../../lib/dom';
 import { sfx } from '../../lib/sound';
 import { load, save, KEYS } from '../../lib/storage';
-import { FALLBACK } from './pieces';
+import { SNOW, disc, gridCanvas, mosaic, rng } from '../../lib/flat';
+
+// Inside the glass: icy blues a shade deeper than the room, so the white snowman stands out.
+const GLASS = ['#b9daee', '#c3e0f1', '#aed3ea', '#cbe5f3', '#b4d7ec'];
+import { GLOBE, PAL, PIECES, PX, TRAY, type Piece } from './pieces';
 import './day02.css';
 import { withIcon } from '../../lib/icons';
 
 const W = 1200;
 const H = 660;
-
-interface Piece {
-  id: string;
-  asset: string;
-  w: number;
-  h: number;
-  slot: [number, number]; // centre when placed
-  z: number;
-  tray: [number, number]; // centre in the tray
-}
-
-// The snowman stands at x = 820. Pieces can be placed in any order.
-const PIECES: Piece[] = [
-  { id: 'bottom', asset: 'day02-ball-bottom', w: 260, h: 240, slot: [820, 520], z: 1, tray: [100, 90] },
-  { id: 'middle', asset: 'day02-ball-middle', w: 200, h: 185, slot: [820, 345], z: 2, tray: [270, 90] },
-  { id: 'head', asset: 'day02-head', w: 150, h: 140, slot: [820, 205], z: 3, tray: [100, 230] },
-  { id: 'scarf', asset: 'day02-scarf', w: 190, h: 110, slot: [820, 285], z: 5, tray: [270, 230] },
-  { id: 'hat', asset: 'day02-hat', w: 150, h: 120, slot: [820, 105], z: 7, tray: [100, 370] },
-  { id: 'carrot', asset: 'day02-carrot', w: 90, h: 40, slot: [868, 215], z: 6, tray: [270, 370] },
-  { id: 'button1', asset: 'day02-button', w: 36, h: 36, slot: [820, 332], z: 4, tray: [70, 510] },
-  { id: 'button2', asset: 'day02-button', w: 36, h: 36, slot: [820, 373], z: 4, tray: [185, 510] },
-  { id: 'button3', asset: 'day02-button', w: 36, h: 36, slot: [820, 414], z: 4, tray: [300, 510] },
-];
+const ART_W = Math.ceil(W / PX);
+const ART_H = Math.ceil(H / PX);
 
 const PRAISE = ['Great!', 'Perfect!', 'Brrr-illiant!', 'Snow good!', 'Yay!', 'Super!'];
 const SNAP_DISTANCE = 150;
-const PX = 10; // one art pixel = 10 design pixels
 
 let cleanup: (() => void) | null = null;
+
+const size = (p: Piece) => ({ w: p.rows[0].length * PX, h: p.rows.length * PX });
+const slot = (p: Piece) => {
+  const s = size(p);
+  return [p.at[0] * PX + s.w / 2, p.at[1] * PX + s.h / 2] as const;
+};
 
 export function mount(container: HTMLElement, ctx: DayContext) {
   const fit = fitBox(container, W, H);
@@ -48,18 +36,25 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   box.append(backdrop());
   const ghosts = h('div', { class: 'ghosts' });
   box.append(ghosts);
+  const snow = snowfall(ctx.reducedMotion);
+  box.append(snow.el, glassShine());
   const bubble = h('div', { class: 'speech', 'aria-live': 'polite' });
-  const again = h('button', { class: 'btn primary', type: 'button', }, withIcon('smile', 'Say something else!'));
-  const reset = h('button', { class: 'btn', type: 'button', }, withIcon('snowman', 'Build again'));
-  const actions = h('div', { class: 'day02-actions' }, [again, reset]);
+  const again = h('button', { class: 'btn primary', type: 'button' }, withIcon('smile', 'Say something else!'));
+  const reset = h('button', { class: 'btn', type: 'button' }, withIcon('snowman', 'Build again'));
+  const shake = h('button', { class: 'btn', type: 'button' }, withIcon('snowflake', 'Shake the globe'));
+  const actions = h('div', { class: 'day02-actions' }, [again, shake, reset]);
   box.append(bubble, actions);
 
   const els = new Map<string, HTMLElement>();
-  const trayScale = (p: Piece) => Math.min(1, 140 / p.w, 110 / p.h) * (p.id.startsWith('button') ? 2 : 1);
+  const trayScale = (p: Piece) => {
+    const s = size(p);
+    return p.id.startsWith('button') ? 2 : Math.min(1, 170 / s.w, 140 / s.h);
+  };
 
   function place(el: HTMLElement, p: Piece, x: number, y: number, scale: number) {
-    el.style.left = `${x - p.w / 2}px`;
-    el.style.top = `${y - p.h / 2}px`;
+    const s = size(p);
+    el.style.left = `${x - s.w / 2}px`;
+    el.style.top = `${y - s.h / 2}px`;
     el.style.transform = `scale(${scale})`;
   }
 
@@ -67,7 +62,8 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     const el = els.get(p.id)!;
     el.classList.add('settle');
     if (placed.has(p.id)) {
-      place(el, p, p.slot[0], p.slot[1], 1);
+      const [x, y] = slot(p);
+      place(el, p, x, y, 1);
       el.style.zIndex = String(10 + p.z);
       el.classList.add('placed');
     } else {
@@ -78,18 +74,16 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   }
 
   for (const p of PIECES) {
-    // Ghost outline showing where each piece goes.
-    const ghost = ghostOutline(p);
-    ghost.style.left = `${p.slot[0] - p.w / 2}px`;
-    ghost.style.top = `${p.slot[1] - p.h / 2}px`;
-    ghost.style.width = `${p.w}px`;
-    ghost.style.height = `${p.h}px`;
+    const s = size(p);
+    // A faint silhouette showing where each piece goes.
+    const ghost = gridCanvas(p.rows, Object.fromEntries(Object.keys(PAL).map((k) => [k, '#ffffff'])), 'ghost');
+    Object.assign(ghost.style, { left: `${p.at[0] * PX}px`, top: `${p.at[1] * PX}px`, width: `${s.w}px`, height: `${s.h}px` });
     ghosts.appendChild(ghost);
 
-    const el = h('div', { class: `piece piece-${p.id}`, role: 'button', tabindex: '0', 'aria-label': `Snowman ${p.id.replace(/\d/, '')}` });
-    el.style.width = `${p.w}px`;
-    el.style.height = `${p.h}px`;
-    el.appendChild(pixelAssetElement(p.asset, FALLBACK[p.asset], p.w, p.h, PX));
+    const el = h('div', { class: `piece piece-${p.id}`, role: 'button', tabindex: '0', 'aria-label': `Snowman ${p.label}` });
+    el.style.width = `${s.w}px`;
+    el.style.height = `${s.h}px`;
+    el.appendChild(gridCanvas(p.rows, PAL));
     box.appendChild(el);
     els.set(p.id, el);
     home(p);
@@ -115,8 +109,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
       const dx = pt.x - start.x;
       const dy = pt.y - start.y;
       if (Math.hypot(dx, dy) > 8) moved = true;
-      const scale = moved ? 1 : trayScale(p);
-      place(el, p, start.px + dx, start.py + dy, scale);
+      place(el, p, start.px + dx, start.py + dy, moved ? 1 : trayScale(p));
     });
     const finish = (e: PointerEvent) => {
       if (!start) return;
@@ -125,8 +118,9 @@ export function mount(container: HTMLElement, ctx: DayContext) {
       const y = start.py + (pt.y - start.y);
       start = null;
       el.classList.remove('dragging');
+      const [sx, sy] = slot(p);
       // A click (no drag) sends the piece straight to its spot: easy for small hands.
-      if (!moved || Math.hypot(x - p.slot[0], y - p.slot[1]) < SNAP_DISTANCE) snap(p);
+      if (!moved || Math.hypot(x - sx, y - sy) < SNAP_DISTANCE) snap(p);
       else home(p);
     };
     el.addEventListener('pointerup', finish);
@@ -140,9 +134,10 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   }
 
   function praise(p: Piece) {
+    const [x, y] = slot(p);
     const el = h('div', { class: 'praise', text: pick(PRAISE) });
-    el.style.left = `${p.slot[0]}px`;
-    el.style.top = `${p.slot[1] - p.h / 2 - 20}px`;
+    el.style.left = `${x}px`;
+    el.style.top = `${y - size(p).h / 2 - 30}px`;
     box.appendChild(el);
     setTimeout(() => el.remove(), 1100);
   }
@@ -175,6 +170,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     if (done && justPlaced) {
       setTimeout(() => {
         sfx.win();
+        snow.flurry();
         talk();
         ctx.complete();
       }, 450);
@@ -185,6 +181,13 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   }
 
   again.addEventListener('click', talk);
+  shake.addEventListener('click', () => {
+    sfx.jump();
+    snow.flurry();
+    box.classList.remove('shaking');
+    void box.offsetWidth;
+    box.classList.add('shaking');
+  });
   reset.addEventListener('click', () => {
     placed.clear();
     save(KEYS.snowman, []);
@@ -194,76 +197,146 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   });
 
   update(false);
-  cleanup = () => fit.destroy();
+  cleanup = () => {
+    snow.stop();
+    fit.destroy();
+  };
 }
 
-/** Night sky, the tray, and a snowy hill, all in chunky pixels. */
+/** The room, the tray, and the snowglobe (glass, snow floor and base), all in flat pixels. */
 function backdrop(): HTMLCanvasElement {
-  const w = W / PX;
-  const hh = H / PX;
-  const c = pixelCanvas(w, hh, 'day02-bg');
+  const c = document.createElement('canvas');
+  c.width = ART_W;
+  c.height = ART_H;
+  c.className = 'pixel day02-bg';
+  c.style.width = `${ART_W * PX}px`;
+  c.style.height = `${ART_H * PX}px`;
   const g = c.getContext('2d')!;
-  const bands = ['#132a1c', '#173222', '#1d3b28', '#234a30', '#2d5a3a'];
-  bands.forEach((col, i) => {
-    g.fillStyle = col;
-    g.fillRect(0, Math.floor((i * hh) / bands.length), w, Math.ceil(hh / bands.length) + 1);
-  });
-  for (let i = 0; i < 40; i++) {
-    g.fillStyle = i % 4 ? '#f6eedd' : '#edc76a';
-    g.fillRect(Math.floor(70 + Math.random() * (w - 70)), Math.floor(Math.random() * 60), 1, 1);
-  }
-  // Tray: a darker box with a dashed border.
-  g.fillStyle = '#0e201766';
-  g.fillRect(3, 3, 59, hh - 6);
-  g.fillStyle = '#f6eedd55';
-  for (let x = 3; x < 62; x += 3) (g.fillRect(x, 3, 2, 1), g.fillRect(x, hh - 4, 2, 1));
-  for (let y = 3; y < hh - 3; y += 3) (g.fillRect(3, y, 1, 2), g.fillRect(61, y, 1, 2));
-  // Snowy hill.
-  for (let x = 64; x < w; x++) {
-    const t = (x - 64) / (w - 64);
-    const top = Math.round(hh - 18 + 7 * (2 * t - 1.1) ** 2);
-    g.fillStyle = '#efe3c8';
-    g.fillRect(x, top, 1, hh - top);
-    g.fillStyle = '#f6eedd';
-    g.fillRect(x, top + 2, 1, hh - top);
-  }
+  const rand = rng(7);
+  // The room: soft lavender-blue tiles, a little darker near the floor.
+  mosaic(g, 0, 0, ART_W, ART_H, 2, ['#e4e7f4', '#dde2f1', '#e9ecf7', '#d7dcee'], rand);
+  mosaic(g, 0, ART_H - 4, ART_W, 4, 2, ['#cdd4ea', '#c6cee6', '#d3d9ec'], rand);
+
+  // The tray: a frosty panel with a dotted edge.
+  g.fillStyle = '#cfe3f0';
+  g.fillRect(TRAY.x, TRAY.y, TRAY.w, TRAY.h);
+  g.fillStyle = '#a9c9de';
+  for (let x = TRAY.x; x < TRAY.x + TRAY.w; x += 2) (g.fillRect(x, TRAY.y, 1, 1), g.fillRect(x, TRAY.y + TRAY.h - 1, 1, 1));
+  for (let y = TRAY.y; y < TRAY.y + TRAY.h; y += 2) (g.fillRect(TRAY.x, y, 1, 1), g.fillRect(TRAY.x + TRAY.w - 1, y, 1, 1));
+
+  const { cx, cy, r, floor } = GLOBE;
+  const inside = (x: number, y: number, rr = r) => (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= rr * rr;
+  // Shadow under the globe, then the glass: icy tiles inside the circle.
+  for (let y = 0; y < ART_H; y++)
+    for (let x = 0; x < ART_W; x++) {
+      if (!inside(x, y)) continue;
+      const pal = y >= floor ? SNOW : GLASS;
+      const tile = y >= floor ? 1 : 2;
+      const tx = x - (x % tile);
+      const ty = y - (y % tile);
+      const pick = Math.floor(rng(tx * 131 + ty * 7 + 3)() * pal.length);
+      g.fillStyle = pal[pick];
+      g.fillRect(x, y, 1, 1);
+    }
+  // A soft mound of snow at the bottom, and the snowman's shadow on it.
+  for (let x = 0; x < ART_W; x++) if (inside(x, floor - 1) && Math.abs(x + 0.5 - cx) < 8) (g.fillStyle = '#ffffff'), g.fillRect(x, floor - 1, 1, 1);
+  g.fillStyle = '#e1ecf3';
+  g.fillRect(52, floor, 7, 1);
+  // The glass edge: a thin pale ring.
+  for (let y = 0; y < ART_H; y++)
+    for (let x = 0; x < ART_W; x++)
+      if (inside(x, y) && !inside(x, y, r - 1)) {
+        g.fillStyle = '#f7fcff';
+        g.fillRect(x, y, 1, 1);
+      }
+  // The base: gold band, red stand with gold dots, darker foot.
+  const baseX = Math.floor(cx - 12);
+  g.fillStyle = '#edc76a';
+  g.fillRect(baseX + 1, 34, 23, 1);
+  g.fillStyle = '#c3402e';
+  g.fillRect(baseX, 35, 25, 4);
+  g.fillStyle = '#edc76a';
+  for (let x = baseX + 2; x < baseX + 24; x += 4) g.fillRect(x, 36, 1, 1), g.fillRect(x + 2, 37, 1, 1);
+  g.fillStyle = '#9e2f20';
+  g.fillRect(baseX + 1, 39, 23, 1);
+  g.fillStyle = '#b9c2dd';
+  g.fillRect(baseX + 2, 40, 21, 1);
   return c;
 }
 
-/** Dashed pixel outline showing where a piece goes. */
-function ghostOutline(p: Piece): HTMLElement {
-  const w = Math.round(p.w / PX);
-  const hh = Math.round(p.h / PX);
-  const c = pixelCanvas(w, hh, `ghost ghost-${p.id}`);
+/** White shine on the glass, drawn above the snowman so it looks like it's inside. */
+function glassShine(): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = ART_W;
+  c.height = ART_H;
+  c.className = 'pixel day02-shine';
+  c.style.width = `${ART_W * PX}px`;
+  c.style.height = `${ART_H * PX}px`;
   const g = c.getContext('2d')!;
-  g.fillStyle = '#f6eedd66';
-  const round = ['bottom', 'middle', 'head'].includes(p.id) || p.id.startsWith('button');
-  const seen = new Set<string>();
-  const steps = (w + hh) * 4;
-  for (let i = 0; i < steps; i++) {
-    const a = (i / steps) * Math.PI * 2;
-    let x: number;
-    let y: number;
-    if (round) {
-      x = Math.round((w - 1) / 2 + Math.cos(a) * ((w - 1) / 2));
-      y = Math.round((hh - 1) / 2 + Math.sin(a) * ((hh - 1) / 2));
-    } else {
-      // Walk around the rectangle.
-      const per = 2 * (w + hh);
-      let d = (i / steps) * per;
-      if (d < w) (x = d), (y = 0);
-      else if ((d -= w) < hh) (x = w - 1), (y = d);
-      else if ((d -= hh) < w) (x = w - 1 - d), (y = hh - 1);
-      else (x = 0), (y = hh - 1 - (d - w));
-      x = Math.round(x);
-      y = Math.round(y);
-    }
-    const k = `${x},${y}`;
-    if (seen.has(k)) continue;
-    seen.add(k);
-    if (seen.size % 3 !== 0) g.fillRect(x, y, 1, 1);
+  const { cx, cy, r } = GLOBE;
+  g.fillStyle = '#ffffff';
+  // An arc of light on the upper left of the glass.
+  for (let a = 200; a <= 250; a += 2) {
+    const rad = (a * Math.PI) / 180;
+    g.fillRect(Math.round(cx + Math.cos(rad) * (r - 2.5) - 0.5), Math.round(cy + Math.sin(rad) * (r - 2.5) - 0.5), 1, 1);
   }
+  g.globalAlpha = 0.7;
+  disc(g, cx - 9, cy - 11, 0.8, '#ffffff');
   return c;
+}
+
+/** Snow drifting inside the globe, in small pixels. flurry() stirs it up. */
+function snowfall(still: boolean) {
+  const el = document.createElement('canvas');
+  el.width = W;
+  el.height = H;
+  el.className = 'day02-snow';
+  const g = el.getContext('2d')!;
+  const cx = GLOBE.cx * PX;
+  const cy = GLOBE.cy * PX;
+  const r = (GLOBE.r - 1.2) * PX;
+  const floor = GLOBE.floor * PX;
+  const rand = Math.random;
+  const flakes = Array.from({ length: 46 }, () => ({ x: cx + (rand() * 2 - 1) * r, y: cy + (rand() * 2 - 1) * r, v: 0.25 + rand() * 0.45, d: rand() * 6 }));
+  let boost = 0;
+  let raf = 0;
+  let last = performance.now();
+  const drawAll = () => {
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#ffffff';
+    for (const f of flakes) {
+      if ((f.x - cx) ** 2 + (f.y - cy) ** 2 > r * r || f.y > floor - 8) continue;
+      g.fillRect(Math.round(f.x / 8) * 8, Math.round(f.y / 8) * 8, 8, 8);
+    }
+  };
+  const step = (now: number) => {
+    const dt = Math.min(3, (now - last) / 16.7);
+    last = now;
+    boost *= Math.pow(0.97, dt);
+    for (const f of flakes) {
+      f.d += 0.03 * dt;
+      f.y += (f.v + boost * 2.5) * dt;
+      f.x += (Math.sin(f.d) * 0.4 + Math.cos(f.d * 1.7) * boost * 3) * dt;
+      if (f.y > floor - 8 || (f.x - cx) ** 2 + (f.y - cy) ** 2 > r * r * 1.1) {
+        // Back to the top of the glass.
+        f.y = cy - r + 10 + rand() * 30;
+        f.x = cx + (rand() * 2 - 1) * r * 0.7;
+      }
+    }
+    drawAll();
+    raf = requestAnimationFrame(step);
+  };
+  drawAll();
+  if (!still) raf = requestAnimationFrame(step);
+  return {
+    el,
+    flurry() {
+      boost = 2.4;
+      // Toss every flake back up for a swirl.
+      for (const f of flakes) f.y -= rand() * r * 0.8;
+    },
+    stop: () => cancelAnimationFrame(raf),
+  };
 }
 
 export function unmount() {

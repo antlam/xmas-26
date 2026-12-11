@@ -2,14 +2,6 @@
   "files": {
     "house": "assets/house.svg",
 
-    "day02-ball-bottom": "assets/day02-ball-bottom.png",
-    "day02-ball-middle": "assets/day02-ball-middle.png",
-    "day02-head": "assets/day02-head.png",
-    "day02-hat": "assets/day02-hat.png",
-    "day02-scarf": "assets/day02-scarf.png",
-    "day02-carrot": "assets/day02-carrot.png",
-    "day02-button": "assets/day02-button.png",
-
     "day03-reindeer": "assets/day03-reindeer.png",
     "day03-carrot": "assets/day03-carrot.png",
     "day03-golden-carrot": "assets/day03-golden-carrot.png",
@@ -25,10 +17,6 @@
     "day05-candy-cane-fence": "assets/day05-candy-cane-fence.png",
     "day05-cookie": "assets/day05-cookie.png",
     "day05-santa-house": "assets/day05-santa-house.png",
-
-    "day06-face-1": "assets/day06-face-1.png",
-    "day06-face-2": "assets/day06-face-2.png",
-    "day06-face-3": "assets/day06-face-3.png",
 
     "day12-pack": "assets/day12-pack.png",
     "day12-card-1": "assets/day12-card-1.png",
