@@ -1,7 +1,7 @@
 import house from '../../data/house.json';
 import type { DayContext } from '../types';
 import { createPixelHouse } from '../../lib/pixelHouse';
-import { emptyLights, type LightsState } from '../../lib/lights';
+// import { emptyLights, type LightsState } from '../../lib/lights';
 import { h, svg } from '../../lib/dom';
 import { sfx } from '../../lib/sound';
 import { KEYS, load, save } from '../../lib/storage';
@@ -16,7 +16,8 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   let shown: string | null = lit.at(-1) ?? null;
 
   const view = createPixelHouse('day10-house');
-  view.setLights(load<LightsState>(KEYS.lights, emptyLights()));
+  // Hung lights are hidden here for now (too thick at this pixel size).
+  // view.setLights(load<LightsState>(KEYS.lights, emptyLights()));
 
   const roomEls = house.rooms.map((room) => {
     const [x, y, w, hh] = room.hit;

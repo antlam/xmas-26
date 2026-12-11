@@ -4,7 +4,7 @@ import { DAY_COUNT, isUnlocked, latestUnlocked, msUntil, sleepsUntil, unlockTime
 import { createPixelHouse } from './lib/pixelHouse';
 import { pixelArt } from './engine/sprites';
 import { pixelCanvas } from './lib/pixel';
-import { emptyLights, type LightsState } from './lib/lights';
+// import { emptyLights, type LightsState } from './lib/lights';
 import { h, svg } from './lib/dom';
 import { startSnow } from './lib/snow';
 import { sfx } from './lib/sound';
@@ -66,7 +66,8 @@ export function mountHome(root: HTMLElement): () => void {
   const view = createPixelHouse('home-house');
 
   // Persisted creations from earlier days.
-  view.setLights(load<LightsState>(KEYS.lights, emptyLights()));
+  // Hung lights are hidden here for now (too thick at this pixel size).
+  // view.setLights(load<LightsState>(KEYS.lights, emptyLights()));
   view.setRooms(load<string[]>(KEYS.rooms, []));
 
   const snowCanvas = h('canvas', { class: 'snow', 'aria-hidden': 'true' });
