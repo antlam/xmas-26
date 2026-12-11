@@ -5,8 +5,14 @@ export const DAY_COUNT = 12;
 
 const params = new URLSearchParams(location.search);
 
-/** `?preview=all` unlocks every day. */
-export const PREVIEW_ALL = params.get('preview') === 'all';
+/**
+ * TEMPORARY: unlocks every day for everyone, for grown-up testing.
+ * Set back to false before the first day (Mon Dec 14), or the surprise is spoiled!
+ */
+export const UNLOCK_ALL = true;
+
+/** `?preview=all` unlocks every day (just for that visit). */
+export const PREVIEW_ALL = UNLOCK_ALL || params.get('preview') === 'all';
 
 /** `?date=2026-12-20` pretends today is that date (keeping the real time of day). */
 const DATE_OVERRIDE = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date') : null;
