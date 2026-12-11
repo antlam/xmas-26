@@ -5,6 +5,7 @@ import { addToGallery } from '../../lib/gallery';
 import { sfx } from '../../lib/sound';
 import { load, save } from '../../lib/storage';
 import { toast } from '../../lib/ui';
+import { despeckle, pixelize } from '../../lib/pixel';
 import './day07.css';
 
 const CW = 900;
@@ -83,14 +84,20 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
   const gf = front.g;
   const hw = 560;
   const hh = (hw * 1000) / 1600;
-  if (house) gf.drawImage(house, (CW - hw) / 2, CH - hh + 6, hw, hh);
+  const PX = 3.5; // pixel size, in design px, to match the home screen's chunky house
+  gf.imageSmoothingEnabled = false;
+  if (house) {
+    const small = pixelize(house, hw, hh, PX);
+    despeckle(small.getContext('2d')!, small.width, small.height);
+    gf.drawImage(small, (CW - hw) / 2, CH - hh + 6, hw, hh);
+  }
+  // Snow in front, with a stepped pixel edge.
   gf.fillStyle = '#f6eedd';
-  gf.beginPath();
-  gf.moveTo(0, CH - 30);
-  gf.quadraticCurveTo(CW / 2, CH - 50, CW, CH - 26);
-  gf.lineTo(CW, CH);
-  gf.lineTo(0, CH);
-  gf.fill();
+  for (let x = 0; x < CW; x += PX) {
+    const t = x / CW;
+    const top = (1 - t) ** 2 * (CH - 30) + 2 * (1 - t) * t * (CH - 50) + t * t * (CH - 26);
+    gf.fillRect(x, Math.round(top / PX) * PX, PX, CH);
+  }
 
   const sprites = COLORS.slice(0, 3).map((c) => curtainSprite(c.rgb));
   let strokes = load<Stroke[]>(KEY, []);
