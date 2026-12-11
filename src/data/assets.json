@@ -1,0 +1,46 @@
+{
+  "files": {
+    "house": "assets/house.svg",
+
+    "day02-ball-bottom": "assets/day02-ball-bottom.png",
+    "day02-ball-middle": "assets/day02-ball-middle.png",
+    "day02-head": "assets/day02-head.png",
+    "day02-hat": "assets/day02-hat.png",
+    "day02-scarf": "assets/day02-scarf.png",
+    "day02-carrot": "assets/day02-carrot.png",
+    "day02-button": "assets/day02-button.png",
+
+    "day03-reindeer": "assets/day03-reindeer.png",
+    "day03-carrot": "assets/day03-carrot.png",
+    "day03-golden-carrot": "assets/day03-golden-carrot.png",
+    "day03-coal": "assets/day03-coal.png",
+
+    "day04-gingerbread-house": "assets/day04-gingerbread-house.png",
+
+    "day05-hero": "assets/day05-hero.png",
+    "day05-snowman": "assets/day05-snowman.png",
+    "day05-ice": "assets/day05-ice.png",
+    "day05-snowball": "assets/day05-snowball.png",
+    "day05-presents": "assets/day05-presents.png",
+    "day05-candy-cane-fence": "assets/day05-candy-cane-fence.png",
+    "day05-cookie": "assets/day05-cookie.png",
+    "day05-santa-house": "assets/day05-santa-house.png",
+
+    "day06-face-1": "assets/day06-face-1.png",
+    "day06-face-2": "assets/day06-face-2.png",
+    "day06-face-3": "assets/day06-face-3.png",
+
+    "day11-sleigh": "assets/day11-sleigh.png",
+    "day11-present": "assets/day11-present.png",
+    "day11-cookie": "assets/day11-cookie.png",
+    "day11-star": "assets/day11-star.png",
+    "day11-bell": "assets/day11-bell.png",
+    "day11-cloud": "assets/day11-cloud.png",
+
+    "day12-pack": "assets/day12-pack.png",
+    "day12-card-1": "assets/day12-card-1.png",
+    "day12-card-2": "assets/day12-card-2.png",
+    "day12-card-3": "assets/day12-card-3.png",
+    "day12-card-secret": "assets/day12-card-secret.png"
+  }
+}

@@ -1,0 +1,129 @@
+# Twelve Nights of Christmas
+
+A family countdown to Christmas: one new interactive "day" each evening from
+Mon Dec 14 to Fri Dec 25, 2026, opened together on a desktop browser (at least
+1280px wide). Each day ends with a "Tonight's family activity" card.
+
+Live site: https://antlam.github.io/xmas-26/ (not indexed by search engines)
+
+## Privacy (this repo is public)
+
+Anyone can read this repo, so:
+
+- **First names only** in `src/data/content.json`. No surnames, ages, school
+  names, addresses, or anything else that identifies us.
+- **No family photos** in the repo. Kid's drawings are fine.
+- The site has `noindex, nofollow` and a `robots.txt` that disallows all
+  crawling, but anyone with the link can still open it.
+- Everything the family makes (lights, snowman, drawings, scores) is saved
+  only in the browser's localStorage on the computer you use. Nothing is
+  uploaded.
+
+## Run locally
+
+Needs Node 20.19+ (Node 22 or 24 is fine).
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:5173/xmas-26/ (Vite shows the exact port).
+
+## Preview any day
+
+Days unlock at local midnight: Day N opens on `START_DATE + (N - 1)`, set in
+`src/config.ts` (`START_DATE = "2026-12-14"`). To test before then:
+
+- `?preview=all` unlocks every day: http://localhost:5173/xmas-26/?preview=all
+- `?date=2026-12-20` pretends it's that date: http://localhost:5173/xmas-26/?date=2026-12-20
+- Jump straight to a day with a hash: `?preview=all#/day/3`
+
+Both work on the live site too. To reset saved progress, open the browser's
+dev tools and clear localStorage for the site (all keys start with `xmas26:`).
+
+## Edit the words
+
+All text lives in `src/data/content.json`:
+
+| Key | What it is |
+| --- | --- |
+| `family.names` | First names of the three of us |
+| `home` | Home-screen headline messages |
+| `days."1"` … `days."12"` | Each day's `title`, `message` (shown at the top and read aloud) and `activity` ("Tonight's family activity") |
+| `snowmanLines` | Silly things the Day 2 snowman says |
+| `reindeerNames`, `reindeerCheers` | Day 3 reindeer names and end-of-game cheers |
+| `roomMoments` | Day 10: the family moment shown in each room |
+| `holoCards`, `secretCard` | Day 12 trading cards: name, title, stats, flavour text |
+
+## Add art
+
+The house and every sprite load from paths in `src/data/assets.json`. Any file
+that's missing falls back to a simple placeholder shape, so drop art in
+whenever it's ready.
+
+1. Save the drawing as a **transparent PNG** with the file name below.
+2. Put it in `public/assets/`.
+3. Commit and push. That's it.
+
+Kid drawings for the retro games (Days 3, 5, 11) are shrunk to a small pixel
+size and drawn with crisp pixels, so bold, chunky drawings work best. Draw
+characters **facing right**.
+
+| File | Used for |
+| --- | --- |
+| `house.svg` | The house on the home screen, Day 1 and Day 10. Keep it 1600×1000 (or the same proportions), then move things in `src/data/house.json` to match (see below) |
+| `day02-ball-bottom.png`, `day02-ball-middle.png`, `day02-head.png` | Snowman body and head (head can include a face) |
+| `day02-hat.png`, `day02-scarf.png`, `day02-carrot.png`, `day02-button.png` | Snowman accessories (carrot points right) |
+| `day03-reindeer.png` | Reindeer Catch hero (nose near the top right; adjust `NOSE` in `src/days/day03/index.ts` if it isn't) |
+| `day03-carrot.png`, `day03-golden-carrot.png`, `day03-coal.png` | Falling things in Reindeer Catch |
+| `day04-gingerbread-house.png` | Gingerbread house to decorate |
+| `day05-hero.png` | Snow Day Dash main character |
+| `day05-snowman.png`, `day05-ice.png`, `day05-snowball.png`, `day05-presents.png`, `day05-candy-cane-fence.png` | Snow Day Dash obstacles |
+| `day05-cookie.png`, `day05-santa-house.png` | Snow Day Dash collectible and finish line |
+| `day06-face-1.png`, `day06-face-2.png`, `day06-face-3.png` | Faces for the three elves |
+| `day11-sleigh.png`, `day11-present.png`, `day11-cookie.png`, `day11-star.png`, `day11-bell.png`, `day11-cloud.png` | Santa's Night Flight sprites |
+| `day12-pack.png` | Foil booster pack |
+| `day12-card-1.png`, `day12-card-2.png`, `day12-card-3.png` | Card art for each family member (same order as `holoCards`) |
+| `day12-card-secret.png` | The secret "Merry Christmas" card |
+
+To use a different file name or format, change its path in `assets.json`.
+
+### Moving doors, lights and rooms (`src/data/house.json`)
+
+All positions are in the house picture's own pixels (1600×1000):
+
+- `doors`: the 12 windows/doors you click on the home screen (`x`, `y`, `w`, `h`).
+- `lightPoints`: the dots you click on Day 1 to hang lights. Keep the `id`s
+  stable once lights are saved, or saved strands will lose those points.
+- `rooms`: Day 10's rooms; `hit` is the clickable area and `windows` are the
+  panes that glow when the room is lit.
+- `chimney`: where Santa drops the last present on Day 11.
+
+## How it's built
+
+- Vite + TypeScript, no UI framework. `npm run build` type-checks and builds to `dist/`.
+- `src/main.ts`: hash router (`#/` home, `#/day/N`).
+- `src/home.ts`: the house, doors, snowfall, and saved lights/rooms/snowflakes.
+- `src/shell.ts`: the page around each day (title, message, Back to House,
+  sound toggle (off by default), Read it to me, activity card).
+- `src/days/dayNN/index.ts`: each day exports `mount(container, ctx)` and
+  `unmount()`. Register new days in `src/days/registry.ts`; days not built yet
+  show a "still being wrapped" placeholder in preview.
+- `src/engine/`: shared retro arcade engine for Days 3, 5 and 11
+  (fixed-timestep loop, arrows/WASD/Space input, sprite loader, AABB
+  collisions, HUD, start and end screens, arcade cabinet frame). The pixel
+  font (Press Start 2P, OFL) is bundled from `@fontsource`.
+- `src/lib/storage.ts`: every localStorage read/write is wrapped in try/catch.
+
+## Deploy
+
+Every push to `main` builds and deploys to GitHub Pages through
+`.github/workflows/deploy.yml`. Watch it under the repo's **Actions** tab;
+the site updates a minute or two after the run goes green.
+
+One-time setup (already done): repo **Settings → Pages → Build and
+deployment → Source: GitHub Actions**.
+
+If the repo is ever renamed, change `base` in `vite.config.ts` to
+`'/<new-name>/'`.
