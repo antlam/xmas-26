@@ -18,8 +18,11 @@ const COLORS = [
   { name: 'Green', rgb: [110, 240, 168] },
   { name: 'Teal', rgb: [90, 224, 216] },
   { name: 'Violet', rgb: [181, 140, 255] },
-  { name: 'Magic', rgb: [0, 0, 0] }, // cycles through all three along the stroke
+  { name: 'Magic', rgb: [0, 0, 0] }, // cycles through the others along the stroke
+  { name: 'Pink', rgb: [255, 132, 196] }, // after Magic so saved strokes keep their colours
 ];
+const MAGIC = 3;
+const MAGIC_MIX = [0, 1, 2, 4];
 
 interface Stroke {
   c: number; // colour index
@@ -100,7 +103,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
     gf.fillRect(x, Math.round(top / PX) * PX, PX, CH);
   }
 
-  const sprites = COLORS.slice(0, 3).map((c) => curtainSprite(c.rgb));
+  const sprites = COLORS.map((c) => curtainSprite(c.rgb));
   let strokes = load<Stroke[]>(KEY, []);
   let current: Stroke | null = null;
   let colour = 0;
@@ -117,7 +120,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
       const tall = st.s === 1 ? 150 : 230;
       for (let i = 0; i < st.p.length; i += 2) {
         const k = i / 2;
-        const ci = st.c === 3 ? Math.floor((k / 14 + si) % 3) : st.c;
+        const ci = st.c === MAGIC ? MAGIC_MIX[Math.floor((k / 14 + si) % MAGIC_MIX.length)] : st.c;
         // Slow shimmer: each column breathes and sways a little.
         const wave = Math.sin(t * 1.3 + k * 0.22 + si);
         const hgt = tall * (0.82 + 0.18 * wave);
@@ -142,8 +145,9 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
 
   // Panel
   const swatches = COLORS.map((c, i) => {
-    const b = h('button', { class: `swatch aurora-swatch${i === 3 ? ' magic' : ''}`, type: 'button', 'aria-label': `${c.name} lights` });
-    if (i < 3) b.style.background = `rgb(${c.rgb.join(',')})`;
+    const b = h('button', { class: `swatch aurora-swatch${i === MAGIC ? ' magic' : ''}`, type: 'button', 'aria-label': `${c.name} lights` });
+    if (i !== MAGIC) b.style.background = `rgb(${c.rgb.join(',')})`;
+    else b.style.order = '1'; // Magic goes last
     b.addEventListener('click', () => {
       colour = i;
       sfx.click();

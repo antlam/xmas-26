@@ -4,4 +4,4 @@
 .day07-panel { width: 258px; flex: none; }
 .day07-panel .big { margin-top: auto; }
 .aurora-swatch { box-shadow: 0 0 18px currentColor, inset 0 0 0 3px #0002; }
-.aurora-swatch.magic { background: conic-gradient(#6ef0a8, #5ae0d8, #b58cff, #6ef0a8); }
+.aurora-swatch.magic { background: conic-gradient(#6ef0a8, #5ae0d8, #b58cff, #ff84c4, #6ef0a8); }
