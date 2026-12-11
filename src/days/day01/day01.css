@@ -38,7 +38,7 @@
 }
 .light-switch[aria-checked='true'] .toggle { background: linear-gradient(var(--sage) 0 50%, var(--sage-deep) 50%); }
 .light-switch[aria-checked='true'] .plate { box-shadow: 0 -6px 0 0 var(--butter), 0 6px 0 0 var(--butter), -6px 0 0 0 var(--butter), 6px 0 0 0 var(--butter), inset 0 -8px 0 #0002, 0 16px 0 #0006, 0 0 50px 10px #edc76a66; }
-.switch-label { font-family: var(--pixel); font-size: 18px; }
+.switch-label { font-family: var(--pixel); font-size: 18px; color: var(--cream); }
 .light-switch[aria-checked='true'] .switch-label { color: var(--gold); }
 
 @keyframes snap-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.34); } }
