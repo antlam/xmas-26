@@ -122,10 +122,10 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     return input;
   });
 
-  // A gold caret bobbing over whoever is being dressed.
-  const caret = gridCanvas(['kkkkkkk', 'kyyyyyk', '.kyyyk.', '..kyk..', '...k...'], { k: '#2b1d1d', y: '#f2c94c' }, 'elf-caret');
+  // A red caret bobbing over whoever is being dressed.
+  const caret = gridCanvas(['rrrrrrr', '.rrrrr.', '..rrr..', '...r...'], { r: '#d23a32' }, 'elf-caret');
   caret.style.width = `${7 * PX}px`;
-  caret.style.height = `${5 * PX}px`;
+  caret.style.height = `${4 * PX}px`;
   caret.setAttribute('aria-hidden', 'true');
   const stage = h('div', { class: 'elf-stage' }, [art, ...hits, caret, ...nameInputs]);
   stage.style.width = `${STAGE_W}px`;
@@ -207,7 +207,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     // Sit the caret just above the top of their hat (or ears).
     const top = Math.min(...[...sprite(who, elves[who]).px.keys()].map((k) => Number(k.split(',')[1])));
     caret.style.left = `${centreX(who) - 3.5 * PX}px`;
-    caret.style.top = `${(TOP + top - 6) * PX}px`;
+    caret.style.top = `${(TOP + top - 9) * PX}px`;
     whoBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === who)));
     partBtns.forEach((b, i) => {
       b.setAttribute('aria-pressed', String(PARTS[i].id === part));

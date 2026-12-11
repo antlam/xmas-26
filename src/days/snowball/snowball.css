@@ -27,3 +27,8 @@
 .snowball-card p { margin: 0; font-size: 22px; line-height: 1.4; }
 .snowball-card p:empty { display: none; }
 .snowball-card .btn { margin-top: 8px; }
+/* Streak multiplier, between the score and the time. */
+.snowball-hud .snowball-mult { color: var(--ink); opacity: 0.5; }
+.snowball-hud .snowball-mult.hot { color: var(--cream); background: var(--berry); opacity: 1; }
+.snowball-mult.bump { animation: snowball-bump 0.4s steps(3); }
+@keyframes snowball-bump { 0% { transform: scale(1.6); } 100% { transform: scale(1); } }

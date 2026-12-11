@@ -1,8 +1,7 @@
 // Day 2: Snowball Toss. The family's elves from Day 1 (and the pet) pop up from
 // behind snow walls; click to throw a snowball at them. Flat pixel art.
 //
-// Two depths: a far row of three walls, drawn with smaller pixels and a little
-// haze, and a near row of two walls in front of the gaps. Each row is its own
+// Two depths: a far row of three walls, drawn with smaller pixels, and a near row of two walls in front of the gaps. Each row is its own
 // canvas, so the pixels stay crisp at both sizes.
 import type { DayContext } from '../types';
 import { fitBox, h, pick } from '../../lib/dom';
@@ -18,7 +17,9 @@ const W = 1200;
 const H = 660;
 const WALL_W = 20; // art pixels, at either depth
 const PEEK = 18; // rows of a sprite that show above the wall when fully up
-const ROUND = 45; // seconds
+const ROUND = 30; // seconds
+const STREAK = 3; // hits in a row for each step up in the multiplier
+const MAX_MULT = 4;
 const BEST_KEY = 'day02.snowball.best';
 const INK = '#2b1d1d';
 // Roughly where each one's face is on their sprite (row), for the snow splat.
@@ -55,6 +56,12 @@ interface Ball {
   tx: number;
   ty: number;
   t: number;
+}
+interface Flake {
+  x: number;
+  y: number;
+  vy: number; // art pixels a second
+  phase: number;
 }
 interface Puff {
   x: number;
@@ -96,9 +103,10 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   const nearFront = paintNearFront();
 
   const hud = h('div', { class: 'snowball-hud' });
-  const hits = h('span', { text: 'HITS 0' });
+  const hits = h('span', { text: 'SCORE 0' });
+  const multEl = h('span', { class: 'snowball-mult', text: 'x1' });
   const clock = h('span', { text: `TIME ${ROUND}` });
-  hud.append(hits, clock);
+  hud.append(hits, multEl, clock);
   const popLayer = h('div', { class: 'snowball-pops' });
   const card = h('div', { class: 'snowball-card' });
   box.append(far, near, popLayer, hud, card);
@@ -107,21 +115,29 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   let balls: Ball[] = [];
   let puffs: Puff[] = [];
   let score = 0;
+  let streak = 0; // hits in a row; a miss starts it again
   let elapsed = 0;
   let spawn = 0;
   let playing = false;
   let best = load<number>(BEST_KEY, 0);
   let raf = 0;
   let last = performance.now();
+  // Snowfall at both depths: small flakes far away, bigger ones up close.
+  const flakes = (l: Layer, n: number, speed: number): Flake[] =>
+    Array.from({ length: n }, () => ({ x: Math.random() * l.w, y: Math.random() * l.h, vy: speed * (0.7 + Math.random() * 0.6), phase: Math.random() * 6.3 }));
+  const farFlakes = flakes(FAR, 45, 7);
+  const nearFlakes = flakes(NEAR, 22, 6);
 
   function reset() {
     slots = LANES.map(() => ({ who: -1, state: 'down', rise: 0, timer: 0, splat: false }));
     balls = [];
     puffs = [];
     score = 0;
+    streak = 0;
     elapsed = 0;
     spawn = 0.5;
-    hits.textContent = 'HITS 0';
+    hits.textContent = 'SCORE 0';
+    showMult();
     clock.textContent = `TIME ${ROUND}`;
   }
 
@@ -151,6 +167,19 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     sfx.win();
     ctx.complete();
     showCard("Time's up!", [`You scored ${score}!`, newBest && score > 0 ? 'New best score!' : best ? `Best: ${best}` : ''], 'Play again');
+  }
+
+  /** x1 for the first hits, then one more for every STREAK hits in a row. */
+  const mult = () => Math.min(MAX_MULT, 1 + Math.floor(streak / STREAK));
+  function showMult(bump = false) {
+    const m = mult();
+    multEl.textContent = `x${m}`;
+    multEl.classList.toggle('hot', m > 1);
+    if (bump) {
+      multEl.classList.remove('bump');
+      void multEl.offsetWidth; // restart the little pop
+      multEl.classList.add('bump');
+    }
   }
 
   /** A floating message, at a spot in design pixels. */
@@ -206,6 +235,10 @@ export function mount(container: HTMLElement, ctx: DayContext) {
       if (b.t >= 1) land(b);
     }
     balls = balls.filter((b) => b.t < 1);
+    if (!ctx.reducedMotion) {
+      fall(farFlakes, FAR, dt);
+      fall(nearFlakes, NEAR, dt);
+    }
     for (const p of puffs) p.t += dt / 0.35;
     puffs = puffs.filter((p) => p.t < 1);
   }
@@ -214,27 +247,41 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   function land(b: Ball) {
     const dx = b.tx * NEAR.px;
     const dy = b.ty * NEAR.px;
-    const i = slots.findIndex((s, k) => {
-      if (s.who < 0 || (s.state !== 'up' && s.state !== 'rising') || s.rise < 5) return false;
+    const over = (s: Slot, k: number) => {
+      if (s.who < 0 || s.state === 'down' || s.rise < 5) return false;
       const { layer: l, x } = LANES[k];
       return dx >= (x + 2) * l.px && dx < (x + WALL_W - 2) * l.px && dy >= (l.wallTop - s.rise) * l.px && dy < l.wallTop * l.px;
-    });
+    };
+    // Anyone showing counts, even on their way back down, but only once.
+    const i = slots.findIndex((s, k) => !s.splat && over(s, k));
     puffs.push({ x: b.tx, y: b.ty, t: 0 });
+    // Another snowball at someone already splatted: no points, but not a miss either.
+    if (i < 0 && slots.some((s, k) => s.splat && over(s, k))) return;
     if (i < 0) {
       sfx.bump();
+      // A miss starts the streak again.
+      if (mult() > 1) popup(b.tx * NEAR.px, b.ty * NEAR.px - 40, 'STREAK OVER');
+      streak = 0;
+      showMult();
       return;
     }
     const s = slots[i];
     const { layer: l, x } = LANES[i];
     const pet = s.who === PET;
-    s.state = 'hit';
+    if (s.state !== 'ducking') {
+      s.state = 'hit';
+      s.timer = 0.5;
+    }
     s.splat = true;
-    s.timer = 0.5;
-    score += pet ? 3 : 1;
-    hits.textContent = `HITS ${score}`;
+    const m = mult();
+    const points = (pet ? 3 : 1) * m;
+    score += points;
+    streak++;
+    hits.textContent = `SCORE ${score}`;
+    showMult(mult() > m);
     if (pet) sfx.bonus();
     else sfx.coin();
-    popup((x + WALL_W / 2) * l.px, (l.wallTop - PEEK - 3) * l.px, `${pick(CHEERS)} ${names[s.who]} +${pet ? 3 : 1}`, pet);
+    popup((x + WALL_W / 2) * l.px, (l.wallTop - PEEK - 3) * l.px, `${pick(CHEERS)} ${names[s.who]} +${points}${m > 1 ? ` (x${m})` : ''}`, pet || m > 1);
   }
 
   /** Everyone peeking over this layer's walls. */
@@ -260,13 +307,13 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     gFar.drawImage(bg, 0, 0);
     drawPeekers(gFar, FAR);
     gFar.drawImage(farWalls, 0, 0);
-    gFar.fillStyle = 'rgba(228, 240, 248, 0.22)';
-    gFar.fillRect(0, 0, FAR.w, FAR.wallBottom + 1);
+    drawSnow(gFar, farFlakes);
 
     // Near row, on top: its elves, walls, the near snow, and the snowballs in flight.
     gNear.clearRect(0, 0, NEAR.w, NEAR.h);
     drawPeekers(gNear, NEAR);
     gNear.drawImage(nearFront, 0, 0);
+    drawSnow(gNear, nearFlakes);
     for (const b of balls) {
       const x = b.fx + (b.tx - b.fx) * b.t;
       const y = b.fy + (b.ty - b.fy) * b.t - Math.sin(Math.PI * b.t) * 8;
@@ -307,7 +354,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   reset();
   showCard(
     'Snowball Toss',
-    [`${names.slice(0, 3).join(', ')} and ${names[PET]} are hiding behind the snow walls.`, 'Click to throw a snowball when someone pops up!', `Hitting ${names[PET]} is worth 3!`],
+    [`${names.slice(0, 3).join(', ')} and ${names[PET]} are hiding behind the snow walls.`, 'Click to throw a snowball when someone pops up!', `Hitting ${names[PET]} is worth 3!`, `Hit ${STREAK} in a row for x2, then x3, x4. A miss starts it again!`],
     'Start',
   );
   raf = requestAnimationFrame(frame);
@@ -316,6 +363,29 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     cancelAnimationFrame(raf);
     fit.destroy();
   };
+}
+
+function fall(list: Flake[], l: Layer, dt: number) {
+  for (const f of list) {
+    f.y += f.vy * dt;
+    f.phase += dt * 1.5;
+    if (f.y > l.h) {
+      f.y = -1;
+      f.x = Math.random() * l.w;
+    }
+  }
+}
+
+/** White flakes with a pale blue pixel underneath, so they show on the snow too. */
+function drawSnow(g: CanvasRenderingContext2D, list: Flake[]) {
+  for (const f of list) {
+    const x = Math.round(f.x + Math.sin(f.phase) * 1.5);
+    const y = Math.round(f.y);
+    g.fillStyle = '#c3d9e8';
+    g.fillRect(x, y + 1, 1, 1);
+    g.fillStyle = '#ffffff';
+    g.fillRect(x, y, 1, 1);
+  }
 }
 
 /** A splat of snow on a face. */

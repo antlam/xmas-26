@@ -41,7 +41,7 @@ const BERRY = '#d23a32';
 const CHEEK = '#f4a7a3';
 const MOUTH = '#a3362c';
 const SKINS = ['#f6cfae', '#e3ae86', '#f9dcc4'];
-const HAIR = ['#6b4226', '#2b1d1d', '#d9a066'];
+const HAIR = ['#3d3a3c']; // everyone's hair: dark grey, almost black (a touch lighter than the outline)
 
 const light = (c: string) => c === CREAM || c === GOLD || c === '#f4a7c0';
 const contrast = (c: string) => (light(c) ? BERRY : CREAM);

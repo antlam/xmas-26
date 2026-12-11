@@ -42,9 +42,7 @@
   ],
   "rooms": [
     {"id": "living-room", "label": "Living room", "hit": [288, 437, 374, 161], "windows": [[296, 445, 80, 145], [386, 445, 178, 145], [574, 445, 80, 145]]},
-    {"id": "grownup-room", "label": "Big bedroom", "hit": [1072, 437, 86, 161], "windows": [[1080, 445, 70, 145]]},
-    {"id": "kid-room", "label": "Bedroom", "hit": [1152, 437, 156, 161], "windows": [[1160, 445, 140, 145]]},
-    {"id": "playroom", "label": "Playroom", "hit": [1302, 437, 86, 161], "windows": [[1310, 445, 70, 145]]}
+    {"id": "kid-room", "label": "Bedroom", "hit": [1072, 437, 316, 161], "windows": [[1080, 445, 70, 145], [1160, 445, 140, 145], [1310, 445, 70, 145]]}
   ],
   "chimney": {"x": 169, "y": 160}
 }
