@@ -13,8 +13,8 @@ export interface DayContext {
   text: DayText;
   content: Content;
   /** Call when the main interaction is finished: shows "Tonight's family activity". */
-  /** Marks the day done. `quiet` skips the family-activity card. */
-  complete(opts?: { quiet?: boolean }): void;
+  /** Marks the day done (a tick on the house). */
+  complete(): void;
   reducedMotion: boolean;
 }
 

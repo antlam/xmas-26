@@ -2,7 +2,7 @@
 
 A family countdown to Christmas: one new interactive "day" each evening from
 Mon Dec 14 to Fri Dec 25, 2026, opened together on a desktop browser (at least
-1280px wide). Each day ends with a "Tonight's family activity" card.
+1280px wide).
 
 Live site: https://antlam.github.io/xmas-26/ (not indexed by search engines)
 
@@ -56,7 +56,7 @@ All text lives in `src/data/content.json`:
 | --- | --- |
 | `family.names`, `family.pet` | Names (or initials) of the three of us, and the pet, for Day 6 |
 | `home` | Home-screen headline messages |
-| `days."1"` … `days."12"` | Each day's `title`, `message` (not shown at the moment) and `activity` ("Tonight's family activity") |
+| `days."1"` … `days."12"` | Each day's `title`, `message` and `activity` (neither is shown at the moment) |
 | `snowmanLines` | Silly things the Day 2 snowman says |
 | `reindeerNames`, `reindeerCheers` | Day 3 reindeer names and end-of-game cheers |
 | `roomMoments` | Day 10: the family moment shown in each room |
@@ -110,8 +110,8 @@ All positions are in the house picture's own pixels (1600×1000):
 - Vite + TypeScript, no UI framework. `npm run build` type-checks and builds to `dist/`.
 - `src/main.ts`: hash router (`#/` home, `#/day/N`).
 - `src/home.ts`: the house, doors, snowfall, and saved lights/rooms/snowflakes.
-- `src/shell.ts`: the page around each day (title, message, Back to House,
-  sound toggle (off by default), activity card).
+- `src/shell.ts`: the page around each day (title, Back to House, music and
+  sound buttons; sound is off by default).
 - `src/lib/flat.ts`: flat pixel-art helpers. Day 2's snowman and snowglobe
   (`src/days/day02/pieces.ts`) and Day 6's elves and pet (`src/days/day06/elf.ts`)
   are drawn in code, one pixel at a time, so they have no image files.

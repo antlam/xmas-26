@@ -242,7 +242,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
       talked = true; // he says hello once; after that, only when asked
       talk();
     }
-    if (built) ctx.complete({ quiet: true });
+    if (built) ctx.complete();
   }
 
   again.addEventListener('click', talk);
