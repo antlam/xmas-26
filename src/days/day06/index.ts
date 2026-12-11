@@ -216,10 +216,44 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
       const img = await svgToImage(new XMLSerializer().serializeToString(clone), SW, SH);
       if (v !== version) return;
       small = pixelize(img, SW, SH, PX);
+      stampFaces(small.getContext('2d')!);
       art.getContext('2d')!.drawImage(small, 0, 0);
     } catch {
       /* keep the last picture */
     }
+  }
+
+  /**
+   * Faces are smaller than one art pixel, so the shrink would lose them: draw
+   * them straight onto the pixel picture instead, one pixel at a time.
+   */
+  function stampFaces(g: CanvasRenderingContext2D) {
+    const dot = (x: number, y: number, c: string) => {
+      g.fillStyle = c;
+      g.fillRect(x, y, 1, 1);
+    };
+    const INK = '#2b2218';
+    ELF_X.forEach((x, i) => {
+      if (i !== PET && faces[i]) return; // a real face picture is used instead
+      // L is the pixel just left of the face's centre line.
+      const L = Math.round(x / PX - 0.5);
+      if (i === PET) {
+        const y = Math.round((70 + 294) / PX);
+        dot(L - 1, y, INK);
+        dot(L + 2, y, INK);
+        const cat = elves[PET].ears.style >= 2;
+        dot(L, y + 2, cat ? '#e88a9a' : INK);
+        dot(L + 1, y + 2, cat ? '#e88a9a' : INK);
+        return;
+      }
+      const y = Math.round((70 + 470 * (1 - ELF_SCALE) + 150 * ELF_SCALE) / PX);
+      dot(L - 1, y, INK);
+      dot(L + 2, y, INK);
+      dot(L - 2, y + 2, '#f3a3a0');
+      dot(L + 3, y + 2, '#f3a3a0');
+      dot(L, y + 3, INK);
+      dot(L + 1, y + 3, INK);
+    });
   }
 
   function pixelPreview(markup: string, viewBox: string): HTMLCanvasElement {
