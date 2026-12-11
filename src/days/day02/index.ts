@@ -7,7 +7,7 @@ import { SNOW, disc, gridCanvas, mosaic, rng } from '../../lib/flat';
 
 // Inside the glass: icy blues a shade deeper than the room, so the white snowman stands out.
 const GLASS = ['#b9daee', '#c3e0f1', '#aed3ea', '#cbe5f3', '#b4d7ec'];
-import { GLOBE, PAL, PIECES, PX, TRAY, type Piece } from './pieces';
+import { CORE, ENOUGH, GLOBE, PAL, PIECES, PX, TRAY, type Piece } from './pieces';
 import './day02.css';
 import { withIcon } from '../../lib/icons';
 
@@ -17,25 +17,38 @@ const ART_W = Math.ceil(W / PX);
 const ART_H = Math.ceil(H / PX);
 
 const PRAISE = ['Great!', 'Perfect!', 'Brrr-illiant!', 'Snow good!', 'Yay!', 'Super!'];
-const SNAP_DISTANCE = 150;
-
 let cleanup: (() => void) | null = null;
 
+type Spot = [number, number]; // top-left, in art pixels
 const size = (p: Piece) => ({ w: p.rows[0].length * PX, h: p.rows.length * PX });
-const slot = (p: Piece) => {
-  const s = size(p);
-  return [p.at[0] * PX + s.w / 2, p.at[1] * PX + s.h / 2] as const;
-};
+const trayRight = (TRAY.x + TRAY.w) * PX;
+
+/** Saved positions; older saves were just a list of placed pieces. */
+function loadSpots(): Map<string, Spot> {
+  const raw = load<unknown>(KEYS.snowman, {});
+  const spots = new Map<string, Spot>();
+  if (Array.isArray(raw)) {
+    for (const id of raw) {
+      const p = PIECES.find((q) => q.id === id);
+      if (p) spots.set(p.id, [...p.at]);
+    }
+  } else if (raw && typeof raw === 'object') {
+    for (const [id, at] of Object.entries(raw as Record<string, unknown>)) {
+      if (PIECES.some((q) => q.id === id) && Array.isArray(at) && at.length === 2 && at.every((n) => Number.isFinite(n))) spots.set(id, [at[0], at[1]]);
+    }
+  }
+  return spots;
+}
 
 export function mount(container: HTMLElement, ctx: DayContext) {
   const fit = fitBox(container, W, H);
   const box = fit.box;
   box.classList.add('day02');
-  const placed = new Set(load<string[]>(KEYS.snowman, []).filter((id) => PIECES.some((p) => p.id === id)));
+  // Where each placed piece sits. Pieces go anywhere, lined up on the pixel grid.
+  const spots = loadSpots();
+  const persist = () => save(KEYS.snowman, Object.fromEntries(spots));
 
   box.append(backdrop());
-  const ghosts = h('div', { class: 'ghosts' });
-  box.append(ghosts);
   const snow = snowfall(ctx.reducedMotion);
   box.append(snow.el, glassShine());
   const bubble = h('div', { class: 'speech', 'aria-live': 'polite' });
@@ -48,10 +61,12 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   const els = new Map<string, HTMLElement>();
   const trayScale = (p: Piece) => {
     const s = size(p);
-    return p.id.startsWith('button') ? 2 : Math.min(1, 170 / s.w, 140 / s.h);
+    // Tiny pieces show bigger in the tray; big ones shrink to fit their spot.
+    return s.w <= 48 && s.h <= 48 ? 2 : Math.min(1, 100 / s.w, 92 / s.h);
   };
 
-  function place(el: HTMLElement, p: Piece, x: number, y: number, scale: number) {
+  /** Puts a piece's centre at (x, y). */
+  function moveTo(el: HTMLElement, p: Piece, x: number, y: number, scale: number) {
     const s = size(p);
     el.style.left = `${x - s.w / 2}px`;
     el.style.top = `${y - s.h / 2}px`;
@@ -61,25 +76,33 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   function home(p: Piece) {
     const el = els.get(p.id)!;
     el.classList.add('settle');
-    if (placed.has(p.id)) {
-      const [x, y] = slot(p);
-      place(el, p, x, y, 1);
+    const at = spots.get(p.id);
+    if (at) {
+      el.style.left = `${at[0] * PX}px`;
+      el.style.top = `${at[1] * PX}px`;
+      el.style.transform = 'scale(1)';
       el.style.zIndex = String(10 + p.z);
       el.classList.add('placed');
     } else {
-      place(el, p, p.tray[0], p.tray[1], trayScale(p));
+      moveTo(el, p, p.tray[0], p.tray[1], trayScale(p));
       el.style.zIndex = '30';
       el.classList.remove('placed');
     }
   }
 
+  /** The nearest grid spot for a piece whose top-left is at (left, top), kept on the stage. */
+  function gridSpot(p: Piece, left: number, top: number): Spot {
+    const s = size(p);
+    const col = Math.round(left / PX);
+    const row = Math.round(top / PX);
+    return [
+      Math.max(0, Math.min(Math.floor((W - s.w) / PX), col)),
+      Math.max(0, Math.min(Math.floor((H - s.h) / PX), row)),
+    ];
+  }
+
   for (const p of PIECES) {
     const s = size(p);
-    // A faint silhouette showing where each piece goes.
-    const ghost = gridCanvas(p.rows, Object.fromEntries(Object.keys(PAL).map((k) => [k, '#ffffff'])), 'ghost');
-    Object.assign(ghost.style, { left: `${p.at[0] * PX}px`, top: `${p.at[1] * PX}px`, width: `${s.w}px`, height: `${s.h}px` });
-    ghosts.appendChild(ghost);
-
     const el = h('div', { class: `piece piece-${p.id}`, role: 'button', tabindex: '0', 'aria-label': `Snowman ${p.label}` });
     el.style.width = `${s.w}px`;
     el.style.height = `${s.h}px`;
@@ -88,15 +111,17 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     els.set(p.id, el);
     home(p);
 
-    let start: { x: number; y: number; px: number; py: number } | null = null;
+    // Where the drag started: the pointer, and the piece's centre.
+    let start: { x: number; y: number; cx: number; cy: number } | null = null;
     let moved = false;
 
     el.addEventListener('pointerdown', (e) => {
-      if (placed.has(p.id)) return;
       e.preventDefault();
       el.setPointerCapture(e.pointerId);
       const pt = fit.toLocal(e);
-      start = { x: pt.x, y: pt.y, px: p.tray[0], py: p.tray[1] };
+      const at = spots.get(p.id);
+      const [cx, cy] = at ? [at[0] * PX + s.w / 2, at[1] * PX + s.h / 2] : p.tray;
+      start = { x: pt.x, y: pt.y, cx, cy };
       moved = false;
       el.classList.remove('settle');
       el.classList.add('dragging');
@@ -109,46 +134,66 @@ export function mount(container: HTMLElement, ctx: DayContext) {
       const dx = pt.x - start.x;
       const dy = pt.y - start.y;
       if (Math.hypot(dx, dy) > 8) moved = true;
-      place(el, p, start.px + dx, start.py + dy, moved ? 1 : trayScale(p));
+      if (!moved) return;
+      // Follow the pointer, stepping from pixel to pixel so it's clear where it will land.
+      const [col, row] = gridSpot(p, start.cx + dx - s.w / 2, start.cy + dy - s.h / 2);
+      el.style.left = `${col * PX}px`;
+      el.style.top = `${row * PX}px`;
+      el.style.transform = 'scale(1)';
     });
     const finish = (e: PointerEvent) => {
       if (!start) return;
       const pt = fit.toLocal(e);
-      const x = start.px + (pt.x - start.x);
-      const y = start.py + (pt.y - start.y);
+      const cx = start.cx + (pt.x - start.x);
+      const cy = start.cy + (pt.y - start.y);
       start = null;
       el.classList.remove('dragging');
-      const [sx, sy] = slot(p);
-      // A click (no drag) sends the piece straight to its spot: easy for small hands.
-      if (!moved || Math.hypot(x - sx, y - sy) < SNAP_DISTANCE) snap(p);
-      else home(p);
+      if (!moved) {
+        // A click: a piece in the tray hops onto the snowman (easy for small hands);
+        // a piece already out stays where it is.
+        if (!spots.has(p.id)) drop(p, [...p.at]);
+        else home(p);
+        return;
+      }
+      // Dropped back on the tray: it goes home to the tray.
+      if (cx < trayRight) {
+        const was = spots.delete(p.id);
+        persist();
+        home(p);
+        if (was) update(false);
+        return;
+      }
+      drop(p, gridSpot(p, cx - s.w / 2, cy - s.h / 2));
     };
     el.addEventListener('pointerup', finish);
     el.addEventListener('pointercancel', finish);
     el.addEventListener('keydown', (e) => {
-      if ((e.key === 'Enter' || e.key === ' ') && !placed.has(p.id)) {
+      if ((e.key === 'Enter' || e.key === ' ') && !spots.has(p.id)) {
         e.preventDefault();
-        snap(p);
+        drop(p, [...p.at]);
       }
     });
   }
 
   function praise(p: Piece) {
-    const [x, y] = slot(p);
+    const at = spots.get(p.id)!;
     const el = h('div', { class: 'praise', text: pick(PRAISE) });
-    el.style.left = `${x}px`;
-    el.style.top = `${y - size(p).h / 2 - 30}px`;
+    el.style.left = `${at[0] * PX + size(p).w / 2}px`;
+    el.style.top = `${at[1] * PX - 30}px`;
     box.appendChild(el);
     setTimeout(() => el.remove(), 1100);
   }
 
-  function snap(p: Piece) {
-    placed.add(p.id);
-    save(KEYS.snowman, [...placed]);
+  function drop(p: Piece, at: Spot) {
+    const isNew = !spots.has(p.id);
+    spots.set(p.id, at);
+    persist();
     home(p);
     sfx.pop();
-    praise(p);
-    update(true);
+    if (isNew) {
+      praise(p);
+      update(true);
+    }
   }
 
   let lastLine = '';
@@ -162,22 +207,29 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     sfx.silly();
   }
 
+  let wasDone = false;
   function update(justPlaced: boolean) {
-    const done = placed.size === PIECES.length;
+    // Finished: all three snowballs out, plus a few more pieces of any kind.
+    const done = CORE.every((id) => spots.has(id)) && spots.size >= ENOUGH;
     box.classList.toggle('done', done);
-    actions.hidden = !done;
+    again.hidden = !done;
     if (!done) bubble.classList.remove('show');
-    if (done && justPlaced) {
-      setTimeout(() => {
-        sfx.win();
-        snow.flurry();
+    if (done && !wasDone) {
+      if (justPlaced) {
+        setTimeout(() => {
+          sfx.win();
+          snow.flurry();
+          box.classList.add('cheer');
+          setTimeout(() => box.classList.remove('cheer'), 2000);
+          talk();
+          ctx.complete();
+        }, 450);
+      } else {
         talk();
         ctx.complete();
-      }, 450);
-    } else if (done) {
-      talk();
-      ctx.complete();
+      }
     }
+    wasDone = done;
   }
 
   again.addEventListener('click', talk);
@@ -189,8 +241,8 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     box.classList.add('shaking');
   });
   reset.addEventListener('click', () => {
-    placed.clear();
-    save(KEYS.snowman, []);
+    spots.clear();
+    persist();
     PIECES.forEach(home);
     sfx.click();
     update(false);

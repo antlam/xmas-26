@@ -4,8 +4,6 @@
 .day02-bg, .day02-shine { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
 .day02-snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
 .day02-shine { pointer-events: none; z-index: 45; }
-.ghost { position: absolute; image-rendering: pixelated; opacity: 0.6; }
-.day02.done .ghosts { display: none; }
 
 .piece { position: absolute; cursor: grab; touch-action: none; transform-origin: center; outline: none; }
 .piece canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
@@ -14,7 +12,7 @@
 .piece:not(.placed):hover { filter: drop-shadow(4px 0 0 #edc76a) drop-shadow(-4px 0 0 #edc76a) drop-shadow(0 4px 0 #edc76a) drop-shadow(0 -4px 0 #edc76a); }
 .piece.dragging { cursor: grabbing; filter: drop-shadow(0 14px 0 #2b221833); }
 .piece.placed { cursor: default; }
-.day02.done .piece.placed { animation: snowman-hop 0.6s steps(2) 3; }
+.day02.cheer .piece.placed { animation: snowman-hop 0.6s steps(2) 3; }
 .day02.shaking .piece.placed, .day02.shaking .day02-bg, .day02.shaking .day02-shine { animation: globe-shake 0.5s steps(4); }
 
 .praise {
@@ -23,7 +21,7 @@
   animation: rise 1.1s ease-out forwards;
 }
 .speech {
-  position: absolute; left: 300px; top: 70px; width: 320px; z-index: 80;
+  position: absolute; left: 596px; top: 12px; width: 230px; z-index: 80;
   background: #ffffff; color: var(--ink); padding: 20px 24px;
   font-family: var(--font); font-weight: 800; font-size: 27px; line-height: 1.2;
   box-shadow: 0 -6px 0 0 var(--ink), 0 6px 0 0 var(--ink), -6px 0 0 0 var(--ink), 6px 0 0 0 var(--ink), 0 14px 0 0 #2b221833;
@@ -31,13 +29,13 @@
 }
 .speech::after { content: ''; position: absolute; right: -30px; bottom: 30px; width: 12px; height: 12px; background: #ffffff; box-shadow: 12px 6px 0 #ffffff, 0 -6px 0 var(--ink), 12px 0 0 var(--ink), 24px 6px 0 var(--ink), 12px 12px 0 var(--ink), 0 12px 0 var(--ink); }
 .speech.show { opacity: 1; transform: scale(1); }
-.day02-actions { position: absolute; left: 40px; bottom: 40px; width: 320px; z-index: 80; display: flex; flex-direction: column; gap: 12px; }
-.day02-actions[hidden] { display: none; }
-.day02-actions .btn { justify-content: center; }
+.day02-actions { position: absolute; left: 16px; top: 556px; width: 560px; z-index: 80; display: flex; gap: 8px; justify-content: center; }
+.day02-actions .btn { justify-content: center; font-size: 18px; min-height: 48px; padding: 6px 12px; }
+.day02-actions .btn[hidden] { display: none; }
 
 @keyframes rise { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -60px); } }
 @keyframes snowman-hop { 0%, 100% { translate: 0 0; } 50% { translate: 0 -16px; } }
 @keyframes globe-shake { 25% { translate: -10px 0; } 50% { translate: 10px 0; } 75% { translate: -6px 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .day02.shaking .piece.placed, .day02.shaking .day02-bg, .day02.shaking .day02-shine, .day02.done .piece.placed { animation: none; }
+  .day02.shaking .piece.placed, .day02.shaking .day02-bg, .day02.shaking .day02-shine, .day02.cheer .piece.placed { animation: none; }
 }
