@@ -143,10 +143,79 @@ export function pixelize(src: CanvasImageSource & { width: number; height: numbe
   const sh = (src as HTMLImageElement).naturalHeight || src.height;
   if (contain && sw && sh) {
     const s = Math.min(c.width / sw, c.height / sh);
-    g.drawImage(shrink(src, sw, sh, sw * s, sh * s), (c.width - sw * s) / 2, c.height - sh * s);
-  } else g.drawImage(shrink(src, sw, sh, c.width, c.height), 0, 0);
-  snapColors(g, c.width, c.height);
+    g.drawImage(sharpShrink(src, sw, sh, sw * s, sh * s), Math.round((c.width - sw * s) / 2), Math.round(c.height - sh * s));
+  } else g.drawImage(sharpShrink(src, sw, sh, c.width, c.height), 0, 0);
   return c;
+}
+
+/**
+ * A crisp low-res copy: each output pixel takes the most common colour among the
+ * source pixels it covers (after snapping them to the palette), instead of their
+ * average. Edges stay hard, with no in-between blends.
+ */
+export function sharpShrink(src: CanvasImageSource, sw: number, sh: number, w: number, h: number, maxDist = 90): HTMLCanvasElement {
+  const W = Math.max(1, Math.round(w));
+  const H = Math.max(1, Math.round(h));
+  const K = 4; // source samples per output pixel, each way
+  const big = shrink(src, sw, sh, W * K, H * K);
+  const bg = big.getContext('2d', { willReadFrequently: true })!;
+  const out = document.createElement('canvas');
+  out.width = W;
+  out.height = H;
+  let src4: ImageData;
+  try {
+    src4 = bg.getImageData(0, 0, W * K, H * K);
+  } catch {
+    out.getContext('2d')!.drawImage(big, 0, 0, W, H);
+    return out;
+  }
+  const d = src4.data;
+  const lim = maxDist * maxDist;
+  const cache = new Map<number, number>();
+  // Snap each sample to the nearest palette colour (or a coarse step), as a key.
+  const keyOf = (i: number) => {
+    if (d[i + 3] < 110) return -1;
+    const raw = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2];
+    const hit = cache.get(raw);
+    if (hit !== undefined) return hit;
+    let best = lim;
+    let key = ((d[i] & 0xf0) << 16) | ((d[i + 1] & 0xf0) << 8) | (d[i + 2] & 0xf0);
+    for (const p of PALETTE) {
+      const dist = (p[0] - d[i]) ** 2 + (p[1] - d[i + 1]) ** 2 + (p[2] - d[i + 2]) ** 2;
+      if (dist < best) {
+        best = dist;
+        key = (p[0] << 16) | (p[1] << 8) | p[2];
+      }
+    }
+    cache.set(raw, key);
+    return key;
+  };
+  const og = out.getContext('2d')!;
+  const res = og.createImageData(W, H);
+  const r = res.data;
+  const counts = new Map<number, number>();
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      counts.clear();
+      for (let j = 0; j < K; j++) {
+        for (let k = 0; k < K; k++) {
+          const key = keyOf(((y * K + j) * W * K + (x * K + k)) * 4);
+          counts.set(key, (counts.get(key) ?? 0) + 1);
+        }
+      }
+      let bestKey = -1;
+      let bestN = -1;
+      for (const [key, n] of counts) if (n > bestN) [bestKey, bestN] = [key, n];
+      const o = (y * W + x) * 4;
+      if (bestKey < 0) continue; // transparent
+      r[o] = bestKey >> 16;
+      r[o + 1] = (bestKey >> 8) & 255;
+      r[o + 2] = bestKey & 255;
+      r[o + 3] = 255;
+    }
+  }
+  og.putImageData(res, 0, 0);
+  return out;
 }
 
 /** A blocky full-size copy of a small pixel canvas (for saving pictures). */

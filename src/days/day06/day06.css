@@ -31,3 +31,15 @@
 .day06-panel .swatch { width: 34px; height: 34px; margin: 4px; flex: none; }
 .day06-panel .style-btn { height: 66px; }
 .day06-panel .part-row { flex-wrap: wrap; }
+
+/* Editable names under the elves */
+.elf-name {
+  position: absolute; top: 578px; width: 196px; height: 44px;
+  font-family: var(--pixel); font-size: 22px; color: var(--ink); text-align: center;
+  background: transparent; border: 0; border-bottom: 4px dashed transparent; outline: none;
+  padding: 0 6px; cursor: text;
+}
+.elf-name:hover { border-bottom-color: #2b221855; }
+.elf-name:focus { background: #fffaf0cc; border-bottom-color: var(--berry); }
+/* Four of us now: smaller name buttons */
+.day06-panel .who-row .btn { font-size: 16px; padding: 4px 4px; min-width: 0; flex: 1 1 0; overflow: hidden; text-overflow: ellipsis; }

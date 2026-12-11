@@ -28,7 +28,8 @@ export function openDay(root: HTMLElement, day: number): () => void {
   card.append(h('div', { class: 'activity-buttons' }, [keepPlaying, h('a', { class: 'btn primary', href: '#/' }, withIcon('home', 'Back to House'))]));
   card.hidden = true;
 
-  const peek = h('button', { class: 'btn peek', type: 'button' }, withIcon('star', "Tonight's activity"));
+  const peek = h('button', { class: 'btn peek', type: 'button' }, withIcon('star', 'Activity'));
+  peek.setAttribute('aria-label', "Tonight's activity");
   peek.hidden = !isCompleted(day);
 
   let cardShown = false;
@@ -50,11 +51,10 @@ export function openDay(root: HTMLElement, day: number): () => void {
       h('header', { class: 'shell-bar' }, [
         back,
         h('div', { class: 'shell-title' }, [h('span', { class: 'day-chip', text: `Day ${day}` }), h('h1', { text: text.title })]),
-        h('div', { class: 'shell-tools' }, [sound.el]),
+        h('div', { class: 'shell-tools' }, [peek, sound.el]),
       ]),
       h('p', { class: 'shell-message', text: text.message }),
       stage,
-      peek,
       card,
     ]),
   );

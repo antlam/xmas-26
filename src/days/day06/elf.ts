@@ -143,3 +143,108 @@ export function elfSvg(i: number, o: Outfit, faceUrl: string | null): string {
     hat(o.hat.style, COLORS[o.hat.color])
   );
 }
+
+// ---------- The family pet: a dog or a cat, sitting (same 240 x 470 box) ----------
+// Outfit parts mean: hat = hat, ears = which animal, tunic = sweater, shoes = collar.
+
+export const PET_STYLE_NAMES = {
+  hat: STYLE_NAMES.hat,
+  ears: ['Puppy', 'Spotty dog', 'Orange cat', 'Grey cat'],
+  tunic: ['Stripy sweater', 'Zigzag sweater', 'Cozy coat', 'Snowflake sweater'],
+  shoes: ['Bell collar', 'Bow tie', 'Scarf', 'Jingle collar'],
+};
+
+interface Animal {
+  fur: string;
+  dark: string;
+  cat: boolean;
+  spots?: boolean;
+}
+const ANIMALS: Animal[] = [
+  { fur: '#c98b52', dark: '#5a3a22', cat: false },
+  { fur: '#f6eedd', dark: '#2b2218', cat: false, spots: true },
+  { fur: '#e0823c', dark: '#a8572a', cat: true },
+  { fur: '#8a8478', dark: '#5e5a52', cat: true },
+];
+export const isCat = (style: number) => ANIMALS[style % 4].cat;
+
+/** The pet's head, centred at (120, 300). Hats are drawn for a head at (120, 150) r60. */
+export function petHead(style: number): string {
+  const a = ANIMALS[style % 4];
+  const ears = a.cat
+    ? `<path d="M76 282 L80 222 L118 258 Z" fill="${a.fur}" ${LINE}/><path d="M164 282 L160 222 L122 258 Z" fill="${a.fur}" ${LINE}/>
+       <path d="M86 268 L88 238 L108 258 Z" fill="#f3c9c0"/><path d="M154 268 L152 238 L132 258 Z" fill="#f3c9c0"/>`
+    : '';
+  const flop = a.cat
+    ? ''
+    : `<path d="M74 268 Q52 286 60 340 Q78 336 90 300 Z" fill="${a.dark}" ${LINE}/><path d="M166 268 Q188 286 180 340 Q162 336 150 300 Z" fill="${a.dark}" ${LINE}/>`;
+  const spots = a.spots ? `<ellipse cx="146" cy="282" rx="16" ry="12" fill="${a.dark}"/>` : '';
+  const muzzle = a.cat
+    ? `<path d="M113 314 h14 l-7 9 Z" fill="#e88a9a"/>
+       <path d="M120 323 q-8 10 -16 4 M120 323 q8 10 16 4" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+       <path d="M84 318 h-30 M84 328 h-28 M156 318 h30 M156 328 h28" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`
+    : `<ellipse cx="120" cy="326" rx="30" ry="22" fill="#f6eedd" ${LINE}/>
+       <ellipse cx="120" cy="314" rx="13" ry="9" fill="${INK}"/>
+       <path d="M120 322 v8 M120 330 q-9 9 -17 3 M120 330 q9 9 17 3" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+       <path d="M112 338 q8 16 16 0 z" fill="#e88a9a"/>`;
+  return `${ears}<circle cx="120" cy="300" r="52" fill="${a.fur}" ${LINE}/>${spots}${flop}
+    <circle cx="100" cy="294" r="8" fill="${INK}"/><circle cx="140" cy="294" r="8" fill="${INK}"/>
+    <circle cx="102" cy="291" r="2.5" fill="#fff"/><circle cx="142" cy="291" r="2.5" fill="#fff"/>${muzzle}`;
+}
+
+/** The pet's sitting body, tail and front paws. */
+export function petBody(style: number): string {
+  const a = ANIMALS[style % 4];
+  const tail = a.cat
+    ? `<path d="M176 440 Q226 420 206 366 Q198 344 214 330" fill="none" stroke="${a.fur}" stroke-width="18" stroke-linecap="round"/>`
+    : `<path d="M178 436 Q214 420 212 388" fill="none" stroke="${a.fur}" stroke-width="18" stroke-linecap="round"/>`;
+  const spots = a.spots ? `<ellipse cx="88" cy="400" rx="18" ry="14" fill="${a.dark}"/><ellipse cx="160" cy="420" rx="14" ry="11" fill="${a.dark}"/>` : '';
+  return `${tail}<ellipse cx="120" cy="404" rx="68" ry="60" fill="${a.fur}" ${LINE}/>${spots}
+    <rect x="92" y="404" width="22" height="54" rx="10" fill="${a.fur}" ${LINE}/><rect x="126" y="404" width="22" height="54" rx="10" fill="${a.fur}" ${LINE}/>
+    <ellipse cx="103" cy="458" rx="15" ry="8" fill="${a.fur}" ${LINE}/><ellipse cx="137" cy="458" rx="15" ry="8" fill="${a.fur}" ${LINE}/>`;
+}
+
+/** A little sweater over the pet's chest and back. */
+export function petSweater(style: number, color: string): string {
+  const c2 = contrast(color);
+  const base = `<path d="M62 380 Q120 346 178 380 L184 426 Q120 444 56 426 Z" fill="${color}" ${LINE}/>`;
+  switch (style) {
+    case 1:
+      return base + `<path d="M64 404 l12 -10 l12 10 l12 -10 l12 10 l12 -10 l12 10 l12 -10 l12 10 l12 -10 l12 10" fill="none" stroke="${c2}" stroke-width="6"/>`;
+    case 2:
+      return base + `<path d="M62 380 Q120 346 178 380 L180 392 Q120 362 60 392 Z" fill="${CREAM}"/><g fill="#edc76a"><circle cx="120" cy="398" r="6"/><circle cx="120" cy="420" r="6"/></g>`;
+    case 3:
+      return base + `<path d="M120 384 v28 M106 398 h28 M110 388 l20 20 M130 388 l-20 20" stroke="${c2}" stroke-width="5" stroke-linecap="round"/>`;
+    default:
+      return base + `<rect x="58" y="396" width="124" height="10" fill="${c2}"/><rect x="58" y="414" width="124" height="8" fill="${c2}"/>`;
+  }
+}
+
+/** Something round the pet's neck. */
+export function petCollar(style: number, color: string): string {
+  switch (style) {
+    case 1:
+      return `<path d="M120 352 L92 338 L92 366 Z M120 352 L148 338 L148 366 Z" fill="${color}" ${LINE}/><circle cx="120" cy="352" r="8" fill="${color}" ${LINE}/>`;
+    case 2:
+      return `<path d="M76 344 Q120 370 164 344 L164 362 Q120 386 76 362 Z" fill="${color}" ${LINE}/><path d="M140 366 l10 40 l16 -6 l-12 -38 Z" fill="${color}" ${LINE}/>`;
+    case 3:
+      return `<path d="M78 346 Q120 368 162 346" fill="none" stroke="${color}" stroke-width="12"/>
+        <g fill="#edc76a" ${LINE}><circle cx="96" cy="360" r="8"/><circle cx="120" cy="366" r="8"/><circle cx="144" cy="360" r="8"/></g>`;
+    default:
+      return `<path d="M78 346 Q120 368 162 346" fill="none" stroke="${color}" stroke-width="12"/>
+        <circle cx="120" cy="370" r="11" fill="#edc76a" ${LINE}/><path d="M113 373 h14" stroke="${INK}" stroke-width="2"/>`;
+  }
+}
+
+/** A hat sized and placed for the pet's head. */
+export const petHat = (style: number, color: string) => `<g transform="translate(16 170) scale(0.867)">${hat(style, color)}</g>`;
+
+export function petSvg(o: Outfit): string {
+  return (
+    petBody(o.ears.style) +
+    petSweater(o.tunic.style, COLORS[o.tunic.color]) +
+    petHead(o.ears.style) +
+    petCollar(o.shoes.style, COLORS[o.shoes.color]) +
+    petHat(o.hat.style, COLORS[o.hat.color])
+  );
+}

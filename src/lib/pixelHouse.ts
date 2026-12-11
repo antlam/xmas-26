@@ -4,7 +4,7 @@ import { loadImage } from './assets';
 import { svg } from './dom';
 import { HOUSE_H, HOUSE_W } from './house';
 import { pointById, type LightsState } from './lights';
-import { despeckle, pixelCanvas, plotLine, shrink, snapColors } from './pixel';
+import { despeckle, pixelCanvas, plotLine, sharpShrink } from './pixel';
 
 export const HOUSE_PX = 10; // each art pixel is 10 house units: 160 x 100
 const LW = HOUSE_W / HOUSE_PX;
@@ -57,8 +57,7 @@ export function createPixelHouse(className = ''): PixelHouse {
       full.width = HOUSE_W;
       full.height = HOUSE_H;
       full.getContext('2d')!.drawImage(img, 0, 0, HOUSE_W, HOUSE_H);
-      bg.drawImage(shrink(full, HOUSE_W, HOUSE_H, LW, LH), 0, 0);
-      snapColors(bg, LW, LH, 70);
+      bg.drawImage(sharpShrink(full, HOUSE_W, HOUSE_H, LW, LH), 0, 0);
       despeckle(bg, LW, LH);
     }
     base = b;

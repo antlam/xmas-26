@@ -6,9 +6,9 @@ import { sfx } from '../../lib/sound';
 import { load, save } from '../../lib/storage';
 import { toast } from '../../lib/ui';
 import { blowUp, pixelCanvas, pixelize, svgToImage } from '../../lib/pixel';
-import { COLORS, COLOR_NAMES, STYLE_NAMES, elfSvg, ears, hat, shoes, skin, tunic, legs, type Outfit } from './elf';
+import { COLORS, COLOR_NAMES, PET_STYLE_NAMES, STYLE_NAMES, elfSvg, ears, hat, shoes, skin, tunic, legs, petBody, petCollar, petHat, petHead, petSvg, petSweater, type Outfit } from './elf';
 import './day06.css';
-import { type IconName, withIcon } from '../../lib/icons';
+import { type IconName, setLabel, withIcon } from '../../lib/icons';
 
 type Part = 'hat' | 'ears' | 'tunic' | 'shoes';
 const PARTS: { id: Part; label: string; icon: IconName }[] = [
@@ -18,15 +18,32 @@ const PARTS: { id: Part; label: string; icon: IconName }[] = [
   { id: 'shoes', label: 'Shoes', icon: 'shoe' as IconName },
 ];
 const KEY = 'day06.elves';
+const NAMES_KEY = 'day06.names'; // the names you type under the elves (kept in this browser only)
 const SW = 820;
 const SH = 640;
-const ELF_X = [150, 410, 670];
+const ELF_X = [118, 322, 526, 712];
+const PET = 3; // the fourth one is the family pet (a dog or a cat)
+const ELF_SCALE = 0.86; // the three elves shrink a touch so all four fit
+/** What each part is called for the pet, in place of the elf's. */
+const PET_PARTS: Record<Part, { label: string; icon: IconName }> = {
+  hat: { label: 'Hats', icon: 'hat' },
+  ears: { label: 'Dog / Cat', icon: 'paw' },
+  tunic: { label: 'Sweaters', icon: 'shirt' },
+  shoes: { label: 'Collars', icon: 'bell' },
+};
+const PET_PREVIEW_VIEWBOX: Record<Part, string> = {
+  hat: '20 160 200 200',
+  ears: '40 210 160 150',
+  tunic: '20 330 210 140',
+  shoes: '50 250 140 160',
+};
 const PX = 10; // one art pixel = 10 scene units
 
 const DEFAULTS: Outfit[] = [
   { hat: { style: 0, color: 0 }, ears: { style: 0 }, tunic: { style: 0, color: 1 }, shoes: { style: 0, color: 0 } },
   { hat: { style: 2, color: 1 }, ears: { style: 1 }, tunic: { style: 2, color: 0 }, shoes: { style: 1, color: 3 } },
   { hat: { style: 1, color: 2 }, ears: { style: 2 }, tunic: { style: 3, color: 3 }, shoes: { style: 2, color: 0 } },
+  { hat: { style: 0, color: 0 }, ears: { style: 0 }, tunic: { style: 0, color: 1 }, shoes: { style: 0, color: 0 } },
 ];
 
 const PREVIEW_VIEWBOX: Record<Part, string> = {
@@ -68,7 +85,9 @@ function sceneBackground(): string {
 }
 
 export async function mount(container: HTMLElement, ctx: DayContext) {
-  const names = ctx.content.family.names;
+  const defaultNames = [...ctx.content.family.names, ctx.content.family.pet];
+  const savedNames = load<string[]>(NAMES_KEY, []);
+  const names = defaultNames.map((n, i) => savedNames[i] || n);
   const faces = await Promise.all([1, 2, 3].map((n) => faceDataUrl(`day06-face-${n}`)));
   if (!container.isConnected) return;
 
@@ -87,7 +106,8 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
   let small: HTMLCanvasElement | null = null;
   let version = 0;
   const elfGroups = ELF_X.map((x, i) => {
-    const g = svg('g', { class: 'elf', transform: `translate(${x - 120} 70)`, role: 'button', tabindex: 0, 'aria-label': `Dress ${names[i]}` }, scene);
+    const tf = i === PET ? `translate(${x - 120} 70)` : `translate(${x - 120 * ELF_SCALE} ${70 + 470 * (1 - ELF_SCALE)}) scale(${ELF_SCALE})`;
+    const g = svg('g', { class: 'elf', transform: tf, role: 'button', tabindex: 0, 'aria-label': `Dress ${names[i]}` }, scene);
     g.addEventListener('click', () => select(i));
     g.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -117,8 +137,36 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
   const mix = h('button', { class: 'btn', type: 'button', }, withIcon('dice', 'Mix it up!'));
   const savePic = h('button', { class: 'btn primary big', type: 'button', }, withIcon('camera', 'Save picture'));
 
+  // Editable names under the elves: click and type.
+  const nameInputs = names.map((n, i) => {
+    const input = h('input', {
+      class: 'elf-name',
+      type: 'text',
+      value: n,
+      maxlength: '12',
+      spellcheck: 'false',
+      autocomplete: 'off',
+      'aria-label': `Name for elf ${i + 1}`,
+      title: 'Click to change the name',
+    });
+    input.style.left = `${ELF_X[i] - 98}px`;
+    input.addEventListener('input', () => {
+      names[i] = input.value.trim() || defaultNames[i];
+      save(NAMES_KEY, names);
+      whoBtns[i].textContent = names[i];
+      elfGroups[i].setAttribute('aria-label', `Dress ${names[i]}`);
+    });
+    input.addEventListener('blur', () => {
+      if (!input.value.trim()) input.value = names[i];
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') input.blur();
+    });
+    return input;
+  });
+
   box.append(
-    h('div', { class: 'elf-stage' }, [art, scene]),
+    h('div', { class: 'elf-stage' }, [art, scene, ...nameInputs]),
     h('div', { class: 'tool-panel day06-panel' }, [
       h('div', { class: 'tool-row who-row' }, whoBtns),
       h('div', { class: 'tool-row part-row' }, partBtns),
@@ -153,9 +201,8 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
         `<g class="art">` +
         (i === who ? `<ellipse cx="120" cy="468" rx="104" ry="22" fill="none" stroke="#edc76a" stroke-width="10"/>` : '') +
         `<ellipse cx="120" cy="466" rx="80" ry="10" fill="#2b2218" opacity="0.15"/>` +
-        elfSvg(i, elves[i], faces[i]) +
-        `</g>` +
-        `<text class="name" x="120" y="530">${names[i]}</text>`;
+        (i === PET ? petSvg(elves[i]) : elfSvg(i, elves[i], faces[i])) +
+        `</g>`;
       g.classList.toggle('selected', i === who);
     });
     void drawPixels();
@@ -184,6 +231,15 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
 
   function preview(p: Part, style: number) {
     const o = elves[who];
+    if (who === PET) {
+      const col = (n: number) => COLORS[n];
+      let body = '';
+      if (p === 'hat') body = petHead(o.ears.style) + petHat(style, col(o.hat.color));
+      if (p === 'ears') body = petHead(style);
+      if (p === 'tunic') body = petBody(o.ears.style) + petSweater(style, col(o.tunic.color));
+      if (p === 'shoes') body = petHead(o.ears.style) + petCollar(style, col(o.shoes.color));
+      return `<svg viewBox="${PET_PREVIEW_VIEWBOX[p]}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+    }
     const sk = skin(who);
     const c = (n: number) => COLORS[n];
     let body = '';
@@ -197,12 +253,18 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
   function paint() {
     renderScene();
     whoBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === who)));
-    partBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(PARTS[i].id === part)));
+    partBtns.forEach((b, i) => {
+      b.setAttribute('aria-pressed', String(PARTS[i].id === part));
+      const lab = who === PET ? PET_PARTS[PARTS[i].id] : PARTS[i];
+      setLabel(b, lab.icon, lab.label);
+    });
     const current = elves[who][part];
+    const styleNames = who === PET ? PET_STYLE_NAMES : STYLE_NAMES;
+    const viewBoxes = who === PET ? PET_PREVIEW_VIEWBOX : PREVIEW_VIEWBOX;
     styleRow.replaceChildren(
-      ...STYLE_NAMES[part].map((name, s) => {
+      ...styleNames[part].map((name, s) => {
         const b = h('button', { class: 'style-btn', type: 'button', 'aria-label': name, 'aria-pressed': String(current.style === s) });
-        b.append(pixelPreview(preview(part, s), PREVIEW_VIEWBOX[part]));
+        b.append(pixelPreview(preview(part, s), viewBoxes[part]));
         b.addEventListener('click', () => apply((o) => (o[part].style = s)));
         return b;
       }),
@@ -225,7 +287,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
     const r = (n: number) => Math.floor(Math.random() * n);
     apply((o) => {
       o.hat = { style: r(4), color: r(6) };
-      o.ears = { style: r(4) };
+      if (who !== PET) o.ears = { style: r(4) }; // the pet stays a dog or a cat
       o.tunic = { style: r(4), color: r(6) };
       o.shoes = { style: r(4), color: r(6) };
     });
