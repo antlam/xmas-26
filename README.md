@@ -41,7 +41,10 @@ Days unlock at local midnight: Day N opens on `START_DATE + (N - 1)`, set in
 - `?date=2026-12-20` pretends it's that date: http://localhost:5173/xmas-26/?date=2026-12-20
 - Jump straight to a day with a hash: `?preview=all#/day/3`
 
-Both work on the live site too. To reset saved progress, open the browser's
+Both work on the live site too.
+
+`UNLOCK_ALL` in `src/config.ts` opens every day for everyone (used for
+grown-up testing). **Set it to `false` before Mon Dec 14.** To reset saved progress, open the browser's
 dev tools and clear the site's storage (localStorage keys start with
 `xmas26:`; keepsake pictures are in the IndexedDB database `xmas26`).
 

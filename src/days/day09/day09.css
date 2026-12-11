@@ -1,0 +1,11 @@
+.day09 { display: flex; gap: 22px; align-items: stretch; padding: 10px; }
+.day09-canvas { position: relative; width: 640px; height: 640px; flex: none; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 6px var(--cream), 0 0 0 10px #c3402e99, 0 16px 40px #0008; }
+.day09-canvas .layer { position: absolute; inset: 0; border-radius: 0; }
+.day09-left, .day09-right { width: 240px; flex: none; }
+.day09-left .tool-row { flex-wrap: nowrap; gap: 6px; }
+.day09-left .tool-row .btn { flex: 1 1 0; min-width: 0; font-size: 26px; padding: 6px 0; }
+.day09-right .big { margin-top: auto; }
+.day09 .swatch { box-shadow: 0 0 14px currentColor, inset 0 0 0 3px #0002; }
+.day09 .swatch[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--cream), 0 0 0 8px var(--ink), 0 0 14px currentColor; }
+.size-btn { flex: 1 1 0 !important; }
+.size-btn i { display: block; width: 44px; border-radius: 99px; background: var(--ink); }
