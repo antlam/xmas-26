@@ -13,7 +13,7 @@
 .piece.dragging { cursor: grabbing; filter: drop-shadow(0 14px 0 #2b221833); }
 .piece.placed { cursor: default; }
 /* Shaking moves the globe, the snow, the snowman and everything on him: not the room or the tray. */
-.day02.shaking .piece.placed, .day02.shaking .day02-globe, .day02.shaking .day02-shine, .day02.shaking .day02-snow { animation: globe-shake 0.5s steps(4); }
+.day02.shaking .piece.placed, .day02.shaking .day02-globe, .day02.shaking .day02-lights, .day02.shaking .day02-shine, .day02.shaking .day02-snow { animation: globe-shake 0.5s steps(4); }
 
 .speech {
   position: absolute; left: 596px; top: 12px; width: 230px; z-index: 80;
@@ -31,5 +31,5 @@
 
 @keyframes globe-shake { 25% { translate: -10px 0; } 50% { translate: 10px 0; } 75% { translate: -6px 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .day02.shaking .piece.placed, .day02.shaking .day02-globe, .day02.shaking .day02-shine, .day02.shaking .day02-snow { animation: none; }
+  .day02.shaking .piece.placed, .day02.shaking .day02-globe, .day02.shaking .day02-lights, .day02.shaking .day02-shine, .day02.shaking .day02-snow { animation: none; }
 }

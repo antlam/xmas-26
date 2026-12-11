@@ -70,6 +70,8 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   const persist = () => save(KEYS.snowman, Object.fromEntries(spots));
 
   box.append(...backdrop());
+  const lights = baseLights(ctx.reducedMotion);
+  box.append(lights.el);
   const snow = snowfall(ctx.reducedMotion);
   box.append(snow.el, glassShine());
   const bubble = h('div', { class: 'speech', 'aria-live': 'polite', title: 'Click to close' });
@@ -265,6 +267,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   update(false);
   cleanup = () => {
     snow.stop();
+    lights.stop();
     clearTimeout(hideTimer);
     fit.destroy();
   };
@@ -330,13 +333,54 @@ function backdrop(): HTMLCanvasElement[] {
   g.fillRect(baseX + 1, 35, 27, 1);
   g.fillStyle = '#c3402e';
   g.fillRect(baseX, 36, 29, 4);
-  g.fillStyle = '#edc76a';
-  for (let x = baseX + 2; x < baseX + 28; x += 4) g.fillRect(x, 37, 1, 1), g.fillRect(x + 2, 38, 1, 1);
   g.fillStyle = '#9e2f20';
   g.fillRect(baseX + 1, 40, 27, 1);
   g.fillStyle = '#b9c2dd';
   g.fillRect(baseX + 2, 41, 25, 1);
   return [c, globe];
+}
+
+/** Where the twinkly lights sit on the globe's base, in art pixels. */
+function lightSpots(): [number, number][] {
+  const baseX = Math.floor(GLOBE.cx - 14);
+  const spots: [number, number][] = [];
+  for (let x = baseX + 3; x < baseX + 26; x += 4) spots.push([x, 37], [x + 2, 38]);
+  return spots;
+}
+
+/** Coloured lights along the base that twinkle on and off. */
+function baseLights(still: boolean) {
+  const c = document.createElement('canvas');
+  c.width = ART_W;
+  c.height = ART_H;
+  c.className = 'pixel day02-bg day02-lights';
+  c.style.width = `${ART_W * PX}px`;
+  c.style.height = `${ART_H * PX}px`;
+  const g = c.getContext('2d')!;
+  // Bright and dim pairs: gold, white, green, blue, pink.
+  const COLORS: [string, string][] = [
+    ['#ffe066', '#a8822e'],
+    ['#ffffff', '#b98a86'],
+    ['#7ee07a', '#3f7a4f'],
+    ['#7cc8ff', '#3d6a99'],
+    ['#ff9ad5', '#a35583'],
+  ];
+  const lights = lightSpots().map(([x, y], i) => ({ x, y, color: COLORS[i % COLORS.length], on: i % 2 === 0 }));
+  const draw = () => {
+    g.clearRect(0, 0, ART_W, ART_H);
+    for (const l of lights) {
+      g.fillStyle = l.on ? l.color[0] : l.color[1];
+      g.fillRect(l.x, l.y, 1, 1);
+    }
+  };
+  draw();
+  if (still) return { el: c, stop() {} };
+  // Every so often a few lights blink, so the base sparkles.
+  const timer = window.setInterval(() => {
+    for (const l of lights) if (Math.random() < 0.35) l.on = !l.on;
+    draw();
+  }, 380);
+  return { el: c, stop: () => clearInterval(timer) };
 }
 
 /** White shine on the glass, drawn above the snowman so it looks like it's inside. */

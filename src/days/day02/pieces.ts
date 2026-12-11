@@ -122,8 +122,8 @@ export const PIECES: Piece[] = [
   { id: 'lights', label: 'string of lights', at: [50, 19], z: 6, tray: [72, 444], rows: ['ll.......ll', '.lll...lll.', '.r.ll.ll.P.', '...Y.l.g...', '.....B.....'] },
   { id: 'skirt', label: 'pink fairy skirt', at: [49, 21], z: 5, tray: [184, 444], rows: ['..PPPPPPPPP..', '.ppppppppppp.', 'PPPPPPPPPPPPP', 'p.p.p.p.p.p.p'] },
   { id: 'penguin', label: 'penguin friend', at: [40, 24], z: 3, tray: [296, 444], rows: ['..kkkk..', '.kkkkkk.', '.kWkkWk.', '.kkOOkk.', 'krrrrrrk', 'kWWWWWrk', 'kWWWWWWk', '.kWWWWk.', '.OO..OO.'] },
-  { id: 'sparkles1', label: 'sparkles', at: [41, 6], z: 9, tray: [408, 444], rows: ['..y......', '.yYy...y.', '..y...yYy', '.......y.', '...y.....'] },
-  { id: 'sparkles2', label: 'sparkles', at: [61, 8], z: 9, tray: [520, 444], rows: ['..y......', '.yYy...y.', '..y...yYy', '.......y.', '...y.....'] },
+  { id: 'sparkles1', label: 'rainbow sparkles', at: [41, 6], z: 9, tray: [408, 444], rows: ['..r......', '.rWr...B.', '..r...BWB', '.......B.', '...g.....'] },
+  { id: 'sparkles2', label: 'rainbow sparkles', at: [61, 8], z: 9, tray: [520, 444], rows: ['..v......', '.vWv...O.', '..v...OWO', '.......O.', '...P.....'] },
 ];
 
 /** The snowglobe, in art pixels: the glass circle and the snow floor inside it. */
