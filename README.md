@@ -101,7 +101,8 @@ All positions are in the house picture's own pixels (1600×1000):
   in the yard, and 12 the front door.
 - `lightPoints`: the dots for String the Lights (`src/days/day01`, not on any day right now). Keep the `id`s
   stable once lights are saved, or saved strands will lose those points.
-- `rooms`: Day 10's rooms; `hit` is the clickable area and `windows` are the
+- `rooms`: Day 10's rooms (the big left window is one room, the living room,
+  across all three panes); `hit` is the clickable area and `windows` are the
   panes that glow when the room is lit.
 - `chimney`: the top of the chimney (not used by any day right now).
 

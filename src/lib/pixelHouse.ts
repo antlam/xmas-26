@@ -70,10 +70,16 @@ export function createPixelHouse(className = ''): PixelHouse {
     // Lit rooms: the dark glass turns warm yellow, the frames stay cream.
     for (const room of house.rooms) {
       if (!rooms.includes(room.id)) continue;
+      // One soft glow around the whole window, even when it has several panes.
+      const px = (n: number) => Math.round(n / HOUSE_PX);
+      const x0 = Math.min(...room.windows.map(([x]) => px(x)));
+      const y0 = Math.min(...room.windows.map(([, y]) => px(y)));
+      const x1 = Math.max(...room.windows.map(([x, , w]) => px(x) + px(w)));
+      const y1 = Math.max(...room.windows.map(([, y, , h]) => px(y) + px(h)));
+      g.fillStyle = '#edc76a44';
+      g.fillRect(x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4);
       for (const [x, y, w, h] of room.windows) {
-        const [lx, ly, lw, lh] = [x / HOUSE_PX, y / HOUSE_PX, w / HOUSE_PX, h / HOUSE_PX].map(Math.round);
-        g.fillStyle = '#edc76a44';
-        g.fillRect(lx - 2, ly - 2, lw + 4, lh + 4);
+        const [lx, ly, lw, lh] = [x, y, w, h].map(px);
         g.save();
         g.globalCompositeOperation = 'lighten';
         g.fillStyle = '#f5d27a';

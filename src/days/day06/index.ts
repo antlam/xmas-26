@@ -7,7 +7,7 @@ import { sfx } from '../../lib/sound';
 import { save } from '../../lib/storage';
 import { toast } from '../../lib/ui';
 import { blowUp } from '../../lib/pixel';
-import { ICE, ICE_LIGHT, SNOW, mosaic, rng } from '../../lib/flat';
+import { ICE, ICE_LIGHT, SNOW, gridCanvas, mosaic, rng } from '../../lib/flat';
 import { COLORS, COLOR_NAMES, PET_STYLE_NAMES, SPRITE_H, SPRITE_W, STYLE_NAMES, type Outfit } from './elf';
 import { KID, NAMES_KEY, OUTFITS_KEY as KEY, PET, familySprite as sprite, loadNames, loadOutfits } from './family';
 import './day06.css';
@@ -122,7 +122,12 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     return input;
   });
 
-  const stage = h('div', { class: 'elf-stage' }, [art, ...hits, ...nameInputs]);
+  // A gold caret bobbing over whoever is being dressed.
+  const caret = gridCanvas(['kkkkkkk', 'kyyyyyk', '.kyyyk.', '..kyk..', '...k...'], { k: '#2b1d1d', y: '#f2c94c' }, 'elf-caret');
+  caret.style.width = `${7 * PX}px`;
+  caret.style.height = `${5 * PX}px`;
+  caret.setAttribute('aria-hidden', 'true');
+  const stage = h('div', { class: 'elf-stage' }, [art, ...hits, caret, ...nameInputs]);
   stage.style.width = `${STAGE_W}px`;
   stage.style.height = `${STAGE_H}px`;
   box.append(
@@ -199,6 +204,10 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   function paint() {
     drawScene();
     hits.forEach((b, i) => b.classList.toggle('selected', i === who));
+    // Sit the caret just above the top of their hat (or ears).
+    const top = Math.min(...[...sprite(who, elves[who]).px.keys()].map((k) => Number(k.split(',')[1])));
+    caret.style.left = `${centreX(who) - 3.5 * PX}px`;
+    caret.style.top = `${(TOP + top - 6) * PX}px`;
     whoBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === who)));
     partBtns.forEach((b, i) => {
       b.setAttribute('aria-pressed', String(PARTS[i].id === part));

@@ -7,7 +7,10 @@
   position: absolute; padding: 0; border: 0; background: transparent; cursor: pointer;
   outline: 4px dashed transparent; outline-offset: -2px;
 }
-.elf-hit:hover:not(.selected), .elf-hit:focus-visible { outline-color: #ffffffcc; }
+.elf-hit:focus-visible { outline-color: #ffffffcc; }
+/* The caret over whoever is being dressed. */
+.elf-caret { position: absolute; image-rendering: pixelated; pointer-events: none; animation: elf-caret-bob 0.9s steps(2) infinite; }
+@keyframes elf-caret-bob { from { transform: translateY(0); } to { transform: translateY(13px); } }
 
 .day06-panel { width: 330px; flex: none; gap: 8px; padding: 14px 14px 16px; }
 .day06-panel .tool-row { gap: 4px; flex-wrap: nowrap; }
