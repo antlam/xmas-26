@@ -7,6 +7,10 @@ import { isSoundOn, sfx } from './lib/sound';
 import { speak, stopSpeaking } from './lib/speech';
 import { isCompleted, markCompleted, markOpened } from './lib/storage';
 import { soundToggle } from './lib/ui';
+import { pauseMusic } from './lib/music';
+
+// Days that make their own music: the background carols pause there.
+const OWN_MUSIC = [8];
 import { icon, withIcon } from './lib/icons';
 
 /** Builds the page around a day: title, message, tools, stage, activity card. Returns cleanup. */
@@ -15,6 +19,7 @@ export function openDay(root: HTMLElement, day: number): () => void {
   markOpened(day);
 
   const sound = soundToggle();
+  pauseMusic(OWN_MUSIC.includes(day));
   const back = h('a', { class: 'btn back', href: '#/' }, withIcon('home', 'Back to House'));
   const stage = h('main', { class: 'stage', id: 'stage' });
 
@@ -96,6 +101,7 @@ export function openDay(root: HTMLElement, day: number): () => void {
   return () => {
     disposed = true;
     stopSpeaking();
+    pauseMusic(false);
     sound.destroy();
     try {
       mod?.unmount();

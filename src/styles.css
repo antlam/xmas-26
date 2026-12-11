@@ -211,3 +211,10 @@ button { font: inherit; }
 /* Header buttons stay compact so Back, the title, Activity and Sound all fit at 1280px. */
 .shell-bar .btn { font-size: 18px; padding: 6px 14px; min-height: 46px; }
 .shell-tools { gap: 8px; }
+
+/* Music button beside the sound toggle */
+.sound-tools { display: contents; }
+.btn.music-btn { padding: 6px 12px; justify-content: center; }
+.btn.music-btn .px-icon { width: 22px; height: 22px; }
+.btn.music-btn[aria-pressed='true'] { background: var(--butter); }
+.btn.music-btn[aria-pressed='false'] { color: #8a8478; }

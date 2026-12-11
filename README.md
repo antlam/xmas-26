@@ -115,6 +115,9 @@ All positions are in the house picture's own pixels (1600×1000):
 - `src/home.ts`: the house, doors, snowfall, and saved lights/rooms/snowflakes.
 - `src/shell.ts`: the page around each day (title, message, Back to House,
   sound toggle (off by default), activity card).
+- `src/lib/music.ts`: background carols (Jingle Bells, Deck the Halls, We Wish
+  You a Merry Christmas, all public domain) as a chiptune. Plays while sound is
+  on and the music button (♪) is on; pauses on Day 8, which makes its own music.
 - `src/days/dayNN/index.ts`: each day exports `mount(container, ctx)` and
   `unmount()`. Register new days in `src/days/registry.ts`; days not built yet
   show a "still being wrapped" placeholder in preview.
