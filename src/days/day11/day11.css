@@ -36,7 +36,7 @@
 
 .spell-puzzle { display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .spell-puzzle[hidden], .spell-end[hidden] { display: none; }
-.spell-pic { width: 160px; height: 160px; padding: 12px; background: #ffffff14; box-shadow: 0 0 0 4px #ffffff22; }
+.spell-pic { width: 150px; height: 150px; padding: 12px; background: #ffffff14; box-shadow: 0 0 0 4px #ffffff22; }
 .spell-pic canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 .spell-pic.hop canvas { animation: spell-hop 0.6s steps(4) 2; }
 
@@ -89,6 +89,17 @@
 .spell-end-words { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; max-width: 900px; }
 .spell-end-word { display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: var(--pixel); font-size: 16px; color: var(--cream); }
 .spell-end-word canvas { width: 88px; height: 88px; image-rendering: pixelated; }
+
+/* Long words (8+ letters, 10+ letters) */
+.spell-puzzle.long { gap: 12px; }
+.spell-puzzle.long .spell-pic { width: 124px; height: 124px; padding: 10px; }
+.spell-puzzle.long .spell-slots { gap: 10px; }
+.spell-puzzle.long .spell-slot { width: 64px; height: 74px; }
+.spell-puzzle.long .spell-slot .ghost, .spell-puzzle.long .spell-slot .letter { font-size: 34px; }
+.spell-puzzle.long .spell-tile { width: 60px; height: 60px; font-size: 30px; }
+.spell-puzzle.longer .spell-slots { gap: 8px; }
+.spell-puzzle.longer .spell-slot { width: 58px; height: 68px; }
+.spell-puzzle.longer .spell-slot .ghost, .spell-puzzle.longer .spell-slot .letter { font-size: 30px; }
 
 @keyframes spell-pop { from { transform: scale(0.4); } to { transform: scale(1); } }
 @keyframes spell-hop { 50% { transform: translateY(-16px); } }

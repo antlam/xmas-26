@@ -1,4 +1,4 @@
-// Day 11: Spelling Presents. Fill the boxes with letter tiles (or the keyboard)
+// Day 11: Spelling Presents (ages 7-10). Fill the boxes with letter tiles (or the keyboard)
 // at your own pace, change your mind any time, then press Check. Nothing is timed
 // and nothing is marked until Check. A right word gets confetti and wraps a present.
 import type { DayContext } from '../types';
@@ -112,6 +112,9 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     pic.replaceChildren(c);
     pic.classList.remove('hop');
     tiles.classList.remove('done');
+    // Long words get smaller boxes and tiles so they fit on one screen.
+    puzzle.classList.toggle('long', w.length >= 8);
+    puzzle.classList.toggle('longer', w.length >= 10);
     slots.replaceChildren(
       ...[...w].map((_, i) => {
         const s = h('button', { class: 'spell-slot', type: 'button', 'aria-label': `Box ${i + 1}, empty` });
@@ -120,7 +123,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
       }),
     );
     // The word's letters plus a few decoys that aren't in it.
-    const decoys = shuffle([...ALPHABET].filter((ch) => !w.includes(ch))).slice(0, level === 'easy' ? 1 : 3);
+    const decoys = shuffle([...ALPHABET].filter((ch) => !w.includes(ch))).slice(0, level === 'easy' ? 2 : 3);
     tiles.replaceChildren(
       ...shuffle([...w, ...decoys]).map((ch) => {
         const t = h('button', { class: 'spell-tile', type: 'button', text: ch, 'aria-label': `Letter ${ch}` });
@@ -142,7 +145,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
       s.setAttribute('aria-label', `Box ${i + 1}, ${t.textContent}. Click to take it back`);
       s.classList.add('filled');
     } else {
-      s.replaceChildren(h('span', { class: 'ghost', text: level === 'easy' ? word()[i] : '' }));
+      s.replaceChildren(h('span', { class: 'ghost', text: level === 'easy' && i === 0 ? word()[0] : '' }));
       s.setAttribute('aria-label', `Box ${i + 1}, empty`);
       s.classList.remove('filled', 'ok');
     }

@@ -99,12 +99,12 @@
   },
   "spelling": {
     "christmas": {
-      "easy": ["ELF", "HAT", "BOW", "TREE", "STAR", "BELL", "SNOW", "GIFT", "SOCK", "SLED"],
-      "tricky": ["CANDY", "SANTA", "ANGEL", "COOKIE", "CANDLE", "MITTEN", "WREATH", "SLEIGH", "SNOWMAN", "PRESENT"]
+      "easy": ["CANDY", "SANTA", "ANGEL", "COOKIE", "CANDLE", "MITTEN", "WREATH", "SNOWMAN", "PRESENT", "SLEIGH"],
+      "tricky": ["ICICLE", "CHIMNEY", "REINDEER", "STOCKING", "ORNAMENT", "SNOWFLAKE", "MISTLETOE", "NUTCRACKER", "GINGERBREAD", "SLEIGH"]
     },
     "everyday": {
-      "easy": ["CAT", "DOG", "SUN", "BUS", "CUP", "FISH", "FROG", "BOOK", "CAKE", "MOON"],
-      "tricky": ["APPLE", "HOUSE", "PIZZA", "TRAIN", "ROBOT", "PENCIL", "RABBIT", "TURTLE", "ROCKET", "FLOWER"]
+      "easy": ["APPLE", "HOUSE", "PIZZA", "TRAIN", "ROBOT", "PENCIL", "RABBIT", "TURTLE", "ROCKET", "FLOWER"],
+      "tricky": ["CASTLE", "KNIGHT", "PENGUIN", "OCTOPUS", "RAINBOW", "BICYCLE", "ELEPHANT", "DINOSAUR", "UMBRELLA", "BUTTERFLY"]
     },
     "roundSize": 6,
     "cheers": ["Great spelling!", "You got it!", "Super speller!", "Wow, well done!", "Perfect spelling!"],
