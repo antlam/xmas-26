@@ -3,7 +3,11 @@ import type { DayModule } from './types';
 type Loader = () => Promise<DayModule>;
 
 // Add each new day here as it is built.
-const loaders: Record<number, Loader> = {};
+const loaders: Record<number, Loader> = {
+  1: () => import('./day01/index.ts'),
+  2: () => import('./day02/index.ts'),
+  3: () => import('./day03/index.ts'),
+};
 
 export async function loadDay(day: number): Promise<DayModule> {
   const loader = loaders[day];
