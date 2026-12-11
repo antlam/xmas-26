@@ -42,6 +42,8 @@ const CHEEK = '#f4a7a3';
 const MOUTH = '#a3362c';
 const SKINS = ['#f6cfae', '#e3ae86', '#f9dcc4'];
 const HAIR = ['#3d3a3c']; // everyone's hair: dark grey, almost black (a touch lighter than the outline)
+/** Who has long hair, by place in the family (A and T). */
+const LONG_HAIR = new Set([0, 2]);
 
 const light = (c: string) => c === CREAM || c === GOLD || c === '#f4a7c0';
 const contrast = (c: string) => (light(c) ? BERRY : CREAM);
@@ -92,6 +94,11 @@ function head(s: Sprite, i: number, top: number) {
   s.rect(4, top, 8, 1, hair);
   s.rect(3, top + 1, 10, 1, hair);
   s.pair(3, top + 2, hair);
+  if (LONG_HAIR.has(i)) {
+    // Down the sides of the face and over the shoulders.
+    for (let y = top + 3; y <= top + 10; y++) s.pair(3, y, hair);
+    for (let y = top + 8; y <= top + 10; y++) s.pair(2, y, hair);
+  }
   s.pair(5, top + 3, INK);
   s.pair(5, top + 4, INK);
   s.pair(4, top + 5, CHEEK);
