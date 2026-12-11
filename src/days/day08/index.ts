@@ -46,8 +46,8 @@ function bell(freq: number) {
 let cleanup: (() => void) | null = null;
 
 /** A little pixel bell in the key's colour, with a shine and a clapper. */
-function bellIcon(color: string): HTMLCanvasElement {
-  const c = pixelCanvas(14, 15, 'bell');
+function bellIcon(color: string, cls: string): HTMLCanvasElement {
+  const c = pixelCanvas(14, 15, `bell ${cls}`);
   c.setAttribute('aria-hidden', 'true');
   pixelArt(
     [
@@ -94,7 +94,9 @@ export function mount(container: HTMLElement, ctx: DayContext) {
 
   const keyEls = KEYS.map((k, i) => {
     const el = h('button', { class: 'bell-key', type: 'button', 'aria-label': `${k.note[0]} bell, key ${k.label}` }, [
-      bellIcon(k.color),
+      // A plain bell most of the time; the coloured one shows when it's next or pressed.
+      bellIcon('#ddd5c6', 'bell-plain'),
+      bellIcon(k.color, 'bell-color'),
       h('span', { class: 'key-letter', text: k.label }),
     ]);
     el.style.setProperty('--c', k.color);
@@ -108,7 +110,15 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   box.append(
     h('div', { class: 'day08-top' }, [h('div', { class: 'tool-row modes' }, [songBtn, freeBtn, demoBtn, restart]), soundNote]),
     lyric,
-    h('div', { class: 'keyboard' }, keyEls),
+    h('div', { class: 'keyboard' }, [
+      ...keyEls,
+      // Black keys, just for looks, where a piano has them (C#, D#, F#, G#, A#).
+      ...[0, 1, 3, 4, 5].map((i) => {
+        const b = h('div', { class: 'black-key' });
+        b.style.setProperty('--at', String(i + 1));
+        return b;
+      }),
+    ]),
   );
 
   function paint() {

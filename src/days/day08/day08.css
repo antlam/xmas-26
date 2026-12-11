@@ -13,28 +13,42 @@
 .lyric .sung { color: var(--sage); }
 .lyric .now { color: var(--butter); text-decoration: underline wavy var(--berry); text-underline-offset: 10px; }
 .lyric .free { color: var(--cream); }
-.keyboard { display: flex; gap: 14px; }
+.keyboard {
+  --key-w: 124px; --pad: 18px;
+  position: relative; display: flex; padding: 30px var(--pad) var(--pad);
+  background: #2b2218;
+  box-shadow: 0 -6px 0 #1a1410, 0 6px 0 #1a1410, -6px 0 0 #1a1410, 6px 0 0 #1a1410, 0 18px 0 #0006;
+}
+/* A strip of red felt along the top, like a real piano. */
+.keyboard::before { content: ''; position: absolute; left: var(--pad); right: var(--pad); top: 18px; height: 8px; background: var(--berry); }
 .bell-key {
-  position: relative; width: 122px; height: 300px; border: 0; cursor: pointer; margin: 6px;
-  background: var(--cream); color: var(--ink);
-  box-shadow: 0 -6px 0 var(--ink), 0 6px 0 var(--ink), -6px 0 0 var(--ink), 6px 0 0 var(--ink), inset 0 0 0 6px var(--c), inset 0 -16px 0 #0002, 0 18px 0 #0006;
-  display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 34px 0 22px;
-  transition: transform 0.08s;
+  position: relative; width: var(--key-w); height: 300px; border: 0; cursor: pointer; margin: 0;
+  background: #fbf7ee; color: var(--ink);
+  box-shadow: inset -4px 0 0 #2b2218, inset 0 -18px 0 #e6dccb, inset 0 -22px 0 #0001;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 0 30px;
 }
-.bell-key:active, .bell-key.ring { transform: translateY(8px); box-shadow: 0 -6px 0 var(--ink), 0 6px 0 var(--ink), -6px 0 0 var(--ink), 6px 0 0 var(--ink), inset 0 0 0 6px var(--c), inset 0 12px 0 #0002, 0 10px 0 #0006; }
-.bell-key:focus-visible { outline: 5px solid var(--butter); outline-offset: 10px; }
-.bell {
-  width: 84px; height: 90px;
+.bell-key:last-of-type { box-shadow: inset 0 -18px 0 #e6dccb, inset 0 -22px 0 #0001; }
+.black-key {
+  position: absolute; top: 30px; left: calc(var(--pad) + var(--at) * var(--key-w) - 32px); width: 60px; height: 160px;
+  background: #1f1a19; pointer-events: none;
+  box-shadow: inset 0 -12px 0 #3a3330, inset 6px 0 0 #2e2826, 0 6px 0 #0005;
 }
+/* Colour only for the key to play next (a soft tint) and a key being pressed (full colour). */
+.bell-key .bell-color { display: none; }
+.bell-key.next .bell-plain, .bell-key.ring .bell-plain, .bell-key:active .bell-plain { display: none; }
+.bell-key.next .bell-color, .bell-key.ring .bell-color, .bell-key:active .bell-color { display: block; }
+.bell-key.next { background: color-mix(in srgb, var(--c) 30%, #fffaf0); animation: next-glow 0.8s steps(2) infinite; }
+.bell-key:active, .bell-key.ring { background: var(--c); box-shadow: inset -4px 0 0 #2b2218, inset 0 8px 0 #0002, inset 0 -10px 0 #0002; padding-bottom: 24px; }
+.bell-key:focus-visible { outline: 5px solid var(--butter); outline-offset: -10px; }
+.bell { width: 64px; height: 69px; }
 .bell-key.ring .bell { animation: bell-swing 0.6s steps(6); transform-origin: 50% 8%; }
-.key-letter { font-family: var(--pixel); font-size: 40px; line-height: 1; }
-.bell-key.next { background: #fff8e2; box-shadow: 0 -6px 0 var(--butter), 0 6px 0 var(--butter), -6px 0 0 var(--butter), 6px 0 0 var(--butter), inset 0 0 0 6px var(--c), inset 0 -16px 0 #0002, 0 18px 0 #0006, 0 0 0 14px #edc76a55; animation: next-glow 0.8s steps(2) infinite; }
+.key-letter { font-family: var(--pixel); font-size: 36px; line-height: 1; }
 .bell-key.nudge { animation: nudge 0.5s; }
 @keyframes bell-swing { 0% { rotate: 0deg; } 25% { rotate: -18deg; } 55% { rotate: 12deg; } 80% { rotate: -5deg; } 100% { rotate: 0deg; } }
-@keyframes next-glow { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes next-glow { 0%, 100% { background: color-mix(in srgb, var(--c) 30%, #fffaf0); } 50% { background: color-mix(in srgb, var(--c) 60%, #fffaf0); } }
 @keyframes nudge { 0%, 100% { translate: 0 0; } 20% { translate: -8px 0; } 40% { translate: 8px 0; } 60% { translate: -8px 0; } 80% { translate: 8px 0; } }
 .lyric .join { margin-right: -14px; }
 .day08 { gap: 20px; padding: 20px; }
 .day08 .modes { flex-wrap: nowrap; }
 .day08 .modes .btn { min-height: 50px; font-size: 20px; }
-.bell-key { height: 270px; }
+.bell-key { height: 280px; }
