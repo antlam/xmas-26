@@ -325,17 +325,17 @@ function backdrop(): HTMLCanvasElement[] {
         g.fillRect(x, y, 1, 1);
       }
   // The base: gold band, red stand with gold dots, darker foot.
-  const baseX = Math.floor(cx - 12);
+  const baseX = Math.floor(cx - 14);
   g.fillStyle = '#edc76a';
-  g.fillRect(baseX + 1, 34, 23, 1);
+  g.fillRect(baseX + 1, 35, 27, 1);
   g.fillStyle = '#c3402e';
-  g.fillRect(baseX, 35, 25, 4);
+  g.fillRect(baseX, 36, 29, 4);
   g.fillStyle = '#edc76a';
-  for (let x = baseX + 2; x < baseX + 24; x += 4) g.fillRect(x, 36, 1, 1), g.fillRect(x + 2, 37, 1, 1);
+  for (let x = baseX + 2; x < baseX + 28; x += 4) g.fillRect(x, 37, 1, 1), g.fillRect(x + 2, 38, 1, 1);
   g.fillStyle = '#9e2f20';
-  g.fillRect(baseX + 1, 39, 23, 1);
+  g.fillRect(baseX + 1, 40, 27, 1);
   g.fillStyle = '#b9c2dd';
-  g.fillRect(baseX + 2, 40, 21, 1);
+  g.fillRect(baseX + 2, 41, 25, 1);
   return [c, globe];
 }
 
