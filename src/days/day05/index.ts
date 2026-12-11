@@ -214,7 +214,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
       titleLines: () => ['SNOW DAY DASH', `STARRING ${names[runner]}`, 'RUN TO SANTA\'S HOUSE!', 'SPACE TO JUMP AND GRAB COOKIES', `TRIP ${TRIPS} TIMES AND IT'S OVER`],
       endLines: () =>
         fallen > 0
-          ? ['OOPS! 3 TRIPS!', `ONLY ${Math.max(0, Math.ceil((LEVEL_END - p.x) / 40))}M TO SANTA'S`, `COOKIES: ${got}`, 'TRY AGAIN!']
+          ? ['GAME OVER', `ONLY ${Math.max(0, Math.ceil((LEVEL_END - p.x) / 40))}M TO SANTA'S`, `COOKIES: ${got}`, 'TRY AGAIN!']
           : ['YOU MADE IT!', "WELCOME TO SANTA'S!", `COOKIES: ${got}`, best > got ? `BEST: ${best}` : 'GREAT RUNNING!'],
       render(g, phase: Phase, t) {
         g.drawImage(sky, 0, 0);
