@@ -56,7 +56,7 @@ All text lives in `src/data/content.json`:
 | --- | --- |
 | `family.names`, `family.pet` | Names (or initials) of the three of us, and the pet, for Day 6 |
 | `home` | Home-screen headline messages |
-| `days."1"` … `days."12"` | Each day's `title`, `message` (shown at the top and read aloud) and `activity` ("Tonight's family activity") |
+| `days."1"` … `days."12"` | Each day's `title`, `message` (shown at the top) and `activity` ("Tonight's family activity") |
 | `snowmanLines` | Silly things the Day 2 snowman says |
 | `reindeerNames`, `reindeerCheers` | Day 3 reindeer names and end-of-game cheers |
 | `roomMoments` | Day 10: the family moment shown in each room |
@@ -115,8 +115,9 @@ All positions are in the house picture's own pixels (1600×1000):
 - `src/home.ts`: the house, doors, snowfall, and saved lights/rooms/snowflakes.
 - `src/shell.ts`: the page around each day (title, message, Back to House,
   sound toggle (off by default), activity card).
-- `src/lib/music.ts`: background carols (Jingle Bells, Deck the Halls, We Wish
-  You a Merry Christmas, all public domain) as a chiptune. Plays while sound is
+- `src/lib/music.ts`: background songs (Jingle Bells, Good King Wenceslas, Deck
+  the Halls, Silent Night, We Wish You a Merry Christmas, all public domain) as
+  a chiptune, with a swing feel on the bouncy ones. There are no spoken voices. Plays while sound is
   on and the music button (♪) is on; pauses on Day 8, which makes its own music.
 - `src/days/dayNN/index.ts`: each day exports `mount(container, ctx)` and
   `unmount()`. Register new days in `src/days/registry.ts`; days not built yet

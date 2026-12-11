@@ -14,8 +14,6 @@ export interface DayContext {
   content: Content;
   /** Call when the main interaction is finished: shows "Tonight's family activity". */
   complete(): void;
-  /** Speaks a line aloud, but only when sound is on. */
-  say(text: string): void;
   reducedMotion: boolean;
 }
 

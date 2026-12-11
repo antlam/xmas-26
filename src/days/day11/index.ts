@@ -4,7 +4,6 @@
 import type { DayContext } from '../types';
 import { fitBox, h, pick } from '../../lib/dom';
 import { sfx } from '../../lib/sound';
-import { speak } from '../../lib/speech';
 import { load, save } from '../../lib/storage';
 import { icon, withIcon } from '../../lib/icons';
 import { confetti } from '../../lib/confetti';
@@ -66,12 +65,11 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   const slots = h('div', { class: 'spell-slots' });
   const tiles = h('div', { class: 'spell-tiles' });
   const cheer = h('div', { class: 'spell-cheer', role: 'status' });
-  const hear = h('button', { class: 'btn', type: 'button' }, withIcon('soundOn', 'Hear it'));
   const hint = h('button', { class: 'btn', type: 'button' }, withIcon('sparkle', 'Hint'));
   const erase = h('button', { class: 'btn', type: 'button' }, withIcon('undo', 'Erase'));
   const check = h('button', { class: 'btn primary spell-check', type: 'button', text: 'Check' });
   const next = h('button', { class: 'btn primary spell-check', type: 'button', text: 'Next word' });
-  const puzzle = h('div', { class: 'spell-puzzle' }, [pic, slots, tiles, h('div', { class: 'spell-tools' }, [hear, hint, erase, check, next]), cheer]);
+  const puzzle = h('div', { class: 'spell-puzzle' }, [pic, slots, tiles, h('div', { class: 'spell-tools' }, [hint, erase, check, next]), cheer]);
 
   // The end of a round.
   const endTitle = h('h2', { class: 'spell-end-title' });
@@ -223,7 +221,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     tiles.classList.add('done');
     presents.children[index]?.classList.add('wrapped');
     sfx.win();
-    ctx.say(`${w}! ${line}`);
     if (!ctx.reducedMotion) {
       stopConfetti?.();
       const r = slots.getBoundingClientRect();
@@ -257,7 +254,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
       }),
     );
     sfx.chime();
-    ctx.say(endTitle.textContent);
     if (!ctx.reducedMotion) {
       stopConfetti?.();
       stopConfetti = confetti(stage, { x: stage.offsetWidth / 2, y: stage.offsetHeight * 0.6 }, 220);
@@ -288,8 +284,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   check.addEventListener('click', doCheck);
   next.addEventListener('click', goNext);
   erase.addEventListener('click', eraseLast);
-  // "Hear it" reads the word aloud even with sound off: someone pressed it on purpose.
-  hear.addEventListener('click', () => speak(word().toLowerCase()));
   hint.addEventListener('click', () => {
     if (phase !== 'spelling') return;
     const w = word();

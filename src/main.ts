@@ -7,7 +7,6 @@ import './styles.css';
 import { DAY_COUNT, isUnlocked } from './config';
 import { mountHome } from './home';
 import { openDay } from './shell';
-import { stopSpeaking } from './lib/speech';
 
 const root = document.getElementById('app')!;
 let cleanup: (() => void) | null = null;
@@ -16,7 +15,6 @@ let cleanup: (() => void) | null = null;
 function route() {
   cleanup?.();
   cleanup = null;
-  stopSpeaking();
   window.scrollTo(0, 0);
   const m = /^#\/day\/(\d+)/.exec(location.hash);
   const day = m ? Number(m[1]) : 0;

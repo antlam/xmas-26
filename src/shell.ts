@@ -3,8 +3,7 @@ import { reducedMotion } from './config';
 import { loadDay } from './days/registry';
 import type { DayContext, DayModule, DayText } from './days/types';
 import { h } from './lib/dom';
-import { isSoundOn, sfx } from './lib/sound';
-import { speak, stopSpeaking } from './lib/speech';
+import { sfx } from './lib/sound';
 import { isCompleted, markCompleted, markOpened } from './lib/storage';
 import { soundToggle } from './lib/ui';
 import { pauseMusic } from './lib/music';
@@ -80,9 +79,6 @@ export function openDay(root: HTMLElement, day: number): () => void {
         showCard();
       }, 1600);
     },
-    say(line: string) {
-      if (isSoundOn()) speak(line);
-    },
   };
 
   let mod: DayModule | null = null;
@@ -100,7 +96,6 @@ export function openDay(root: HTMLElement, day: number): () => void {
 
   return () => {
     disposed = true;
-    stopSpeaking();
     pauseMusic(false);
     sound.destroy();
     try {

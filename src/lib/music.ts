@@ -1,4 +1,4 @@
-// Background holiday music: three public-domain carols played as a soft
+// Background holiday music: public-domain carols and winter songs played as a soft
 // chiptune (square-wave tune, triangle bass), looping one after another.
 // It only plays while sound is on AND music is on, and pauses on days that
 // make their own music.
@@ -9,6 +9,8 @@ type Part = [string, number][]; // [note or 'R' for a rest, length in beats]
 interface Song {
   name: string;
   bpm: number;
+  /** Swung eighths: the first half of each beat is held longer (2/3 + 1/3). */
+  swing?: boolean;
   tune: Part;
   bass: Part;
 }
@@ -28,7 +30,8 @@ const part = (src: string): Part =>
 const SONGS: Song[] = [
   {
     name: 'Jingle Bells',
-    bpm: 168,
+    bpm: 160,
+    swing: true,
     tune: part(`
       E5 E5 E5:2  E5 E5 E5:2  E5 G5 C5:1.5 D5:0.5  E5:4
       F5 F5 F5:1.5 F5:0.5  F5 E5 E5 E5:0.5 E5:0.5  E5 D5 D5 E5  D5:2 G5:2
@@ -39,6 +42,20 @@ const SONGS: Song[] = [
       F3:2 C3:2  C3:2 G3:2  D3:2 A3:2  G3:2 D3:2
       C3:2 G3:2  C3:2 G3:2  C3:2 G3:2  C3:2 G3:2
       F3:2 C3:2  C3:2 G3:2  G3:2 G2:2  C3:4`),
+  },
+  {
+    name: 'Good King Wenceslas',
+    bpm: 126,
+    tune: part(`
+      G5 G5 G5 A5  G5 G5 D5:2  E5 D5 E5 F#5  G5:2 G5:2
+      G5 G5 G5 A5  G5 G5 D5:2  E5 D5 E5 F#5  G5:2 G5:2
+      D6 C6 B5 A5  B5 A5 G5:2  E5 D5 E5 F#5  G5:2 G5:2
+      D5 D5 E5 F#5  G5 G5 A5:2  D6 C6 B5 A5  G5:2 C6:2  G5:4`),
+    bass: part(`
+      G2:2 D3:2  G2:2 B2:2  C3:2 D3:2  G2:2 G2:2
+      G2:2 D3:2  G2:2 B2:2  C3:2 D3:2  G2:2 G2:2
+      G2:2 D3:2  G2:2 G2:2  C3:2 D3:2  G2:4
+      D3:2 D3:2  G2:2 D3:2  D3:2 D2:2  G2:2 C3:2  G2:4`),
   },
   {
     name: 'Deck the Halls',
@@ -55,8 +72,27 @@ const SONGS: Song[] = [
       C3:4  C3:2 A2:2  F2:2 C3:2  G2:2 C3:2`),
   },
   {
+    name: 'Silent Night',
+    bpm: 168,
+    tune: part(`
+      G4:3 A4 G4:2 E4:6  G4:3 A4 G4:2 E4:6
+      D5:4 D5:2 B4:6  C5:4 C5:2 G4:6
+      A4:4 A4:2 C5:3 B4 A4:2  G4:3 A4 G4:2 E4:6
+      A4:4 A4:2 C5:3 B4 A4:2  G4:3 A4 G4:2 E4:6
+      D5:4 D5:2 F5:3 D5 B4:2  C5:6 E5:6
+      C5:3 G4 E4:2 G4:3 F4 D4:2  C4:12`),
+    bass: part(`
+      C3:6 C3:6 C3:6 C3:6
+      G2:6 G2:6 C3:6 C3:6
+      F2:6 F2:6 C3:6 C3:6
+      F2:6 F2:6 C3:6 C3:6
+      G2:6 G2:6 C3:6 C3:6
+      C3:6 G2:6 C3:12`),
+  },
+  {
     name: 'We Wish You a Merry Christmas',
     bpm: 150,
+    swing: true,
     tune: part(`
       D5
       G5 G5:0.5 A5:0.5 G5:0.5 F#5:0.5  E5 E5 E5
@@ -80,10 +116,20 @@ let timer = 0;
 let master: GainNode | null = null;
 const listeners = new Set<(on: boolean) => void>();
 
-// Where we are: which song, the next note of each part, and when it starts.
+// Where we are: which song, when it began, and for each part the next note
+// and how many beats into the song that note starts.
 let song = 0;
+let begin = 0;
 const pos = { tune: 0, bass: 0 };
-const at = { tune: 0, bass: 0 };
+const beats = { tune: 0, bass: 0 };
+
+// Turns a beat count into time on a swung grid (or a straight one).
+const swung = (b: number, swing?: boolean) => {
+  if (!swing) return b;
+  const whole = Math.floor(b);
+  const f = b - whole;
+  return whole + (f <= 0.5 ? f * (4 / 3) : 2 / 3 + (f - 0.5) * (2 / 3));
+};
 
 export const isMusicOn = () => wanted;
 
@@ -134,18 +180,20 @@ function tick() {
     const tuneDone = pos.tune >= s.tune.length;
     const bassDone = pos.bass >= s.bass.length;
     if (tuneDone && bassDone) {
-      // A short breath, then the next carol.
-      const next = Math.max(at.tune, at.bass) + beat * 2;
+      // A short breath, then the next song.
+      begin += (Math.max(beats.tune, beats.bass) + 2) * beat;
       song = (song + 1) % SONGS.length;
       pos.tune = pos.bass = 0;
-      at.tune = at.bass = next;
+      beats.tune = beats.bass = 0;
       continue;
     }
-    const which: 'tune' | 'bass' = tuneDone ? 'bass' : bassDone ? 'tune' : at.tune <= at.bass ? 'tune' : 'bass';
-    if (at[which] > ahead) break;
+    const which: 'tune' | 'bass' = tuneDone ? 'bass' : bassDone ? 'tune' : beats.tune <= beats.bass ? 'tune' : 'bass';
+    const from = begin + swung(beats[which], s.swing) * beat;
+    if (from > ahead) break;
     const [n, len] = s[which][pos[which]];
-    playNote(a, master, n, at[which], len * beat, which === 'bass');
-    at[which] += len * beat;
+    const to = begin + swung(beats[which] + len, s.swing) * beat;
+    playNote(a, master, n, from, to - from, which === 'bass');
+    beats[which] += len;
     pos[which]++;
   }
 }
@@ -159,7 +207,8 @@ function start() {
   const t = a.currentTime + 0.15;
   // Pick up where we left off in the song list, from the top of that carol.
   pos.tune = pos.bass = 0;
-  at.tune = at.bass = t;
+  beats.tune = beats.bass = 0;
+  begin = t;
   timer = window.setInterval(tick, 60);
   tick();
 }

@@ -265,7 +265,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     doneBtn.disabled = false;
     sfx.win();
     toast(ok ? 'Beautiful! It\'s falling on our house now ❄️' : 'Beautiful! It\'s falling on our house now ❄️ (the picture could not be saved here)');
-    ctx.say('Beautiful! Your snowflake is falling on our house now.');
     ctx.complete();
   });
 

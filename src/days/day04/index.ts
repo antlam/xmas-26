@@ -354,7 +354,6 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
     doneBtn.disabled = false;
     sfx.win();
     toast(ok ? pick(['Yum! Saved to your gallery! 🖼️', 'Delicious! Saved to your gallery! 🖼️']) : 'Looks yummy! (It could not be saved on this computer.)');
-    ctx.say('Yum! What a beautiful gingerbread house!');
     ctx.complete();
   });
 

@@ -113,7 +113,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     if (state.on) {
       sfx.win();
       toast('Ta-da! Our house is twinkling! ✨');
-      ctx.say('Ta-da! Our house is twinkling!');
       ctx.complete();
     } else {
       sfx.click();

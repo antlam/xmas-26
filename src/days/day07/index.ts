@@ -246,7 +246,6 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
     done.disabled = false;
     sfx.win();
     toast(ok ? 'So magical! Saved to your gallery! 🖼️' : 'So magical! (It could not be saved on this computer.)');
-    ctx.say('So magical! What beautiful northern lights!');
     ctx.complete();
   });
 

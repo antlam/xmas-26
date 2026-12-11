@@ -166,7 +166,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     setTimeout(() => {
       sfx.win();
       toast('You played Jingle Bells! 🔔', box);
-      ctx.say('Hooray! You played Jingle Bells!');
       ctx.complete();
     }, 500);
   }

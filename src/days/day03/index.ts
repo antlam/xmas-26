@@ -155,7 +155,6 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
           best = score;
           save(KEYS.reindeerBest, best);
         }
-        ctx.say(`${name} ate ${score} carrots! ${pick(ctx.content.reindeerCheers)}`);
         ctx.complete();
       },
       hud: () => ({ left: `CARROTS ${score}`, right: `TIME ${Math.max(0, Math.ceil(ROUND - elapsed))}` }),

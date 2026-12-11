@@ -334,7 +334,6 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
     savePic.disabled = false;
     sfx.win();
     toast(ok ? 'Say cheese! Saved to your gallery! 🖼️' : 'Great elves! (It could not be saved on this computer.)');
-    ctx.say('Say cheese! What a great elf family!');
     ctx.complete();
   });
 

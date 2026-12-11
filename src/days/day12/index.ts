@@ -172,7 +172,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
         flipped.add(i);
         card.classList.add('flipped');
         sfx.chime();
-        ctx.say(`${c.name}! ${c.title}. ${c.flavor}`);
         if (flipped.size === names.length) later(1300, dealSecret);
       });
       row.append(card);
@@ -189,7 +188,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
         sfx.win();
         sparkle();
         msg.textContent = 'Merry Christmas! 🎄';
-        ctx.say(`Merry Christmas! ${ctx.content.secretCard.flavor}`);
         toGallery.hidden = false;
         ctx.complete();
       });

@@ -71,7 +71,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
       ...lit.map((id) => {
         const room = house.rooms.find((r) => r.id === id)!;
         const b = h('button', { class: 'btn chip', type: 'button', text: room.label, 'aria-pressed': String(id === shown) });
-        b.addEventListener('click', () => ((shown = id), sfx.click(), paint(), ctx.say(moments[id] ?? '')));
+        b.addEventListener('click', () => ((shown = id), sfx.click(), paint()));
         return b;
       }),
     );
@@ -90,7 +90,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     card.classList.remove('pop');
     void card.offsetWidth;
     card.classList.add('pop');
-    ctx.say(moments[id] ?? '');
     if (first && lit.length === house.rooms.length) {
       setTimeout(() => sfx.win(), 300);
       ctx.complete();

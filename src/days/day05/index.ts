@@ -185,7 +185,6 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
           best = got;
           save('day05.best', best);
         }
-        ctx.say(`You made it to Santa's house with ${got} cookies!`);
         ctx.complete();
       },
       hud: () => ({ left: `COOKIES ${got}`, right: `SANTA ${Math.max(0, Math.ceil((LEVEL_END - p.x) / 40))}M` }),

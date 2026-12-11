@@ -165,7 +165,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     void bubble.offsetWidth;
     bubble.classList.add('show');
     sfx.silly();
-    ctx.say(lastLine);
   }
 
   function update(justPlaced: boolean) {

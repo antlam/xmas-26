@@ -1,5 +1,4 @@
 import { isSoundOn, setSoundOn, onSoundChange, sfx } from './sound';
-import { speak, canSpeak } from './speech';
 import { h } from './dom';
 import { icon, setLabel } from './icons';
 import { isMusicOn, onMusicChange, setMusicOn } from './music';
@@ -43,13 +42,6 @@ export function soundToggle() {
       offMusic();
     },
   };
-}
-
-export function readButton(getText: () => string) {
-  const btn = h('button', { class: 'btn tool', type: 'button', text: '📖 Read it to me' });
-  if (!canSpeak()) btn.hidden = true;
-  btn.addEventListener('click', () => speak(getText()));
-  return btn;
 }
 
 /** A big friendly message that floats up for a moment. */
