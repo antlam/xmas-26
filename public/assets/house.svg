@@ -184,8 +184,33 @@
 <rect x="285" y="342" width="1114" height="3" fill="#4c443d"/>
 <rect x="236" y="360" width="1195" height="3" fill="#4c443d"/>
 <rect x="188" y="378" width="1277" height="3" fill="#4c443d"/>
-<path d="M430 284 L1300 284 L1404 345 Q1384 347 1364 345 Q1344 359 1324 345 Q1304 347 1284 345 Q1263 359 1243 345 Q1223 347 1203 345 Q1183 359 1163 345 Q1143 347 1122 345 Q1102 359 1082 345 Q1062 347 1042 345 Q1022 359 1001 345 Q981 347 961 345 Q941 359 921 345 Q901 347 881 345 Q860 359 840 345 Q820 347 800 345 Q780 359 760 345 Q739 347 719 345 Q699 359 679 345 Q659 347 639 345 Q619 359 598 345 Q578 347 558 345 Q538 359 518 345 Q498 347 478 345 Q457 359 437 345 Q417 347 397 345 Q377 359 357 345 Q336 347 316 345 Q296 359 276 345 Z" fill="#f6eedd"/>
-<rect x="430" y="282" width="870" height="6" fill="#ffffff"/>
+<clipPath id="roofclip288"><polygon points="150,392 430,288 1300,288 1490,392"/></clipPath>
+<g clip-path="url(#roofclip288)">
+<path d="M150 278 L1490 278 L1490 347 Q1487 360 1484 364 Q1450 370 1417 363 Q1396 371 1375 358 Q1359 358 1343 340 Q1328 350 1314 350 Q1277 355 1240 343 Q1216 353 1191 343 Q1146 356 1102 359 Q1064 371 1025 366 Q998 375 971 369 Q954 375 937 357 Q900 357 862 336 Q833 348 804 345 Q772 349 740 332 Q713 348 686 339 Q660 348 634 331 Q618 348 601 351 Q573 357 545 353 Q516 359 486 338 Q468 342 451 332 Q408 348 364 343 Q331 360 298 352 Q255 360 212 343 Q181 348 150 333 Z" fill="#f6eedd"/>
+<ellipse cx="1000" cy="377" rx="25" ry="7" fill="#f6eedd"/>
+<ellipse cx="1414" cy="369" rx="13" ry="4" fill="#f6eedd"/>
+<ellipse cx="382" cy="370" rx="20" ry="8" fill="#f6eedd"/>
+<ellipse cx="637" cy="383" rx="22" ry="7" fill="#f6eedd"/>
+<ellipse cx="1242" cy="371" rx="12" ry="6" fill="#f6eedd"/>
+<ellipse cx="1078" cy="377" rx="33" ry="4" fill="#f6eedd"/>
+<ellipse cx="1020" cy="373" rx="12" ry="5" fill="#f6eedd"/>
+<ellipse cx="1285" cy="367" rx="25" ry="6" fill="#f6eedd"/>
+<ellipse cx="592" cy="379" rx="34" ry="6" fill="#f6eedd"/>
+<ellipse cx="862" cy="310" rx="47" ry="9" fill="#ffffff"/>
+<ellipse cx="1091" cy="319" rx="30" ry="6" fill="#ffffff"/>
+<ellipse cx="442" cy="313" rx="52" ry="10" fill="#ffffff"/>
+<ellipse cx="485" cy="305" rx="50" ry="8" fill="#ffffff"/>
+<ellipse cx="1300" cy="308" rx="24" ry="5" fill="#ffffff"/>
+<ellipse cx="613" cy="319" rx="38" ry="6" fill="#ffffff"/>
+</g>
+<ellipse cx="450" cy="286" rx="53" ry="13" fill="#f6eedd"/>
+<ellipse cx="535" cy="286" rx="48" ry="7" fill="#f6eedd"/>
+<ellipse cx="599" cy="286" rx="38" ry="9" fill="#f6eedd"/>
+<ellipse cx="739" cy="286" rx="58" ry="9" fill="#f6eedd"/>
+<ellipse cx="884" cy="286" rx="36" ry="8" fill="#f6eedd"/>
+<ellipse cx="1002" cy="286" rx="47" ry="14" fill="#f6eedd"/>
+<ellipse cx="1130" cy="286" rx="32" ry="9" fill="#f6eedd"/>
+<ellipse cx="1198" cy="286" rx="69" ry="12" fill="#f6eedd"/>
 <rect x="144" y="392" width="1352" height="12" fill="#2b2a2a"/>
 <rect x="164" y="404" width="6" height="14" fill="#dfe7ee"/>
 <rect x="208" y="404" width="6" height="14" fill="#dfe7ee"/>
