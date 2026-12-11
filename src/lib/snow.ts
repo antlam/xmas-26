@@ -78,7 +78,7 @@ export function startSnow(canvas: HTMLCanvasElement, special: string[] = [], den
         g.restore();
       } else {
         g.globalAlpha = 0.55 + f.r * 0.12;
-        g.fillStyle = '#ffffff';
+        g.fillStyle = '#f6eedd';
         g.beginPath();
         g.arc(x, f.y, f.r, 0, Math.PI * 2);
         g.fill();

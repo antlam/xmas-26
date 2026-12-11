@@ -29,11 +29,11 @@ const deerArt = pixelArt(
     '..b.b...b.b.....',
     '..d.d...d.d.....',
   ],
-  { a: '#d9b27a', b: '#8a5a35', c: '#a8754a', e: '#111111', n: '#ff3b3b', d: '#3a2516' },
+  { a: '#edc76a', b: '#a8693c', c: '#d6a874', e: '#2b2218', n: '#e2513b', d: '#4a2e1a' },
 );
 const carrotArt = (o: string, l: string) =>
   pixelArt(['.l.l', '..l.', '.oo.', '.oo.', '.oo.', '..o.', '..o.'], { o, l });
-const coalArt = pixelArt(['.kk..', 'kkkk.', 'kkjkk', '.kkkk', '..kk.'], { k: '#2a2a33', j: '#555566' });
+const coalArt = pixelArt(['.kk..', 'kkkk.', 'kkjkk', '.kkkk', '..kk.'], { k: '#2b2218', j: '#5a4a3a' });
 
 type Kind = 'carrot' | 'golden' | 'coal';
 interface Item extends Box {
@@ -55,8 +55,8 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
   const name = pick(ctx.content.reindeerNames).toUpperCase();
   const [deerR, carrot, golden, coal] = await Promise.all([
     loadSprite('day03-reindeer', 32, 24, deerArt),
-    loadSprite('day03-carrot', 8, 14, carrotArt('#ff8a2a', '#3fae6b')),
-    loadSprite('day03-golden-carrot', 8, 14, carrotArt('#ffd36b', '#fff3b0')),
+    loadSprite('day03-carrot', 8, 14, carrotArt('#e88a3a', '#9cbf8a')),
+    loadSprite('day03-golden-carrot', 8, 14, carrotArt('#edc76a', '#fff4dc')),
     loadSprite('day03-coal', 10, 9, coalArt),
   ]);
   if (!container.isConnected) return; // left the page while sprites loaded
@@ -125,16 +125,16 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
               score += 1;
               caught += 1;
               sfx.coin();
-              popup('+1', '#ffffff');
+              popup('+1', '#f6eedd');
             } else if (it.kind === 'golden') {
               score += 5;
               caught += 1;
               sfx.bonus();
-              popup('+5 WOW!', '#ffd36b');
+              popup('+5 WOW!', '#edc76a');
             } else {
               funny = 1.2;
               sfx.silly();
-              popup('BLEH!', '#c8c8d8');
+              popup('BLEH!', '#9cbf8a');
             }
           }
         }
@@ -172,7 +172,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
           const x = Math.round(it.x + Math.sin(it.y / 14 + it.sway) * 1.5);
           g.drawImage(sprite[it.kind], x, Math.round(it.y));
           if (it.kind === 'golden' && Math.floor(t * 6) % 2 === 0) {
-            g.fillStyle = '#fff6c0';
+            g.fillStyle = '#fff4dc';
             g.fillRect(x - 2, Math.round(it.y) + 2, 1, 1);
             g.fillRect(x + it.w + 1, Math.round(it.y) + 8, 1, 1);
           }
@@ -183,8 +183,8 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
         const ny = deer.y + deer.h * NOSE.y;
         const r = 4 + 14 * power;
         const glow = g.createRadialGradient(nx, ny, 0, nx, ny, r);
-        glow.addColorStop(0, `rgba(255,90,80,${0.5 + 0.45 * power})`);
-        glow.addColorStop(1, 'rgba(255,60,60,0)');
+        glow.addColorStop(0, `rgba(240,110,80,${0.5 + 0.45 * power})`);
+        glow.addColorStop(1, 'rgba(226,81,59,0)');
         g.save();
         g.globalCompositeOperation = 'lighter';
         g.fillStyle = glow;
@@ -221,7 +221,7 @@ function drawFunnyFace(g: CanvasRenderingContext2D, x: number, y: number, face: 
   g.fillStyle = '#111111';
   g.fillRect(hx + 1, y + 6, 2, 2);
   g.fillRect(hx + 6, y + 5, 2, 2);
-  g.fillStyle = '#ff7aa8';
+  g.fillStyle = '#f3a3a0';
   const tx = face > 0 ? x + 22 : x + 7;
   g.fillRect(tx, y + 11, 4, 4);
   g.fillRect(tx + 1, y + 15, 2, 1);
@@ -233,26 +233,38 @@ function paintScenery(): HTMLCanvasElement {
   c.height = H;
   const g = c.getContext('2d')!;
   const sky = g.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, '#0a1030');
-  sky.addColorStop(1, '#2a3f84');
+  sky.addColorStop(0, '#132a1c');
+  sky.addColorStop(1, '#2d5a3a');
   g.fillStyle = sky;
   g.fillRect(0, 0, W, H);
-  g.fillStyle = '#ffffff';
-  for (let i = 0; i < 50; i++) g.fillRect(Math.floor(Math.random() * W), Math.floor(Math.random() * 150), 1, 1);
-  g.fillStyle = '#fff6d6';
+  // Little folk stars: plus shapes in butter and cream.
+  for (let i = 0; i < 26; i++) {
+    const x = Math.floor(Math.random() * W);
+    const y = Math.floor(Math.random() * 140);
+    g.fillStyle = i % 3 ? '#f6eedd' : '#edc76a';
+    g.fillRect(x, y, 1, 1);
+    if (i % 4 === 0) {
+      g.fillRect(x - 1, y, 3, 1);
+      g.fillRect(x, y - 1, 1, 3);
+    }
+  }
+  g.fillStyle = '#f6eedd';
   g.fillRect(262, 28, 18, 18);
   g.fillRect(260, 30, 22, 14);
-  g.fillStyle = '#c9d8f5';
+  g.fillStyle = '#e3d6b8';
   for (let x = 0; x < W; x++) g.fillRect(x, 170 + Math.round(Math.sin(x / 30) * 10), 1, H);
   for (const tx of [30, 80, 230, 290]) {
-    g.fillStyle = '#1d5a3c';
+    g.fillStyle = '#9cbf8a';
     for (let r = 0; r < 18; r++) g.fillRect(tx - Math.floor(r / 2), 150 + r, r + 1, 1);
-    g.fillStyle = '#5b3a26';
+    g.fillStyle = '#c3402e';
+    g.fillRect(tx - 3, 158, 1, 1);
+    g.fillRect(tx + 2, 163, 1, 1);
+    g.fillStyle = '#8a5a35';
     g.fillRect(tx - 1, 168, 3, 5);
   }
-  g.fillStyle = '#eef5ff';
+  g.fillStyle = '#efe3c8';
   g.fillRect(0, GROUND, W, H - GROUND);
-  g.fillStyle = '#ffffff';
+  g.fillStyle = '#f6eedd';
   for (let x = 0; x < W; x += 6) g.fillRect(x, GROUND - (x % 12 === 0 ? 1 : 0), 6, 1);
   return c;
 }

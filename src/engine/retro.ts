@@ -168,22 +168,22 @@ export class RetroGame {
       g.fillStyle = '#0008';
       g.fillRect(0, 0, w, 16);
       this.text(hud.left ?? '', 6, 4, 8, '#ffffff', 'left');
-      this.text(hud.right ?? '', w - 6, 4, 8, '#ffd36b', 'right');
+      this.text(hud.right ?? '', w - 6, 4, 8, '#edc76a', 'right');
       return;
     }
 
-    g.fillStyle = '#05081acc';
+    g.fillStyle = '#0c1d12cc';
     g.fillRect(0, 0, w, h);
     const lines = this.phase === 'title' ? hooks.titleLines() : hooks.endLines();
     let y = h / 2 - lines.length * 9 - 10;
     lines.forEach((line, i) => {
       const big = i === 0;
-      this.text(line, w / 2, y, big ? 16 : 8, big ? '#ffd36b' : '#ffffff', 'center');
+      this.text(line, w / 2, y, big ? 16 : 8, big ? '#edc76a' : '#f6eedd', 'center');
       y += big ? 26 : 16;
     });
     const blink = reducedMotion() || Math.floor(this.t * 2) % 2 === 0;
     const prompt = this.phase === 'title' ? 'PRESS SPACE TO START' : this.endTimer > 1.2 ? 'SPACE TO PLAY AGAIN' : '';
-    if (prompt && blink) this.text(prompt, w / 2, h - 34, 8, '#9fdcff', 'center');
+    if (prompt && blink) this.text(prompt, w / 2, h - 34, 8, '#9cbf8a', 'center');
   }
 
   text(s: string, x: number, y: number, size: number, color: string, align: CanvasTextAlign) {

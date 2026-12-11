@@ -1,55 +1,64 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000">
-  <!-- Placeholder house. Replace with the final art at the same 1600x1000 size,
-       then move doors / light points / rooms in src/data/house.json to match. -->
+  <!-- Placeholder house in the folk card style. Replace with the final art at the
+       same 1600x1000 size, then move doors / light points / rooms in
+       src/data/house.json to match. -->
   <defs>
-    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#9a4b3c"/>
-      <stop offset="1" stop-color="#6e3128"/>
-    </linearGradient>
-    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3d3760"/>
-      <stop offset="1" stop-color="#2a2547"/>
-    </linearGradient>
-    <linearGradient id="pane" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1d2a52"/>
-      <stop offset="1" stop-color="#111a38"/>
-    </linearGradient>
+    <filter id="chalk" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" result="n"/>
+      <feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.12 0" result="g"/>
+      <feComposite in="g" in2="SourceGraphic" operator="in" result="t"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="t"/></feMerge>
+    </filter>
+    <pattern id="dots" width="34" height="34" patternUnits="userSpaceOnUse">
+      <rect width="34" height="34" fill="#b9432f"/>
+      <circle cx="8" cy="8" r="2" fill="#f6eedd" opacity="0.55"/>
+      <circle cx="25" cy="25" r="2" fill="#f6eedd" opacity="0.55"/>
+    </pattern>
     <g id="win">
-      <rect x="0" y="0" width="150" height="140" rx="6" fill="url(#pane)" stroke="#f1e2c2" stroke-width="10"/>
-      <line x1="75" y1="0" x2="75" y2="140" stroke="#f1e2c2" stroke-width="7"/>
-      <line x1="0" y1="70" x2="150" y2="70" stroke="#f1e2c2" stroke-width="7"/>
-      <rect x="-12" y="140" width="174" height="14" rx="4" fill="#f1e2c2"/>
-      <path d="M-12 140 q20 -10 40 -2 q30 -8 60 0 q30 -10 60 -2 q12 -3 14 4 z" fill="#ffffff"/>
+      <rect x="0" y="0" width="150" height="140" rx="8" fill="#16301f" stroke="#f6eedd" stroke-width="10"/>
+      <line x1="75" y1="0" x2="75" y2="140" stroke="#f6eedd" stroke-width="7"/>
+      <line x1="0" y1="70" x2="150" y2="70" stroke="#f6eedd" stroke-width="7"/>
+      <rect x="-14" y="140" width="178" height="16" rx="6" fill="#d6a874"/>
+      <path d="M-14 141 q10 -10 22 -2 q12 -10 24 -1 q12 -10 24 -1 q12 -10 24 -1 q12 -10 24 -1 q12 -10 24 -1 q12 -10 24 -1 q12 -9 12 6 z" fill="#f6eedd"/>
+      <g fill="#c3402e"><circle cx="-6" cy="132" r="5"/><circle cx="4" cy="136" r="5"/></g>
+      <path d="M-12 136 q-8 -14 4 -18 q4 8 -4 18 z" fill="#6f9a63"/>
     </g>
   </defs>
 
-  <!-- tree -->
-  <g transform="translate(150 560)">
-    <rect x="-14" y="300" width="28" height="60" fill="#5b3a26"/>
-    <polygon points="0,0 -110,170 110,170" fill="#1f5b3f"/>
-    <polygon points="0,90 -140,280 140,280" fill="#1b5038"/>
-    <path d="M-110 170 q55 -25 110 -10 q55 -15 110 10 z M-140 280 q70 -30 140 -12 q70 -18 140 12 z" fill="#eef5ff"/>
+  <g filter="url(#chalk)">
+  <!-- folk tree with berries -->
+  <g transform="translate(150 540)">
+    <rect x="-14" y="330" width="28" height="56" rx="4" fill="#8a5a35"/>
+    <path d="M0 0 L-70 110 L-40 110 L-110 220 L-70 220 L-150 340 L150 340 L70 220 L110 220 L40 110 L70 110 Z" fill="#9cbf8a"/>
+    <path d="M0 0 L-70 110 L-40 110 L-110 220 L-70 220 L-150 340 L0 340 Z" fill="#8bb27a"/>
+    <g fill="none" stroke="#6f9a63" stroke-width="5" stroke-linecap="round">
+      <path d="M0 40 v280"/><path d="M0 90 l-30 30M0 90 l30 30M0 170 l-50 45M0 170 l50 45M0 250 l-70 60M0 250 l70 60"/>
+    </g>
+    <g fill="#c3402e"><circle cx="-34" cy="96" r="7"/><circle cx="40" cy="160" r="7"/><circle cx="-60" cy="205" r="7"/><circle cx="22" cy="240" r="7"/><circle cx="-90" cy="320" r="7"/><circle cx="96" cy="300" r="7"/></g>
+    <g fill="#edc76a"><circle cx="18" cy="70" r="5"/><circle cx="-20" cy="150" r="5"/><circle cx="64" cy="250" r="5"/><circle cx="-40" cy="280" r="5"/></g>
+    <path d="M0 -26 l8 18 l20 2 l-15 13 l5 20 l-18 -11 l-18 11 l5 -20 l-15 -13 l20 -2 z" fill="#edc76a"/>
   </g>
 
-  <!-- chimney (behind the roof) -->
-  <rect x="1040" y="140" width="80" height="150" fill="#7a3a2e"/>
-  <rect x="1030" y="128" width="100" height="22" rx="6" fill="#eef5ff"/>
+  <!-- chimney -->
+  <rect x="1040" y="140" width="80" height="150" fill="#d6a874"/>
+  <g stroke="#b8875a" stroke-width="3"><path d="M1040 180 h80M1040 220 h80M1080 140 v40M1060 180 v40M1100 180 v40"/></g>
+  <path d="M1030 150 q10 -26 30 -14 q20 -16 40 0 q20 -14 30 14 z" fill="#f6eedd"/>
 
-  <!-- house body -->
-  <rect x="300" y="320" width="1000" height="610" fill="url(#wall)"/>
-  <g stroke="#5c2a22" stroke-width="3" opacity="0.35">
-    <line x1="300" y1="420" x2="1300" y2="420"/><line x1="300" y1="520" x2="1300" y2="520"/>
-    <line x1="300" y1="620" x2="1300" y2="620"/><line x1="300" y1="720" x2="1300" y2="720"/>
-    <line x1="300" y1="820" x2="1300" y2="820"/>
+  <!-- house body: berry red with cream polka dots -->
+  <rect x="300" y="320" width="1000" height="610" fill="url(#dots)"/>
+  <rect x="300" y="508" width="1000" height="22" fill="#9e2f20"/>
+  <path d="M300 519 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8 l20 -8 l20 8" fill="none" stroke="#f6eedd" stroke-width="3"/>
+
+  <!-- roof: sage with snow and icing scallops -->
+  <polygon points="230,334 800,84 1370,334" fill="#6f9a63"/>
+  <g stroke="#5c8552" stroke-width="4" fill="none">
+    <path d="M420 260 q20 14 40 0 q20 14 40 0 q20 14 40 0"/><path d="M1060 260 q20 14 40 0 q20 14 40 0 q20 14 40 0"/>
+    <path d="M620 200 q20 14 40 0 q20 14 40 0"/><path d="M900 200 q20 14 40 0 q20 14 40 0"/>
   </g>
-  <rect x="300" y="510" width="1000" height="18" fill="#5c2a22" opacity="0.5"/>
-
-  <!-- roof with snow -->
-  <polygon points="230,334 800,84 1370,334" fill="url(#roof)"/>
-  <path d="M222 338 L800 78 L1378 338 L1360 346 Q1300 330 1250 352 Q1200 330 1150 322 L800 128 L450 322 Q400 330 350 352 Q300 330 240 346 Z" fill="#f4f8ff"/>
-  <circle cx="800" cy="230" r="52" fill="url(#pane)" stroke="#f1e2c2" stroke-width="10"/>
-  <line x1="748" y1="230" x2="852" y2="230" stroke="#f1e2c2" stroke-width="6"/>
-  <line x1="800" y1="178" x2="800" y2="282" stroke="#f1e2c2" stroke-width="6"/>
+  <path d="M222 338 L800 78 L1378 338 L1360 350 Q1330 330 1300 352 Q1270 330 1240 352 Q1210 330 1180 352 Q1150 330 1120 346 L800 132 L480 346 Q450 330 420 352 Q390 330 360 352 Q330 330 300 352 Q270 330 240 350 Z" fill="#f6eedd"/>
+  <g fill="#f6eedd"><circle cx="270" cy="362" r="5"/><circle cx="330" cy="364" r="5"/><circle cx="390" cy="364" r="5"/><circle cx="1210" cy="364" r="5"/><circle cx="1270" cy="364" r="5"/><circle cx="1330" cy="362" r="5"/></g>
+  <circle cx="800" cy="232" r="54" fill="#16301f" stroke="#f6eedd" stroke-width="10"/>
+  <path d="M800 196 l9 22 l24 2 l-18 15 l6 23 l-21 -13 l-21 13 l6 -23 l-18 -15 l24 -2 z" fill="#edc76a"/>
 
   <!-- windows -->
   <use href="#win" x="360" y="360"/><use href="#win" x="540" y="360"/>
@@ -59,18 +68,22 @@
   <use href="#win" x="360" y="740"/><use href="#win" x="540" y="740"/>
   <use href="#win" x="910" y="740"/><use href="#win" x="1090" y="740"/>
 
-  <!-- front door -->
-  <rect x="706" y="690" width="188" height="248" rx="10" fill="#f1e2c2"/>
-  <path d="M720 930 V780 a80 80 0 0 1 160 0 V930 z" fill="#2f6b45"/>
-  <rect x="720" y="700" width="160" height="230" rx="8" fill="#2f6b45"/>
-  <circle cx="800" cy="770" r="38" fill="none" stroke="#1d5a34" stroke-width="18"/>
-  <circle cx="800" cy="770" r="38" fill="none" stroke="#3f9a5e" stroke-width="8" stroke-dasharray="6 8"/>
-  <path d="M790 805 l10 14 l10 -14 z" fill="#e94b4b"/>
-  <circle cx="858" cy="840" r="8" fill="#ffd36b"/>
-  <rect x="690" y="930" width="220" height="16" rx="4" fill="#cfc4b0"/>
-  <rect x="676" y="944" width="248" height="16" rx="4" fill="#b9ad97"/>
+  <!-- front door: pine green with a folk wreath -->
+  <rect x="704" y="688" width="192" height="250" rx="12" fill="#f6eedd"/>
+  <rect x="720" y="700" width="160" height="230" rx="8" fill="#1f4029"/>
+  <g fill="none" stroke="#2d5a3a" stroke-width="4"><rect x="736" y="830" width="58" height="84" rx="4"/><rect x="806" y="830" width="58" height="84" rx="4"/></g>
+  <circle cx="800" cy="770" r="40" fill="none" stroke="#9cbf8a" stroke-width="18"/>
+  <g fill="#6f9a63"><path d="M760 760 q-6 -14 8 -16 q0 12 -8 16z"/><path d="M832 742 q10 -10 18 2 q-12 4 -18 -2z"/><path d="M790 728 q8 -10 18 -2 q-10 6 -18 2z"/><path d="M836 792 q14 -2 12 12 q-10 -4 -12 -12z"/></g>
+  <g fill="#c3402e"><circle cx="770" cy="744" r="6"/><circle cx="836" cy="756" r="6"/><circle cx="768" cy="796" r="6"/><circle cx="822" cy="806" r="6"/></g>
+  <path d="M786 806 l14 -8 l14 8 l-6 18 l-8 -10 l-8 10 z" fill="#c3402e"/>
+  <circle cx="860" cy="850" r="8" fill="#edc76a"/>
+  <rect x="690" y="930" width="220" height="16" rx="4" fill="#d6a874"/>
+  <rect x="676" y="944" width="248" height="16" rx="4" fill="#b8875a"/>
 
   <!-- snowy ground -->
-  <path d="M0 930 Q200 900 400 925 T800 935 T1200 922 T1600 930 V1000 H0 Z" fill="#e9f2fd"/>
-  <path d="M0 960 Q300 940 600 962 T1200 955 T1600 962 V1000 H0 Z" fill="#ffffff"/>
+  <path d="M0 930 Q200 900 400 925 T800 935 T1200 922 T1600 930 V1000 H0 Z" fill="#efe3c8"/>
+  <path d="M0 960 Q300 940 600 962 T1200 955 T1600 962 V1000 H0 Z" fill="#f6eedd"/>
+  <g fill="#c3402e"><circle cx="1420" cy="928" r="7"/><circle cx="1434" cy="934" r="7"/></g>
+  <path d="M1410 926 q-10 -16 6 -20 q4 10 -6 20z M1440 928 q8 -16 20 -8 q-8 10 -20 8z" fill="#6f9a63"/>
+  </g>
 </svg>

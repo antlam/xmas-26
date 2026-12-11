@@ -41,12 +41,13 @@ export function mountHome(root: HTMLElement): () => void {
 
   const snowCanvas = h('canvas', { class: 'snow', 'aria-hidden': 'true' });
   const stars = h('div', { class: 'stars', 'aria-hidden': 'true' });
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < 46; i++) {
     const s = h('i');
     s.style.left = `${Math.random() * 100}%`;
     s.style.top = `${Math.random() * 45}%`;
     s.style.animationDelay = `${(Math.random() * 4).toFixed(2)}s`;
-    if (Math.random() < 0.2) s.className = 'big';
+    const r = Math.random();
+    s.className = r < 0.15 ? 'big' : r < 0.28 ? 'berry' : r < 0.45 ? 'cream' : '';
     stars.appendChild(s);
   }
 

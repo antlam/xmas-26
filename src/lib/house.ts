@@ -26,11 +26,11 @@ export function createHouseView(className = ''): HouseView {
     </filter>
     <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
     <radialGradient id="roomLight" cx="50%" cy="60%" r="70%">
-      <stop offset="0" stop-color="#fff2c4"/><stop offset="0.6" stop-color="#ffcf6e"/><stop offset="1" stop-color="#f29a3a"/>
+      <stop offset="0" stop-color="#fff6dc"/><stop offset="0.6" stop-color="#f5d27a"/><stop offset="1" stop-color="#e8a04c"/>
     </radialGradient>
     <pattern id="frost" width="60" height="60" patternUnits="userSpaceOnUse">
-      <rect width="60" height="60" fill="#dbe9ff" fill-opacity="0.72"/>
-      <g stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.9">
+      <rect width="60" height="60" fill="#f6eedd" fill-opacity="0.8"/>
+      <g stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.95">
         <path d="M15 8v16M7 16h16M9.5 10.5l11 11M20.5 10.5l-11 11"/>
         <path d="M44 34v14M37 41h14M39 36l10 10M49 36l-10 10"/>
         <path d="M48 6l4 4M8 44l3 3M30 28l2 2"/>
@@ -50,7 +50,7 @@ export function renderRooms(g: SVGGElement, lit: string[]) {
   for (const room of house.rooms) {
     if (!lit.includes(room.id)) continue;
     for (const [x, y, w, hh] of room.windows) {
-      svg('rect', { x: x - 20, y: y - 20, width: w + 40, height: hh + 40, rx: 30, fill: '#ffcf6e', opacity: 0.45, filter: 'url(#soft)' }, g);
+      svg('rect', { x: x - 20, y: y - 20, width: w + 40, height: hh + 40, rx: 30, fill: '#f5d27a', opacity: 0.45, filter: 'url(#soft)' }, g);
       svg('rect', { x: x + 5, y: y + 5, width: w - 10, height: hh - 10, rx: 4, fill: 'url(#roomLight)', class: 'room-pane' }, g);
     }
   }

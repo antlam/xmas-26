@@ -1,4 +1,8 @@
 import '@fontsource/press-start-2p/latin-400.css';
+import '@fontsource/patrick-hand/latin-400.css';
+import '@fontsource/nunito/latin-400.css';
+import '@fontsource/nunito/latin-700.css';
+import '@fontsource/nunito/latin-800.css';
 import './styles.css';
 import { DAY_COUNT, isUnlocked } from './config';
 import { mountHome } from './home';

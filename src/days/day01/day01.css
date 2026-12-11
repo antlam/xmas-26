@@ -1,25 +1,25 @@
 .day01 { display: flex; height: 100%; }
 .day01-sky {
   flex: 1; min-width: 0; padding: 18px 10px 0;
-  background: radial-gradient(900px 400px at 75% 0%, #2a3d80, transparent 65%), linear-gradient(#0a1030, #1d2c66);
+  background: var(--grain), radial-gradient(900px 400px at 75% 0%, #3c6e48, transparent 65%), linear-gradient(#173222, #2d5a3a);
 }
 .day01-house { width: 100%; height: 100%; display: block; }
 .day01-controls {
   width: 270px; padding: 28px 22px; display: flex; flex-direction: column; gap: 18px; align-items: stretch;
-  background: #0b1230; border-left: 3px solid #ffffff12;
+  background: var(--pine-dark); border-left: 3px dashed #f6eedd33;
 }
 .day01-controls .btn { justify-content: center; }
 
 .snap { cursor: pointer; outline: none; }
 .snap-hit { fill: transparent; }
-.snap-dot { fill: #ffd36b55; stroke: #fff; stroke-width: 4; animation: snap-pulse 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.snap-core { fill: #fff; }
+.snap-dot { fill: #edc76a66; stroke: var(--cream); stroke-width: 4; animation: snap-pulse 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.snap-core { fill: var(--cream); }
 .snap:hover .snap-dot, .snap:focus-visible .snap-dot { fill: var(--gold); }
 .snap:focus-visible .snap-hit { stroke: var(--gold); stroke-width: 5; }
 .snap.end .snap-dot { fill: var(--gold); stroke: var(--red); stroke-width: 6; }
 .lit .snap { opacity: 0.25; }
 .lit .snap:hover { opacity: 1; }
-.cheer { font-family: var(--font); font-weight: 800; font-size: 40px; fill: var(--gold); text-anchor: middle; paint-order: stroke; stroke: #0b1230; stroke-width: 8px; animation: float-up 1.2s ease-out forwards; }
+.cheer { font-family: var(--hand); font-size: 48px; fill: var(--butter); text-anchor: middle; paint-order: stroke; stroke: var(--pine-dark); stroke-width: 8px; animation: float-up 1.2s ease-out forwards; }
 
 .light-switch {
   display: flex; flex-direction: column; align-items: center; gap: 12px;
@@ -28,16 +28,16 @@
 .light-switch:focus-visible { outline: 4px solid var(--gold); }
 .light-switch .plate {
   position: relative; width: 130px; height: 190px; border-radius: 22px;
-  background: linear-gradient(#f7f1e3, #ddd2bb); box-shadow: 0 8px 0 #9d927b, 0 14px 30px #0008;
+  background: var(--grain), var(--cream); box-shadow: inset 0 0 0 6px var(--cream), inset 0 0 0 8px #c3402e88, 0 8px 0 #b9a985, 0 14px 30px #0008;
 }
 .light-switch .toggle {
   position: absolute; left: 40px; top: 30px; width: 50px; height: 130px; border-radius: 14px;
-  background: linear-gradient(#cfc5ae 0 50%, #fffaf0 50%); box-shadow: inset 0 0 0 4px #0002;
+  background: linear-gradient(var(--berry-deep) 0 50%, var(--berry) 50%); box-shadow: inset 0 0 0 4px #0002;
   transition: background 0.15s;
 }
-.light-switch[aria-checked='true'] .toggle { background: linear-gradient(#fffaf0 0 50%, #cfc5ae 50%); }
-.light-switch[aria-checked='true'] .plate { box-shadow: 0 8px 0 #9d927b, 0 0 50px 10px #ffd36b66; }
-.switch-label { font-size: 28px; font-weight: 800; }
+.light-switch[aria-checked='true'] .toggle { background: linear-gradient(var(--sage) 0 50%, var(--sage-deep) 50%); }
+.light-switch[aria-checked='true'] .plate { box-shadow: inset 0 0 0 6px var(--cream), inset 0 0 0 8px #c3402e88, 0 8px 0 #b9a985, 0 0 50px 10px #edc76a66; }
+.switch-label { font-family: var(--hand); font-size: 36px; }
 .light-switch[aria-checked='true'] .switch-label { color: var(--gold); }
 
 @keyframes snap-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
