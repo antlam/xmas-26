@@ -6,6 +6,7 @@ import { h, svg } from '../../lib/dom';
 import { sfx } from '../../lib/sound';
 import { KEYS, load, save } from '../../lib/storage';
 import './day10.css';
+import { withIcon } from '../../lib/icons';
 
 let cleanup: (() => void) | null = null;
 
@@ -37,7 +38,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   const cardText = h('p', { class: 'moment-text' });
   const card = h('div', { class: 'moment-card' }, [cardLabel, cardText]);
   const chips = h('div', { class: 'moment-chips' });
-  const lightsOut = h('button', { class: 'btn', type: 'button', text: '🌙 Lights out' });
+  const lightsOut = h('button', { class: 'btn', type: 'button', }, withIcon('moon', 'Lights out'));
 
   container.replaceChildren(
     h('div', { class: 'day10' }, [

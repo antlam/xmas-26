@@ -7,6 +7,7 @@ import { isSoundOn, sfx } from './lib/sound';
 import { speak, stopSpeaking } from './lib/speech';
 import { isCompleted, markCompleted, markOpened } from './lib/storage';
 import { soundToggle } from './lib/ui';
+import { icon, withIcon } from './lib/icons';
 
 /** Builds the page around a day: title, message, tools, stage, activity card. Returns cleanup. */
 export function openDay(root: HTMLElement, day: number): () => void {
@@ -14,20 +15,20 @@ export function openDay(root: HTMLElement, day: number): () => void {
   markOpened(day);
 
   const sound = soundToggle();
-  const back = h('a', { class: 'btn back', href: '#/', text: '🏠 Back to House' });
+  const back = h('a', { class: 'btn back', href: '#/' }, withIcon('home', 'Back to House'));
   const stage = h('main', { class: 'stage', id: 'stage' });
 
   const activityText = h('p', { class: 'activity-text', text: text.activity });
   const card = h('aside', { class: 'activity-card', 'aria-live': 'polite', 'aria-label': "Tonight's family activity" }, [
-    h('div', { class: 'activity-star', 'aria-hidden': 'true', text: '⭐' }),
+    h('div', { class: 'activity-star', 'aria-hidden': 'true' }, [icon('star')]),
     h('h2', { text: "Tonight's family activity" }),
     activityText,
   ]);
   const keepPlaying = h('button', { class: 'btn', type: 'button', text: 'Keep playing' });
-  card.append(h('div', { class: 'activity-buttons' }, [keepPlaying, h('a', { class: 'btn primary', href: '#/', text: '🏠 Back to House' })]));
+  card.append(h('div', { class: 'activity-buttons' }, [keepPlaying, h('a', { class: 'btn primary', href: '#/' }, withIcon('home', 'Back to House'))]));
   card.hidden = true;
 
-  const peek = h('button', { class: 'btn peek', type: 'button', text: "⭐ Tonight's activity" });
+  const peek = h('button', { class: 'btn peek', type: 'button' }, withIcon('star', "Tonight's activity"));
   peek.hidden = !isCompleted(day);
 
   let cardShown = false;

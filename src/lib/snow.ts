@@ -12,7 +12,7 @@ interface Flake {
   vr: number;
 }
 
-const PX = 4; // one snow pixel = 4 screen pixels
+const PX = 8; // one snow pixel = 8 screen pixels
 
 /**
  * Gentle pixel snowfall. `special` images (Day 9's saved

@@ -7,6 +7,7 @@ import { sfx } from '../../lib/sound';
 import { load, save, KEYS } from '../../lib/storage';
 import { toast } from '../../lib/ui';
 import './day01.css';
+import { withIcon } from '../../lib/icons';
 
 const CHEERS = ['Sparkly!', 'Ooh!', 'So bright!', 'Twinkle!', 'Pretty!', 'Yay!'];
 
@@ -42,9 +43,9 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     h('span', { class: 'plate' }, [h('span', { class: 'toggle' })]),
     h('span', { class: 'switch-label' }),
   ]);
-  const undo = h('button', { class: 'btn', type: 'button', text: '↩️ Undo' });
-  const fresh = h('button', { class: 'btn', type: 'button', text: '➰ New string' });
-  const clear = h('button', { class: 'btn', type: 'button', text: '🧹 Start over' });
+  const undo = h('button', { class: 'btn', type: 'button', }, withIcon('undo', 'Undo'));
+  const fresh = h('button', { class: 'btn', type: 'button', }, withIcon('plus', 'New string'));
+  const clear = h('button', { class: 'btn', type: 'button', }, withIcon('broom', 'Start over'));
 
   container.replaceChildren(
     h('div', { class: 'day01' }, [

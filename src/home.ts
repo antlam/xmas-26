@@ -125,8 +125,8 @@ export function mountHome(root: HTMLElement): () => void {
         svg('text', { class: 'door-num ready-num', x: cx, y: cy - 4 }, g).textContent = String(d.day);
         svg('text', { class: 'door-hint', x: cx, y: d.y + d.h - 10 }, g).textContent = 'Open me!';
       } else {
-        svg('rect', { class: 'opened-badge', x: d.x + d.w - 30, y: d.y - 18, width: 48, height: 48 }, g);
-        svg('text', { class: 'opened-num', x: d.x + d.w - 6, y: d.y + 7 }, g).textContent = String(d.day);
+        svg('rect', { class: 'opened-badge', x: cx - 24, y: d.y - 18, width: 48, height: 48 }, g);
+        svg('text', { class: 'opened-num', x: cx, y: d.y + 7 }, g).textContent = String(d.day);
       }
       svg('rect', { class: 'focus-ring', x: d.x - 10, y: d.y - 10, width: d.w + 20, height: d.h + 20 }, g);
 

@@ -99,9 +99,9 @@ To use a different file name or format, change its path in `assets.json`.
 
 All positions are in the house picture's own pixels (1600×1000):
 
-- `doors`: the 12 things you click on the home screen (`x`, `y`, `w`, `h`): Days
-  1-6 are window panes, 7-11 are presents (three on the roof, two in the yard)
-  and 12 is the front door.
+- `doors`: the 12 things you click on the home screen (`x`, `y`, `w`, `h`): Day 1
+  is the left window, 2 the snowman, 3 the tree, 4 the right window, 5 and 7-9
+  presents on the roof, 6, 10 and 11 presents in the yard, and 12 the front door.
 - `lightPoints`: the dots you click on Day 1 to hang lights. Keep the `id`s
   stable once lights are saved, or saved strands will lose those points.
 - `rooms`: Day 10's rooms; `hit` is the clickable area and `windows` are the

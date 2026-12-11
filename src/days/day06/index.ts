@@ -8,19 +8,20 @@ import { toast } from '../../lib/ui';
 import { blowUp, pixelCanvas, pixelize, svgToImage } from '../../lib/pixel';
 import { COLORS, COLOR_NAMES, STYLE_NAMES, elfSvg, ears, hat, shoes, skin, tunic, legs, type Outfit } from './elf';
 import './day06.css';
+import { type IconName, withIcon } from '../../lib/icons';
 
 type Part = 'hat' | 'ears' | 'tunic' | 'shoes';
-const PARTS: { id: Part; label: string }[] = [
-  { id: 'hat', label: '🎩 Hats' },
-  { id: 'ears', label: '👂 Ears' },
-  { id: 'tunic', label: '👕 Tunics' },
-  { id: 'shoes', label: '👞 Shoes' },
+const PARTS: { id: Part; label: string; icon: IconName }[] = [
+  { id: 'hat', label: 'Hats', icon: 'hat' as IconName },
+  { id: 'ears', label: 'Ears', icon: 'ear' as IconName },
+  { id: 'tunic', label: 'Tunics', icon: 'shirt' as IconName },
+  { id: 'shoes', label: 'Shoes', icon: 'shoe' as IconName },
 ];
 const KEY = 'day06.elves';
 const SW = 820;
 const SH = 640;
 const ELF_X = [150, 410, 670];
-const PX = 5; // one art pixel = 5 scene units
+const PX = 10; // one art pixel = 10 scene units
 
 const DEFAULTS: Outfit[] = [
   { hat: { style: 0, color: 0 }, ears: { style: 0 }, tunic: { style: 0, color: 1 }, shoes: { style: 0, color: 0 } },
@@ -103,7 +104,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
     return b;
   });
   const partBtns = PARTS.map((p) => {
-    const b = h('button', { class: 'btn', type: 'button', text: p.label });
+    const b = h('button', { class: 'btn', type: 'button' }, withIcon(p.icon, p.label));
     b.addEventListener('click', () => {
       part = p.id;
       sfx.click();
@@ -113,8 +114,8 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
   });
   const styleRow = h('div', { class: 'style-row' });
   const colorRow = h('div', { class: 'tool-row' });
-  const mix = h('button', { class: 'btn', type: 'button', text: '🎲 Mix it up!' });
-  const savePic = h('button', { class: 'btn primary big', type: 'button', text: '📸 Save picture' });
+  const mix = h('button', { class: 'btn', type: 'button', }, withIcon('dice', 'Mix it up!'));
+  const savePic = h('button', { class: 'btn primary big', type: 'button', }, withIcon('camera', 'Save picture'));
 
   box.append(
     h('div', { class: 'elf-stage' }, [art, scene]),

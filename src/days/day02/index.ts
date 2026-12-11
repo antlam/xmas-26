@@ -5,6 +5,7 @@ import { sfx } from '../../lib/sound';
 import { load, save, KEYS } from '../../lib/storage';
 import { FALLBACK } from './pieces';
 import './day02.css';
+import { withIcon } from '../../lib/icons';
 
 const W = 1200;
 const H = 660;
@@ -34,7 +35,7 @@ const PIECES: Piece[] = [
 
 const PRAISE = ['Great!', 'Perfect!', 'Brrr-illiant!', 'Snow good!', 'Yay!', 'Super!'];
 const SNAP_DISTANCE = 150;
-const PX = 6; // one art pixel = 6 design pixels
+const PX = 10; // one art pixel = 10 design pixels
 
 let cleanup: (() => void) | null = null;
 
@@ -48,8 +49,8 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   const ghosts = h('div', { class: 'ghosts' });
   box.append(ghosts);
   const bubble = h('div', { class: 'speech', 'aria-live': 'polite' });
-  const again = h('button', { class: 'btn primary', type: 'button', text: '😄 Say something else!' });
-  const reset = h('button', { class: 'btn', type: 'button', text: '⛄ Build again' });
+  const again = h('button', { class: 'btn primary', type: 'button', }, withIcon('smile', 'Say something else!'));
+  const reset = h('button', { class: 'btn', type: 'button', }, withIcon('snowman', 'Build again'));
   const actions = h('div', { class: 'day02-actions' }, [again, reset]);
   box.append(bubble, actions);
 

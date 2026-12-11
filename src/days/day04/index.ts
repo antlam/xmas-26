@@ -7,6 +7,7 @@ import { load, save } from '../../lib/storage';
 import { toast } from '../../lib/ui';
 import { drawCandy, CANDIES, type Candy } from './candy';
 import './day04.css';
+import { withIcon } from '../../lib/icons';
 
 const CW = 900; // canvas design size
 const CH = 640;
@@ -181,9 +182,9 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
   let icing = ICING[0].color;
   let candy: Candy = 'gumdrop';
   const toolBtns = {
-    pipe: h('button', { class: 'btn', type: 'button', text: '🍥 Icing' }),
-    sprinkle: h('button', { class: 'btn', type: 'button', text: '✨ Sprinkles' }),
-    stamp: h('button', { class: 'btn', type: 'button', text: '🍬 Candy' }),
+    pipe: h('button', { class: 'btn', type: 'button', }, withIcon('drop', 'Icing')),
+    sprinkle: h('button', { class: 'btn', type: 'button', }, withIcon('sparkle', 'Sprinkles')),
+    stamp: h('button', { class: 'btn', type: 'button', }, withIcon('candy', 'Candy')),
   };
   const swatches = ICING.map((c) => {
     const b = h('button', { class: 'swatch', type: 'button', 'aria-label': `${c.name} icing` });
@@ -210,9 +211,9 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
   });
   const colourRow = h('div', { class: 'tool-row' }, swatches);
   const candyRow = h('div', { class: 'tool-row candy-row' }, candyBtns.map((c) => c.b));
-  const undo = h('button', { class: 'btn', type: 'button', text: '↩️ Undo' });
-  const clear = h('button', { class: 'btn', type: 'button', text: '🧹 Clear' });
-  const doneBtn = h('button', { class: 'btn primary big', type: 'button', text: '⭐ Done!' });
+  const undo = h('button', { class: 'btn', type: 'button', }, withIcon('undo', 'Undo'));
+  const clear = h('button', { class: 'btn', type: 'button', }, withIcon('broom', 'Clear'));
+  const doneBtn = h('button', { class: 'btn primary big', type: 'button', }, withIcon('star', 'Done!'));
 
   (Object.keys(toolBtns) as Tool[]).forEach((t) =>
     toolBtns[t].addEventListener('click', () => {

@@ -78,6 +78,15 @@ button { font: inherit; }
 .home-message { margin: 14px 0 0; font-size: 26px; font-weight: 700; color: var(--butter); }
 .home-stage { position: absolute; inset: 130px 0 0 0; z-index: 1; }
 .pixel-house { position: relative; width: 100%; height: 100%; }
+/* Snowy ground under the house picture that runs to both edges. The picture is
+   1600x1000, fitted and bottom-aligned, so its height is min(100cqh, 62.5cqw);
+   its ground starts 12% up from the bottom. */
+.pixel-house { container-type: size; }
+.pixel-house::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+  height: min(12cqh, 7.5cqw);
+  background: linear-gradient(#efe3c8 0 25%, #f6eedd 25%);
+}
 .pixel-house > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .pixel-house-art { object-fit: contain; object-position: 50% 100%; }
 .snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
@@ -193,3 +202,8 @@ button { font: inherit; }
 .swatch[aria-pressed='true'] { box-shadow: inset 0 5px 0 #0003, 0 0 0 4px var(--ink), 0 0 0 8px var(--butter); transform: scale(1.08); }
 .swatch:focus-visible { outline: 4px solid var(--butter); outline-offset: 4px; }
 .paint-canvas { display: block; border-radius: 22px; touch-action: none; cursor: crosshair; }
+
+/* Pixel icons on buttons (src/lib/icons.ts) */
+.px-icon { flex: none; display: block; }
+.activity-star { display: flex; justify-content: center; }
+.activity-star .px-icon { width: 56px; height: 64px; color: var(--butter); }

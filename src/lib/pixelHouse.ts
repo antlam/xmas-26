@@ -6,7 +6,7 @@ import { HOUSE_H, HOUSE_W } from './house';
 import { pointById, type LightsState } from './lights';
 import { despeckle, pixelCanvas, plotLine, shrink, snapColors } from './pixel';
 
-export const HOUSE_PX = 5; // each art pixel is 5 house units: 320 x 200
+export const HOUSE_PX = 10; // each art pixel is 10 house units: 160 x 100
 const LW = HOUSE_W / HOUSE_PX;
 const LH = HOUSE_H / HOUSE_PX;
 const BULBS = ['#e2513b', '#f5d27a', '#a8d394', '#f7c3b8', '#fff4dc', '#eaa45c'];

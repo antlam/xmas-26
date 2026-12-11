@@ -7,6 +7,7 @@ import { load, save } from '../../lib/storage';
 import { toast } from '../../lib/ui';
 import { makeZip } from '../../lib/zip';
 import './day12.css';
+import { setLabel, withIcon } from '../../lib/icons';
 
 const OPENED = 'day12.opened';
 const KEEPSAKE_DAYS: Record<number, string> = { 4: 'Gingerbread', 6: 'Elves', 7: 'Northern Lights', 9: 'Snowflake' };
@@ -40,7 +41,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     }
     const pack = h('div', { class: 'pack', role: 'button', tabindex: '0', 'aria-label': 'The holiday pack. Drag across the top to tear it open, or press Enter.' }, [strip, face]);
     const hint = h('div', { class: 'pack-hint' }, [h('span', { class: 'hand', text: '👆' }), h('span', { text: 'Drag across the top to tear it open!' })]);
-    const skip = h('button', { class: 'btn', type: 'button', text: '🖼️ Skip to our pictures' });
+    const skip = h('button', { class: 'btn', type: 'button', }, withIcon('picture', 'Skip to our pictures'));
     skip.hidden = !load<boolean>(OPENED, false);
     skip.addEventListener('click', () => showGallery());
     box.replaceChildren(h('div', { class: 'pack-stage' }, [pack, hint]), h('div', { class: 'day12-corner' }, [skip]));
@@ -156,7 +157,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   function showCards() {
     const row = h('div', { class: 'card-row' });
     const msg = h('div', { class: 'cards-msg', text: 'Click a card to flip it over!' });
-    const toGallery = h('button', { class: 'btn primary big', type: 'button', text: '🖼️ See all our pictures' });
+    const toGallery = h('button', { class: 'btn primary big', type: 'button', }, withIcon('picture', 'See all our pictures'));
     toGallery.hidden = true;
     toGallery.addEventListener('click', () => showGallery());
     box.replaceChildren(msg, row, h('div', { class: 'day12-bottom' }, [toGallery]));
@@ -214,8 +215,8 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   async function showGallery() {
     sfx.click();
     const grid = h('div', { class: 'gallery-grid' });
-    const download = h('button', { class: 'btn primary', type: 'button', text: '⬇️ Download all' });
-    const back = h('button', { class: 'btn', type: 'button', text: '🎁 Open the pack again' });
+    const download = h('button', { class: 'btn primary', type: 'button', }, withIcon('download', 'Download all'));
+    const back = h('button', { class: 'btn', type: 'button', }, withIcon('gift', 'Open the pack again'));
     back.addEventListener('click', () => (sfx.click(), showPack()));
     box.replaceChildren(
       h('div', { class: 'gallery-head' }, [h('h2', { text: 'Our Christmas pictures' }), h('div', { class: 'tool-row' }, [back, download])]),
@@ -239,7 +240,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     }
     download.addEventListener('click', async () => {
       download.disabled = true;
-      download.textContent = '⏳ Packing…';
+      setLabel(download, 'wait', 'Packing…');
       try {
         const zip = await makeZip(items.map((it, i) => ({ name: fileName(it.day, it.title, i), blob: it.blob })));
         const url = URL.createObjectURL(zip);
@@ -251,7 +252,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
         toast('Hmm, that did not work. Try one picture at a time.', box);
       }
       download.disabled = false;
-      download.textContent = '⬇️ Download all';
+      setLabel(download, 'download', 'Download all');
     });
   }
 

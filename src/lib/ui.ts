@@ -1,11 +1,12 @@
 import { isSoundOn, setSoundOn, onSoundChange, sfx } from './sound';
 import { speak, canSpeak } from './speech';
 import { h } from './dom';
+import { setLabel } from './icons';
 
 export function soundToggle() {
   const btn = h('button', { class: 'btn tool', type: 'button' });
   const paint = (on: boolean) => {
-    btn.textContent = on ? '🔊 Sound on' : '🔇 Sound off';
+    setLabel(btn, on ? 'soundOn' : 'soundOff', on ? 'Sound on' : 'Sound off');
     btn.setAttribute('aria-pressed', String(on));
   };
   paint(isSoundOn());

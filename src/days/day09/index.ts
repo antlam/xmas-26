@@ -5,6 +5,7 @@ import { sfx } from '../../lib/sound';
 import { KEYS, load, save } from '../../lib/storage';
 import { toast } from '../../lib/ui';
 import './day09.css';
+import { withIcon } from '../../lib/icons';
 
 const S = 640; // square canvas, design px
 const C = S / 2;
@@ -142,7 +143,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     b.addEventListener('click', () => ((folds = n), sfx.click(), drawGuides(), paint()));
     return b;
   });
-  const mirrorBtn = h('button', { class: 'btn', type: 'button', text: '🪞 Mirror' });
+  const mirrorBtn = h('button', { class: 'btn', type: 'button', }, withIcon('mirror', 'Mirror'));
   mirrorBtn.addEventListener('click', () => ((mirror = !mirror), sfx.click(), drawGuides(), paint()));
   const swatches = COLORS.map((col) => {
     const b = h('button', { class: 'swatch', type: 'button', 'aria-label': col.name });
@@ -157,9 +158,9 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     b.addEventListener('click', () => ((width = s.w), sfx.click(), paint()));
     return b;
   });
-  const undo = h('button', { class: 'btn', type: 'button', text: '↩️ Undo' });
-  const clear = h('button', { class: 'btn', type: 'button', text: '🧹 Clear' });
-  const doneBtn = h('button', { class: 'btn primary big', type: 'button', text: '❄️ Done!' });
+  const undo = h('button', { class: 'btn', type: 'button', }, withIcon('undo', 'Undo'));
+  const clear = h('button', { class: 'btn', type: 'button', }, withIcon('broom', 'Clear'));
+  const doneBtn = h('button', { class: 'btn primary big', type: 'button', }, withIcon('snowflake', 'Done!'));
 
   box.append(
     h('div', { class: 'tool-panel day09-left' }, [

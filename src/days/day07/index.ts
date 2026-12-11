@@ -7,6 +7,7 @@ import { load, save } from '../../lib/storage';
 import { toast } from '../../lib/ui';
 import { despeckle, pixelize } from '../../lib/pixel';
 import './day07.css';
+import { withIcon } from '../../lib/icons';
 
 const CW = 900;
 const CH = 640;
@@ -150,13 +151,13 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
     });
     return b;
   });
-  const thin = h('button', { class: 'btn', type: 'button', text: '〰️ Thin' });
-  const wide = h('button', { class: 'btn', type: 'button', text: '🌊 Wide' });
+  const thin = h('button', { class: 'btn', type: 'button', }, withIcon('thin', 'Thin'));
+  const wide = h('button', { class: 'btn', type: 'button', }, withIcon('wide', 'Wide'));
   thin.addEventListener('click', () => ((size = 1), sfx.click(), paintTools()));
   wide.addEventListener('click', () => ((size = 2), sfx.click(), paintTools()));
-  const undo = h('button', { class: 'btn', type: 'button', text: '↩️ Undo' });
-  const clear = h('button', { class: 'btn', type: 'button', text: '🧹 Clear' });
-  const done = h('button', { class: 'btn primary big', type: 'button', text: '⭐ Done!' });
+  const undo = h('button', { class: 'btn', type: 'button', }, withIcon('undo', 'Undo'));
+  const clear = h('button', { class: 'btn', type: 'button', }, withIcon('broom', 'Clear'));
+  const done = h('button', { class: 'btn primary big', type: 'button', }, withIcon('star', 'Done!'));
 
   box.append(
     stack,

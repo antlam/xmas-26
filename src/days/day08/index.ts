@@ -6,6 +6,7 @@ import { SONG } from './song';
 import { pixelArt } from '../../engine/sprites';
 import { pixelCanvas } from '../../lib/pixel';
 import './day08.css';
+import { setLabel, withIcon } from '../../lib/icons';
 
 // Eight bells, one per keyboard key, C major from middle C.
 const KEYS = [
@@ -81,13 +82,13 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   let demo = 0; // timer id while "Play it for me" runs
 
   const lyric = h('div', { class: 'lyric', 'aria-live': 'polite' });
-  const songBtn = h('button', { class: 'btn', type: 'button', text: '🎵 Jingle Bells' });
-  const freeBtn = h('button', { class: 'btn', type: 'button', text: '🎹 Free play' });
-  const demoBtn = h('button', { class: 'btn', type: 'button', text: '👂 Play it for me' });
-  const restart = h('button', { class: 'btn', type: 'button', text: '🔁 Start again' });
+  const songBtn = h('button', { class: 'btn', type: 'button', }, withIcon('note', 'Jingle Bells'));
+  const freeBtn = h('button', { class: 'btn', type: 'button', }, withIcon('bell', 'Free play'));
+  const demoBtn = h('button', { class: 'btn', type: 'button', }, withIcon('play', 'Play it for me'));
+  const restart = h('button', { class: 'btn', type: 'button', }, withIcon('again', 'Start again'));
   const soundNote = h('div', { class: 'sound-note' }, [
     h('span', { text: 'Bells need sound!' }),
-    h('button', { class: 'btn primary', type: 'button', text: '🔊 Turn sound on' }),
+    h('button', { class: 'btn primary', type: 'button', }, withIcon('soundOn', 'Turn sound on')),
   ]);
   soundNote.querySelector('button')!.addEventListener('click', () => setSoundOn(true));
 
@@ -173,7 +174,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   function stopDemo() {
     clearTimeout(demo);
     demo = 0;
-    demoBtn.textContent = '👂 Play it for me';
+    setLabel(demoBtn, 'play', 'Play it for me');
     pos = 0;
     paint();
   }
@@ -181,7 +182,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   demoBtn.addEventListener('click', () => {
     if (demo) return stopDemo();
     if (!isSoundOn()) setSoundOn(true);
-    demoBtn.textContent = '⏹ Stop';
+    setLabel(demoBtn, 'stop', 'Stop');
     pos = 0;
     const step = () => {
       if (pos >= SONG.length) {
