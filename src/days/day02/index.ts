@@ -2,7 +2,8 @@
 import type { DayContext } from '../types';
 import { fitBox, h, pick } from '../../lib/dom';
 import { sfx } from '../../lib/sound';
-import { load, save, KEYS } from '../../lib/storage';
+import { save, KEYS } from '../../lib/storage';
+import { loadSpots, type Spot } from './saved';
 import { SNOW, disc, gridCanvas, mosaic, rng } from '../../lib/flat';
 
 // Inside the glass: icy blues a shade deeper than the room, so the white snowman stands out.
@@ -18,7 +19,6 @@ const ART_H = Math.ceil(H / PX);
 
 let cleanup: (() => void) | null = null;
 
-type Spot = [number, number]; // top-left, in art pixels
 const size = (p: Piece) => ({ w: p.rows[0].length * PX, h: p.rows.length * PX });
 const trayRight = (TRAY.x + TRAY.w) * PX;
 
@@ -42,23 +42,6 @@ function glassClip(ax: number, ay: number) {
   const right = GLASS_ROWS.flatMap(([y, , b]) => [pt(b + 1, y), pt(b + 1, y + 1)]);
   const left = [...GLASS_ROWS].reverse().flatMap(([y, a]) => [pt(a, y + 1), pt(a, y)]);
   return `polygon(${[...right, ...left].join(', ')})`;
-}
-
-/** Saved positions; older saves were just a list of placed pieces. */
-function loadSpots(): Map<string, Spot> {
-  const raw = load<unknown>(KEYS.snowman, {});
-  const spots = new Map<string, Spot>();
-  if (Array.isArray(raw)) {
-    for (const id of raw) {
-      const p = PIECES.find((q) => q.id === id);
-      if (p) spots.set(p.id, [...p.at]);
-    }
-  } else if (raw && typeof raw === 'object') {
-    for (const [id, at] of Object.entries(raw as Record<string, unknown>)) {
-      if (PIECES.some((q) => q.id === id) && Array.isArray(at) && at.length === 2 && at.every((n) => Number.isFinite(n))) spots.set(id, [at[0], at[1]]);
-    }
-  }
-  return spots;
 }
 
 export function mount(container: HTMLElement, ctx: DayContext) {

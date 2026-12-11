@@ -38,10 +38,12 @@ const GROUND = 42; // first row of snowy ground
 const TOP = GROUND - SPRITE_H; // sprites stand with their outline on the ground
 const ORIGINS = [0, 16, 32, 48]; // left column of each character
 const PET = 3; // the fourth one is the family pet (a dog or a cat)
+const KID = 2; // the third one is the kid: a shorter elf
 const centreX = (i: number) => (ORIGINS[i] + SPRITE_W / 2) * PX;
 
 /** Which rows of the sprite each part's preview shows. */
 const CROP: Record<Part, [number, number]> = { hat: [0, 10], ears: [5, 10], tunic: [13, 9], shoes: [20, 6] };
+const KID_CROP: Record<Part, [number, number]> = { hat: [3, 10], ears: [8, 10], tunic: [16, 8], shoes: [20, 6] };
 const PET_CROP: Record<Part, [number, number]> = { hat: [4, 13], ears: [8, 18], tunic: [16, 10], shoes: [10, 13] };
 
 const DEFAULTS: Outfit[] = [
@@ -157,7 +159,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     mosaic(b, 0, GROUND, ART_W, ART_H - GROUND, 1, SNOW, rand);
   }
 
-  const sprite = (i: number, o: Outfit) => (i === PET ? drawPet(o) : drawElf(i, o));
+  const sprite = (i: number, o: Outfit) => (i === PET ? drawPet(o) : drawElf(i, o, i === KID));
 
   function drawScene() {
     g.clearRect(0, 0, ART_W, ART_H);
@@ -197,7 +199,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     full.width = SPRITE_W;
     full.height = SPRITE_H;
     sprite(who, o).draw(full.getContext('2d')!);
-    const [y, hh] = (who === PET ? PET_CROP : CROP)[p];
+    const [y, hh] = (who === PET ? PET_CROP : who === KID ? KID_CROP : CROP)[p];
     const c = document.createElement('canvas');
     c.width = SPRITE_W;
     c.height = hh;

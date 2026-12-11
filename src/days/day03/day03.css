@@ -1,0 +1,10 @@
+/* Reindeer or snowman: a two-way switch on the cabinet's control panel. */
+.catcher-switch { display: flex; gap: 6px; padding: 4px; border-radius: 10px; background: #4a140d; }
+.catcher-switch button {
+  font: inherit; font-size: 10px; color: var(--cream); background: transparent;
+  border: 0; border-radius: 7px; padding: 8px 10px; cursor: pointer;
+}
+.catcher-switch button[aria-checked='true'] { background: var(--butter); color: var(--berry-deep); box-shadow: inset 0 -3px #b8903a; }
+.catcher-switch button:disabled { opacity: 0.4; cursor: not-allowed; }
+.catcher-switch.locked button[aria-checked='true'] { opacity: 1; }
+.catcher-switch button:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }

@@ -106,39 +106,49 @@ function ears(s: Sprite, style: number, skin: string, top: number) {
   px.forEach(([x, y]) => s.pair(x, top + y, skin));
 }
 
-function tunic(s: Sprite, style: number, c: string, skin: string) {
+/** The body: grown-ups' tunics run rows 14-20; the kid's is shorter, rows 17-21. */
+function tunic(s: Sprite, style: number, c: string, skin: string, kid: boolean) {
   const d = contrast(c);
-  s.rect(5, 14, 6, 7, c);
-  s.rect(4, 19, 8, 2, c);
-  s.rect(4, 14, 1, 4, c);
-  s.rect(11, 14, 1, 4, c);
-  s.pair(4, 18, skin);
+  const top = kid ? 17 : 14;
+  const hands = kid ? 19 : 18; // hands, and the belt row
+  const bottom = kid ? 21 : 20;
+  s.rect(5, top, 6, bottom - top + 1, c);
+  s.rect(4, bottom - 1, 8, 2, c);
+  s.rect(4, top, 1, hands - top, c);
+  s.rect(11, top, 1, hands - top, c);
+  s.pair(4, hands, skin);
   switch (style) {
     case 1: // belt, buckle and white trim, like Santa
-      s.rect(5, 18, 6, 1, INK);
-      s.rect(7, 18, 2, 1, GOLD);
-      s.rect(4, 20, 8, 1, CREAM);
-      s.pair(4, 17, CREAM);
-      s.rect(7, 14, 2, 4, CREAM);
+      s.rect(5, hands, 6, 1, INK);
+      s.rect(7, hands, 2, 1, GOLD);
+      s.rect(4, bottom, 8, 1, CREAM);
+      s.pair(4, hands - 1, CREAM);
+      s.rect(7, top, 2, hands - top, CREAM);
       break;
     case 2: // cozy sweater stripes
-      s.rect(4, 16, 8, 1, d);
-      s.rect(5, 18, 6, 1, d);
-      s.rect(6, 14, 4, 1, d);
+      if (!kid) s.rect(4, top + 2, 8, 1, d);
+      s.rect(5, hands, 6, 1, d);
+      s.rect(6, top, 4, 1, d);
       break;
     case 3: // bell collar
-      s.rect(5, 14, 6, 1, CREAM);
-      s.pair(6, 15, CREAM);
-      s.rect(7, 16, 2, 1, GOLD);
+      s.rect(5, top, 6, 1, CREAM);
+      s.pair(6, top + 1, CREAM);
+      s.rect(7, top + 2, 2, 1, GOLD);
       break;
     default: // zigzag hem
-      [4, 6, 8, 10].forEach((x) => s.set(x, 20, d));
-      s.rect(6, 14, 4, 1, d);
+      [4, 6, 8, 10].forEach((x) => s.set(x, bottom, d));
+      s.rect(6, top, 4, 1, d);
   }
 }
 
-function legs(s: Sprite, tunicColor: string) {
+function legs(s: Sprite, tunicColor: string, kid: boolean) {
   const stripe = light(tunicColor) ? BERRY : CREAM;
+  if (kid) {
+    // Short legs: just stripy socks above the shoes.
+    s.pair(5, 22, stripe);
+    s.pair(6, 22, stripe);
+    return;
+  }
   s.pair(5, 21, stripe);
   s.pair(6, 21, stripe);
   s.pair(5, 22, INK);
@@ -175,14 +185,15 @@ function shoes(s: Sprite, style: number, c: string) {
   }
 }
 
-export function drawElf(i: number, o: Outfit): Sprite {
+/** A kid elf is three rows shorter: same head, smaller body and legs. */
+export function drawElf(i: number, o: Outfit, kid = false): Sprite {
   const s = new Sprite(SPRITE_W, SPRITE_H);
   const skin = SKINS[i % SKINS.length];
-  const top = 6;
+  const top = kid ? 9 : 6;
   ears(s, o.ears.style, skin, top);
   head(s, i, top);
-  tunic(s, o.tunic.style, COLORS[o.tunic.color], skin);
-  legs(s, COLORS[o.tunic.color]);
+  tunic(s, o.tunic.style, COLORS[o.tunic.color], skin, kid);
+  legs(s, COLORS[o.tunic.color], kid);
   shoes(s, o.shoes.style, COLORS[o.shoes.color]);
   hat(s, o.hat.style, COLORS[o.hat.color], top);
   s.outline(OUT);

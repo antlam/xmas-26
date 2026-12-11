@@ -5,6 +5,8 @@ import { loadSprite, pixelArt, flipped } from '../../engine/sprites';
 import { pick, rand } from '../../lib/dom';
 import { sfx } from '../../lib/sound';
 import { load, save, KEYS } from '../../lib/storage';
+import { snowmanSprite, type SnowmanSprite } from '../day02/saved';
+import './day03.css';
 
 const W = 320;
 const H = 240;
@@ -49,10 +51,63 @@ interface Popup {
   life: number;
 }
 
+type Who = 'reindeer' | 'snowman';
+
+/** Who's catching: the reindeer, or the snowman built on Day 2. */
+interface Catcher {
+  right: HTMLCanvasElement;
+  left: HTMLCanvasElement;
+  /** Where falling things get caught, for a catcher drawn at (x, y). */
+  mouth(x: number, y: number, face: number): Box;
+  /** Where the nose glows, or null for no glow. */
+  nose(x: number, y: number, face: number): { x: number; y: number } | null;
+  /** The silly face after eating coal. */
+  funny(g: CanvasRenderingContext2D, x: number, y: number, face: number): void;
+}
+
+function reindeer(right: HTMLCanvasElement): Catcher {
+  const w = right.width;
+  const h = right.height;
+  return {
+    right,
+    left: flipped(right),
+    mouth: (x, y) => ({ x: x + 3, y: y - 2, w: w - 6, h: 14 }),
+    nose: (x, y, face) => ({ x: face > 0 ? x + w * NOSE.x : x + w * (1 - NOSE.x), y: y + h * NOSE.y }),
+    funny: drawFunnyFace,
+  };
+}
+
+function snowman(s: SnowmanSprite): Catcher {
+  const w = s.canvas.width;
+  // Mirror an x position on the sprite when he faces left.
+  const mx = (x: number, face: number, width = 1) => (face > 0 ? x : w - x - width);
+  const { head, nose } = s;
+  return {
+    right: s.canvas,
+    left: flipped(s.canvas),
+    // He catches with his head: a bit wider than it, from the top of his hat down.
+    mouth: (x, y, face) => ({ x: x + mx(head.x, face, head.w) - 5, y: y - 2, w: head.w + 10, h: head.y + head.h + 2 }),
+    nose: (x, y, face) => (nose ? { x: x + mx(nose.x, face) + 0.5, y: y + nose.y + 0.5 } : null),
+    funny(g, x, y, face) {
+      // Googly eyes over his coal eyes, and a tongue.
+      for (const ex of [2, 4]) {
+        const px = x + mx(head.x + ex, face) - 1;
+        const py = y + head.y + 1;
+        g.fillStyle = '#ffffff';
+        g.fillRect(px, py, 3, 3);
+        g.fillStyle = '#111111';
+        g.fillRect(px + 1 + (ex === 2 ? 0 : 1), py + 1, 1, 1);
+      }
+      g.fillStyle = '#f3a3a0';
+      g.fillRect(x + mx(head.x + 3, face), y + head.y + 4, 1, 2);
+    },
+  };
+}
+
 let game: RetroGame | null = null;
 
 export async function mount(container: HTMLElement, ctx: DayContext) {
-  const name = pick(ctx.content.reindeerNames).toUpperCase();
+  const deerName = pick(ctx.content.reindeerNames).toUpperCase();
   const [deerR, carrot, golden, coal] = await Promise.all([
     loadSprite('day03-reindeer', 32, 24, deerArt),
     loadSprite('day03-carrot', 8, 14, carrotArt('#e88a3a', '#9cbf8a')),
@@ -60,11 +115,23 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
     loadSprite('day03-coal', 10, 9, coalArt),
   ]);
   if (!container.isConnected) return; // left the page while sprites loaded
-  const deerL = flipped(deerR);
+  const built = snowmanSprite();
+  const cast: Record<Who, Catcher | null> = { reindeer: reindeer(deerR), snowman: built && snowman(built) };
+  let who: Who = load<Who>(KEYS.catcher, 'reindeer') === 'snowman' && cast.snowman ? 'snowman' : 'reindeer';
+  let me = cast[who]!;
+  const name = () => (who === 'snowman' ? 'YOUR SNOWMAN' : deerName);
   const sprite: Record<Kind, HTMLCanvasElement> = { carrot, golden, coal };
   const scenery = paintScenery();
 
   const deer = { x: W / 2 - 16, y: GROUND - 24, w: 32, h: 24, face: 1 };
+  const fitCatcher = () => {
+    const cx = deer.x + deer.w / 2;
+    deer.w = me.right.width;
+    deer.h = me.right.height;
+    deer.x = Math.max(2, Math.min(W - deer.w - 2, cx - deer.w / 2));
+    deer.y = GROUND - deer.h;
+  };
+  fitCatcher();
   let items: Item[] = [];
   let popups: Popup[] = [];
   let score = 0;
@@ -89,7 +156,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
 
   game = new RetroGame({
     container,
-    title: 'REINDEER CATCH',
+    title: who === 'snowman' ? 'SNOWMAN CATCH' : 'REINDEER CATCH',
     controls: ['ARROWS OR A / D TO MOVE'],
     hooks: {
       reset() {
@@ -116,7 +183,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
           addItem();
           spawn = 0.95 - 0.5 * d;
         }
-        const mouth: Box = { x: deer.x + 3, y: deer.y - 2, w: deer.w - 6, h: 14 };
+        const mouth = me.mouth(deer.x, deer.y, deer.face);
         for (const it of items) {
           it.y += it.vy * dt;
           if (hits(mouth, it)) {
@@ -158,10 +225,10 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
         ctx.complete();
       },
       hud: () => ({ left: `CARROTS ${score}`, right: `TIME ${Math.max(0, Math.ceil(ROUND - elapsed))}` }),
-      titleLines: () => ['REINDEER CATCH', `STARRING ${name}`, '', 'CATCH THE CARROTS!', 'GOLDEN ONES = +5'],
+      titleLines: () => [who === 'snowman' ? 'SNOWMAN CATCH' : 'REINDEER CATCH', `STARRING ${name()}`, '', 'CATCH THE CARROTS!', 'GOLDEN ONES = +5'],
       endLines: () => [
         "TIME'S UP!",
-        `${name} ATE ${score}!`,
+        `${name()} ${who === 'snowman' ? 'GOT' : 'ATE'} ${score}!`,
         pick([ctx.content.reindeerCheers[score % ctx.content.reindeerCheers.length]]).toUpperCase(),
         newBest ? 'NEW BEST SCORE!' : best ? `BEST: ${best}` : '',
       ],
@@ -177,24 +244,27 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
           }
         }
         // Nose glows brighter as the score rises.
-        const power = Math.min(1, score / 40);
-        const nx = deer.face > 0 ? deer.x + deer.w * NOSE.x : deer.x + deer.w * (1 - NOSE.x);
-        const ny = deer.y + deer.h * NOSE.y;
-        const r = 4 + 14 * power;
-        const glow = g.createRadialGradient(nx, ny, 0, nx, ny, r);
-        glow.addColorStop(0, `rgba(240,110,80,${0.5 + 0.45 * power})`);
-        glow.addColorStop(1, 'rgba(226,81,59,0)');
-        g.save();
-        g.globalCompositeOperation = 'lighter';
-        g.fillStyle = glow;
-        g.fillRect(nx - r, ny - r, r * 2, r * 2);
-        g.restore();
+        const nose = me.nose(deer.x, deer.y, deer.face);
+        if (nose) {
+          const power = Math.min(1, score / 40);
+          const { x: nx, y: ny } = nose;
+          const r = 4 + 14 * power;
+          const glow = g.createRadialGradient(nx, ny, 0, nx, ny, r);
+          glow.addColorStop(0, `rgba(240,110,80,${0.5 + 0.45 * power})`);
+          glow.addColorStop(1, 'rgba(226,81,59,0)');
+          g.save();
+          g.globalCompositeOperation = 'lighter';
+          g.fillStyle = glow;
+          g.fillRect(nx - r, ny - r, r * 2, r * 2);
+          g.restore();
+        }
 
         const bob = phase === 'playing' && Math.floor(t * 8) % 2 === 0 ? 1 : 0;
         const dx = Math.round(deer.x);
         const dy = Math.round(deer.y) - bob;
-        g.drawImage(deer.face > 0 ? deerR : deerL, dx, dy);
-        if (funny > 0) drawFunnyFace(g, dx, dy, deer.face);
+        g.drawImage(deer.face > 0 ? me.right : me.left, dx, dy);
+        if (funny > 0) me.funny(g, dx, dy, deer.face);
+        switcher.sync(phase);
 
         g.font = '8px "Press Start 2P", monospace';
         g.textAlign = 'center';
@@ -208,7 +278,59 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
       },
     },
   });
+
+  // The switch on the cabinet: reindeer or snowman. Only between rounds.
+  const switcher = catcherSwitch(container, who, !!cast.snowman, (next) => {
+    who = next;
+    me = cast[who]!;
+    save(KEYS.catcher, who);
+    fitCatcher();
+    const marquee = container.querySelector('.marquee span');
+    if (marquee) marquee.textContent = who === 'snowman' ? 'SNOWMAN CATCH' : 'REINDEER CATCH';
+    game?.canvas.focus({ preventScroll: true });
+  });
+
   await game.start();
+}
+
+function catcherSwitch(container: HTMLElement, who: Who, hasSnowman: boolean, onPick: (who: Who) => void) {
+  const panel = container.querySelector('.panel');
+  const wrap = document.createElement('div');
+  wrap.className = 'catcher-switch';
+  wrap.setAttribute('role', 'radiogroup');
+  wrap.setAttribute('aria-label', 'Who catches the carrots');
+  const buttons = (['reindeer', 'snowman'] as Who[]).map((id) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = id.toUpperCase();
+    b.setAttribute('role', 'radio');
+    b.dataset.who = id;
+    if (id === 'snowman' && !hasSnowman) {
+      b.disabled = true;
+      b.title = 'Build a snowman on Day 2 first';
+    }
+    b.addEventListener('click', () => {
+      if (b.disabled) return;
+      who = id;
+      mark();
+      onPick(id);
+    });
+    return b;
+  });
+  const mark = () => buttons.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.who === who)));
+  mark();
+  wrap.append(...buttons);
+  panel?.append(wrap);
+  let playing = false;
+  return {
+    /** Locks the switch while a round is on. */
+    sync(phase: Phase) {
+      if ((phase === 'playing') === playing) return;
+      playing = phase === 'playing';
+      wrap.classList.toggle('locked', playing);
+      buttons.forEach((b) => (b.disabled = playing || (b.dataset.who === 'snowman' && !hasSnowman)));
+    },
+  };
 }
 
 function drawFunnyFace(g: CanvasRenderingContext2D, x: number, y: number, face: number) {

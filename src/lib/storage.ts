@@ -34,8 +34,9 @@ export const KEYS = {
   completed: 'completed', // number[]
   sound: 'sound', // boolean
   lights: 'day01.lights', // LightsState
-  snowman: 'day02.snowman', // string[] placed piece ids
+  snowman: 'day02.snowman', // { pieceId: [col, row] } placed pieces
   reindeerBest: 'day03.best', // number
+  catcher: 'day03.catcher', // 'reindeer' | 'snowman'
   rooms: 'day10.rooms', // string[] lit room ids
   flakes: 'day09.flakes', // string[] small PNG data URLs
   gallery: 'gallery', // GalleryItem[]

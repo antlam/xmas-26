@@ -14,6 +14,7 @@ const LEVEL_END = 6000; // x of Santa's house: about 65-80 s of running
 const RUN = 96;
 const JUMP_V = 255;
 const GRAVITY = 720;
+const TRIPS = 3; // bumps into obstacles before the run is over
 const PALETTE = ['#c3402e', '#edc76a', '#9cbf8a', '#f6eedd', '#f3c9c0'];
 
 type Kind = 'snowman' | 'ice' | 'snowball' | 'presents' | 'fence';
@@ -69,6 +70,8 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
   let got = 0;
   let cam = 0;
   let finished = 0; // seconds since reaching Santa's house
+  let trips = 0;
+  let fallen = 0; // seconds since the last trip ended the run
   let best = load<number>('day05.best', 0);
 
   function build() {
@@ -92,7 +95,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
   game = new RetroGame({
     container,
     title: 'SNOW DAY DASH',
-    controls: ['A / D TO MOVE', 'SPACE OR W TO JUMP'],
+    controls: ['SPACE OR W TO JUMP'],
     hooks: {
       reset() {
         build();
@@ -101,19 +104,25 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
         got = 0;
         cam = 0;
         finished = 0;
+        trips = 0;
+        fallen = 0;
       },
       update(dt, input) {
-        if (finished > 0) {
+        if (fallen > 0) {
+          // Out of tries: slide to a stop where they fell.
+          fallen += dt;
+          p.vx *= 0.9;
+        } else if (finished > 0) {
           // Walk up to Santa's door and celebrate.
           finished += dt;
           p.vx = p.x < LEVEL_END + 30 ? 50 : 0;
           p.x += p.vx * dt;
           if (Math.floor(finished * 10) % 6 === 0 && Math.random() < 0.3) popup(pick(['YAY!', 'HOORAY!', 'WOO!']), pick(PALETTE));
         } else {
-          const dir = input.axisX();
-          if (dir) p.face = dir;
-          const accel = p.onIce ? 140 : p.ground ? 900 : 500;
-          const target = dir * RUN;
+          // They run by themselves: the only control is jumping. Ice gives a little slide of extra speed.
+          p.face = 1;
+          const accel = p.ground ? 300 : 200;
+          const target = p.onIce ? RUN * 1.35 : RUN;
           p.vx += Math.sign(target - p.vx) * Math.min(Math.abs(target - p.vx), accel * dt);
 
           // Jump with a little forgiveness: buffer early presses, allow late ones.
@@ -149,15 +158,21 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
             if (p.ground) p.onIce = true;
             continue;
           }
-          if (p.blink > 0 || finished || o.bumped) continue;
-          // Stumble: a little wobble-hop and a blink, then carry on. Never a game over.
+          if (p.blink > 0 || finished || fallen || o.bumped) continue;
+          // Stumble: a little wobble-hop and a blink. The third one ends the run.
           o.bumped = true;
+          trips++;
           p.blink = 1.0;
           p.vx = 30;
           p.vy = -150;
           p.ground = false;
           sfx.bump();
-          popup(pick(['OOPS!', 'WHOA!', 'OOF!', 'SILLY!']), '#f3c9c0');
+          const left = TRIPS - trips;
+          if (left > 0) popup(`${pick(['OOPS!', 'WHOA!', 'OOF!'])} ${left} LEFT`, '#f3c9c0');
+          else {
+            fallen = 0.001;
+            popup('OH NO!', '#f3c9c0');
+          }
         }
         for (const c of cookies) {
           if (!c.got && hits(p, c)) {
@@ -179,7 +194,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
           sfx.bonus();
         }
       },
-      isOver: () => finished > 2.2,
+      isOver: () => finished > 2.2 || fallen > 1.4,
       onEnd() {
         if (got > best) {
           best = got;
@@ -188,8 +203,11 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
         ctx.complete();
       },
       hud: () => ({ left: `COOKIES ${got}`, right: `SANTA ${Math.max(0, Math.ceil((LEVEL_END - p.x) / 40))}M` }),
-      titleLines: () => ['SNOW DAY DASH', '', 'RUN TO SANTA\'S HOUSE!', 'JUMP AND GRAB COOKIES'],
-      endLines: () => ['YOU MADE IT!', "WELCOME TO SANTA'S!", `COOKIES: ${got}`, best > got ? `BEST: ${best}` : 'GREAT RUNNING!'],
+      titleLines: () => ['SNOW DAY DASH', '', 'RUN TO SANTA\'S HOUSE!', 'SPACE TO JUMP AND GRAB COOKIES', `TRIP ${TRIPS} TIMES AND IT'S OVER`],
+      endLines: () =>
+        fallen > 0
+          ? ['OOPS! 3 TRIPS!', `ONLY ${Math.max(0, Math.ceil((LEVEL_END - p.x) / 40))}M TO SANTA'S`, `COOKIES: ${got}`, 'TRY AGAIN!']
+          : ['YOU MADE IT!', "WELCOME TO SANTA'S!", `COOKIES: ${got}`, best > got ? `BEST: ${best}` : 'GREAT RUNNING!'],
       render(g, phase: Phase, t) {
         g.drawImage(sky, 0, 0);
         const hx = -Math.round((cam * 0.25) % W);
@@ -240,6 +258,12 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
           g.fillRect(60, 19, Math.round(200 * Math.min(1, p.x / LEVEL_END)), 4);
           g.fillStyle = '#c3402e';
           g.fillRect(258, 17, 4, 8);
+          // Tries left: one heart each, grey once used. The newest lost one flashes.
+          for (let i = 0; i < TRIPS; i++) {
+            const lost = i >= TRIPS - trips;
+            const flash = lost && i === TRIPS - trips && p.blink > 0 && Math.floor(t * 8) % 2 === 0;
+            heart(g, 6 + i * 10, 20, lost && !flash ? '#4a5a4e' : '#e2513b');
+          }
         }
 
         g.font = '8px "Press Start 2P", monospace';
@@ -256,6 +280,12 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
     },
   });
   await game.start();
+}
+
+const HEART = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
+function heart(g: CanvasRenderingContext2D, x: number, y: number, color: string) {
+  g.fillStyle = color;
+  HEART.forEach((row, r) => [...row].forEach((ch, c) => ch === 'X' && g.fillRect(x + c, y + r, 1, 1)));
 }
 
 function confetti(g: CanvasRenderingContext2D, t: number) {
