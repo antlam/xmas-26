@@ -12,12 +12,13 @@ import { COLORS, COLOR_NAMES, PET_STYLE_NAMES, SPRITE_H, SPRITE_W, STYLE_NAMES, 
 import './day06.css';
 import { type IconName, setLabel, withIcon } from '../../lib/icons';
 
-type Part = 'hat' | 'ears' | 'tunic' | 'shoes';
+type Part = 'hat' | 'ears' | 'tunic' | 'shoes' | 'extra';
 const PARTS: { id: Part; label: string; icon: IconName }[] = [
   { id: 'hat', label: 'Hats', icon: 'hat' },
   { id: 'ears', label: 'Ears', icon: 'ear' },
   { id: 'tunic', label: 'Tunics', icon: 'shirt' },
   { id: 'shoes', label: 'Shoes', icon: 'shoe' },
+  { id: 'extra', label: 'Accessories', icon: 'gift' },
 ];
 /** What each part is called for the pet, in place of the elf's. */
 const PET_PARTS: Record<Part, { label: string; icon: IconName }> = {
@@ -25,6 +26,7 @@ const PET_PARTS: Record<Part, { label: string; icon: IconName }> = {
   ears: { label: 'Dog / Cat', icon: 'paw' },
   tunic: { label: 'Sweaters', icon: 'shirt' },
   shoes: { label: 'Collars', icon: 'bell' },
+  extra: { label: 'Accessories', icon: 'gift' },
 };
 const KEY = 'day06.elves';
 const NAMES_KEY = 'day06.names'; // the names you type under the elves (kept in this browser only)
@@ -42,15 +44,15 @@ const KID = 2; // the third one is the kid: a shorter elf
 const centreX = (i: number) => (ORIGINS[i] + SPRITE_W / 2) * PX;
 
 /** Which rows of the sprite each part's preview shows. */
-const CROP: Record<Part, [number, number]> = { hat: [0, 10], ears: [5, 10], tunic: [13, 9], shoes: [20, 6] };
-const KID_CROP: Record<Part, [number, number]> = { hat: [3, 10], ears: [8, 10], tunic: [16, 8], shoes: [20, 6] };
-const PET_CROP: Record<Part, [number, number]> = { hat: [4, 13], ears: [8, 18], tunic: [16, 10], shoes: [10, 13] };
+const CROP: Record<Part, [number, number]> = { hat: [0, 10], ears: [5, 10], tunic: [13, 9], shoes: [20, 6], extra: [9, 14] };
+const KID_CROP: Record<Part, [number, number]> = { hat: [3, 10], ears: [8, 10], tunic: [16, 8], shoes: [20, 6], extra: [10, 14] };
+const PET_CROP: Record<Part, [number, number]> = { hat: [4, 13], ears: [8, 18], tunic: [16, 10], shoes: [10, 13], extra: [12, 14] };
 
 const DEFAULTS: Outfit[] = [
-  { hat: { style: 0, color: 0 }, ears: { style: 0 }, tunic: { style: 1, color: 0 }, shoes: { style: 1, color: 3 } },
-  { hat: { style: 2, color: 1 }, ears: { style: 1 }, tunic: { style: 2, color: 1 }, shoes: { style: 0, color: 0 } },
-  { hat: { style: 1, color: 2 }, ears: { style: 2 }, tunic: { style: 0, color: 3 }, shoes: { style: 2, color: 0 } },
-  { hat: { style: 0, color: 0 }, ears: { style: 0 }, tunic: { style: 0, color: 1 }, shoes: { style: 0, color: 0 } },
+  { hat: { style: 0, color: 0 }, ears: { style: 0 }, tunic: { style: 1, color: 0 }, shoes: { style: 1, color: 3 }, extra: { style: 0, color: 0 } },
+  { hat: { style: 2, color: 1 }, ears: { style: 1 }, tunic: { style: 2, color: 1 }, shoes: { style: 0, color: 0 }, extra: { style: 0, color: 0 } },
+  { hat: { style: 1, color: 2 }, ears: { style: 2 }, tunic: { style: 0, color: 3 }, shoes: { style: 2, color: 0 }, extra: { style: 0, color: 0 } },
+  { hat: { style: 0, color: 0 }, ears: { style: 0 }, tunic: { style: 0, color: 1 }, shoes: { style: 0, color: 0 }, extra: { style: 0, color: 0 } },
 ];
 
 let cleanup: (() => void) | null = null;
@@ -219,6 +221,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     });
     const current = elves[who][part];
     const styleNames = who === PET ? PET_STYLE_NAMES : STYLE_NAMES;
+    styleRow.classList.toggle('three', styleNames[part].length > 4);
     styleRow.replaceChildren(
       ...styleNames[part].map((name, s) => {
         const b = h('button', { class: 'style-btn', type: 'button', 'aria-label': name, title: name, 'aria-pressed': String(current.style === s) });
@@ -248,6 +251,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
       if (who !== PET) o.ears = { style: r(4) }; // the pet stays a dog or a cat
       o.tunic = { style: r(4), color: r(6) };
       o.shoes = { style: r(4), color: r(6) };
+      o.extra = { style: r(6), color: r(6) };
     });
     sfx.bonus();
   });
@@ -276,7 +280,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
       o.textAlign = 'center';
       o.fillStyle = '#2b2218';
       names.forEach((n, i) => o.fillText(n, centreX(i) * scale, 604 * scale));
-      return await addToGallery(6, 'Elf Family', out);
+      return await addToGallery(ctx.day, 'Elf Family', out);
     } catch {
       return false;
     }

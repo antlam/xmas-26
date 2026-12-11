@@ -307,7 +307,7 @@ function catcherSwitch(container: HTMLElement, who: Who, hasSnowman: boolean, on
     b.dataset.who = id;
     if (id === 'snowman' && !hasSnowman) {
       b.disabled = true;
-      b.title = 'Build a snowman on Day 2 first';
+      b.title = 'Build a snowman on Day 3 first';
     }
     b.addEventListener('click', () => {
       if (b.disabled) return;

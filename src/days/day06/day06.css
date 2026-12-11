@@ -20,6 +20,8 @@
 
 /* Style choices: a crop of the character wearing each option */
 .style-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.style-row.three { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.style-row.three .style-btn { height: 64px; }
 .style-btn {
   height: 70px; border: 0; background: #d7ebf6; cursor: pointer; padding: 6px; margin: 4px;
   box-shadow: 0 0 0 4px var(--ink), inset 0 -5px 0 #0001;

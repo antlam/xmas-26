@@ -13,34 +13,34 @@
   },
   "days": {
     "1": {
+      "title": "Elf Yourselves",
+      "message": "Time to become elves! Pick hats, ears and shoes for everyone.",
+      "activity": "Elf helper night: everybody secretly does one kind job for someone else in the family."
+    },
+    "2": {
       "title": "String the Lights",
       "message": "Our house needs to sparkle! Click the glowing dots to hang the lights, then flip the big switch.",
       "activity": "Go for a walk or a drive after dinner and count the houses with lights. Who can spot the most colours?"
     },
-    "2": {
+    "3": {
       "title": "Build a Snowman",
       "message": "Brrr! Let's build a snowman. Drag each piece onto him, or just click it!",
       "activity": "Make a snowman out of anything you can find: pillows, socks, or marshmallows and toothpicks. Give him a name!"
     },
-    "3": {
+    "4": {
       "title": "Reindeer Catch",
       "message": "The reindeer are hungry! Use the arrow keys to catch the carrots. Golden ones are extra special.",
       "activity": "Reindeer games! Play a round of Simon Says, but everyone has to do it with reindeer antlers (hands on your head)."
     },
-    "4": {
+    "5": {
       "title": "Gingerbread Icing",
       "message": "Your mouse is a piping bag! Decorate the gingerbread house any way you like.",
       "activity": "Bake or decorate cookies together. Grown-ups get one rule: they must use sprinkles."
     },
-    "5": {
+    "6": {
       "title": "Snow Day Dash",
       "message": "Run, jump and collect cookies all the way to Santa's house!",
       "activity": "Build a blanket fort and read a winter story inside it with a flashlight."
-    },
-    "6": {
-      "title": "Elf Yourselves",
-      "message": "Time to become elves! Pick hats, ears and shoes for everyone.",
-      "activity": "Elf helper night: everybody secretly does one kind job for someone else in the family."
     },
     "7": {
       "title": "Northern Lights Painter",

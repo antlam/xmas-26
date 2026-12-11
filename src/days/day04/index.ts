@@ -350,7 +350,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
     g.drawImage(bg.canvas, 0, 0);
     g.drawImage(done.canvas, 0, 0);
     doneBtn.disabled = true;
-    const ok = await addToGallery(4, 'Gingerbread House', out);
+    const ok = await addToGallery(ctx.day, 'Gingerbread House', out);
     doneBtn.disabled = false;
     sfx.win();
     toast(ok ? pick(['Yum! Saved to your gallery! 🖼️', 'Delicious! Saved to your gallery! 🖼️']) : 'Looks yummy! (It could not be saved on this computer.)');

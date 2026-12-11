@@ -8,6 +8,8 @@ export interface Outfit {
   ears: { style: number };
   tunic: { style: number; color: number };
   shoes: { style: number; color: number };
+  /** Something to hold (the pet's sits beside them). Style 0 is nothing. */
+  extra: { style: number; color: number };
 }
 
 export const SPRITE_W = 16;
@@ -20,12 +22,14 @@ export const STYLE_NAMES = {
   ears: ['Pointy ears', 'Super long ears', 'Droopy ears', 'Tiny ears'],
   tunic: ['Zigzag tunic', 'Belt and trim', 'Cozy sweater', 'Bell collar'],
   shoes: ['Curly shoes', 'Boots', 'Jingle shoes', 'Slippers'],
+  extra: ['Nothing', 'Candy cane', 'Present', 'Balloon', 'Hot cocoa', 'Teddy bear'],
 };
 export const PET_STYLE_NAMES = {
   hat: STYLE_NAMES.hat,
   ears: ['Puppy', 'Spotty dog', 'Orange cat', 'Grey cat'],
   tunic: ['Stripy sweater', 'Zigzag sweater', 'Cozy coat', 'Snowflake sweater'],
   shoes: ['Bell collar', 'Bow tie', 'Scarf', 'Jingle collar'],
+  extra: STYLE_NAMES.extra,
 };
 
 const OUT = '#2b1d1d';
@@ -185,6 +189,58 @@ function shoes(s: Sprite, style: number, c: string) {
   }
 }
 
+const BEAR = '#a8693c';
+const COCOA = '#6b4226';
+const STRING = '#7a6a5a';
+
+/**
+ * An accessory, three pixels wide. (x, y) is where it's held: its left column,
+ * and the row of the hand. The colour picks the cane stripes, the wrapping,
+ * the balloon, the mug or the bear's bow.
+ */
+function accessory(s: Sprite, style: number, c: string, x: number, y: number) {
+  switch (style) {
+    case 1: // candy cane, hook at the top
+      for (let r = y - 2; r <= y + 2; r++) s.set(x, r, r % 2 ? c : CREAM);
+      s.set(x + 1, y - 3, c);
+      s.set(x + 2, y - 2, CREAM);
+      s.set(x + 2, y - 1, c);
+      break;
+    case 2: // present with a ribbon and a bow
+      s.rect(x, y - 1, 3, 3, c);
+      s.rect(x + 1, y - 1, 1, 3, light(c) ? BERRY : GOLD);
+      s.rect(x, y, 3, 1, light(c) ? BERRY : GOLD);
+      s.set(x, y - 2, GOLD);
+      s.set(x + 2, y - 2, GOLD);
+      break;
+    case 3: // balloon on a string
+      s.rect(x, y - 7, 3, 3, c);
+      s.set(x + 1, y - 8, c);
+      s.set(x + 1, y - 4, c);
+      s.set(x, y - 7, CREAM);
+      s.set(x + 1, y - 3, STRING);
+      s.set(x, y - 2, STRING);
+      s.set(x, y - 1, STRING);
+      break;
+    case 4: // hot cocoa with a marshmallow
+      s.rect(x, y - 1, 2, 3, c);
+      s.rect(x, y - 1, 2, 1, COCOA);
+      s.set(x + 1, y - 2, CREAM);
+      s.set(x + 2, y, c);
+      break;
+    case 5: // teddy bear with a bow
+      s.set(x, y - 3, BEAR);
+      s.set(x + 2, y - 3, BEAR);
+      s.rect(x, y - 2, 3, 2, BEAR);
+      s.set(x + 1, y - 2, INK);
+      s.rect(x, y, 3, 2, BEAR);
+      s.set(x + 1, y, c);
+      s.set(x, y + 2, BEAR);
+      s.set(x + 2, y + 2, BEAR);
+      break;
+  }
+}
+
 /** A kid elf is three rows shorter: same head, smaller body and legs. */
 export function drawElf(i: number, o: Outfit, kid = false): Sprite {
   const s = new Sprite(SPRITE_W, SPRITE_H);
@@ -196,6 +252,8 @@ export function drawElf(i: number, o: Outfit, kid = false): Sprite {
   legs(s, COLORS[o.tunic.color], kid);
   shoes(s, o.shoes.style, COLORS[o.shoes.color]);
   hat(s, o.hat.style, COLORS[o.hat.color], top);
+  // Held in their right hand (on our right).
+  accessory(s, o.extra.style, COLORS[o.extra.color], 12, kid ? 19 : 18);
   s.outline(OUT);
   return s;
 }
@@ -305,6 +363,8 @@ export function drawPet(o: Outfit): Sprite {
   petHead(s, a);
   petCollar(s, o.shoes.style, COLORS[o.shoes.color]);
   hat(s, o.hat.style, COLORS[o.hat.color], 11);
+  // Sitting beside them on the snow.
+  accessory(s, o.extra.style, COLORS[o.extra.color], 1, 22);
   s.outline(OUT);
   return s;
 }

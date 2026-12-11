@@ -54,11 +54,11 @@ All text lives in `src/data/content.json`:
 
 | Key | What it is |
 | --- | --- |
-| `family.names`, `family.pet` | Names (or initials) of the three of us, and the pet, for Day 6 |
+| `family.names`, `family.pet` | Names (or initials) of the three of us, and the pet, for Day 1 (Elf Yourselves) |
 | `home` | Home-screen headline messages |
 | `days."1"` … `days."12"` | Each day's `title`, `message` and `activity` (neither is shown at the moment) |
-| `snowmanLines` | Silly things the Day 2 snowman says |
-| `reindeerNames`, `reindeerCheers` | Day 3 reindeer names and end-of-game cheers |
+| `snowmanLines` | Silly things the Day 3 snowman says |
+| `reindeerNames`, `reindeerCheers` | Day 4 reindeer names and end-of-game cheers |
 | `roomMoments` | Day 10: the family moment shown in each room |
 | `spelling` | Day 11 (ages 7–10): word lists under `christmas` and `everyday`, each with `easy` (5–7 letters, ages 7–8; the first letter is shown) and `tricky` (6–11 letters with silent letters and tricky endings, ages 9–10); `roundSize`, `cheers`, `tryAgain` and the `done` line. Each word needs a picture in `src/days/day11/sprites.ts` (others show a present) |
 | `holoCards`, `secretCard` | Day 12 trading cards: name, title, stats, flavour text |
@@ -97,9 +97,10 @@ To use a different file name or format, change its path in `assets.json`.
 All positions are in the house picture's own pixels (1600×1000):
 
 - `doors`: the 12 things you click on the home screen (`x`, `y`, `w`, `h`): Day 1
-  is the left window, 2 the snowman, 3 the tree, 4 the right window, 5 and 7-9
-  presents on the roof, 6, 10 and 11 presents in the yard, and 12 the front door.
-- `lightPoints`: the dots you click on Day 1 to hang lights. Keep the `id`s
+  is the present in the yard by the snowman, 2 the left window, 3 the snowman,
+  4 the tree, 5 the right window, 6-9 presents on the roof, 10 and 11 presents
+  in the yard, and 12 the front door.
+- `lightPoints`: the dots you click on Day 2 to hang lights. Keep the `id`s
   stable once lights are saved, or saved strands will lose those points.
 - `rooms`: Day 10's rooms; `hit` is the clickable area and `windows` are the
   panes that glow when the room is lit.
@@ -112,17 +113,20 @@ All positions are in the house picture's own pixels (1600×1000):
 - `src/home.ts`: the house, doors, snowfall, and saved lights/rooms/snowflakes.
 - `src/shell.ts`: the page around each day (title, Back to House, music and
   sound buttons; sound is off by default).
-- `src/lib/flat.ts`: flat pixel-art helpers. Day 2's snowman and snowglobe
-  (`src/days/day02/pieces.ts`) and Day 6's elves and pet (`src/days/day06/elf.ts`)
+- `src/lib/flat.ts`: flat pixel-art helpers. Day 3's snowman and snowglobe
+  (`src/days/day02/pieces.ts`) and Day 1's elves and pet (`src/days/day06/elf.ts`)
   are drawn in code, one pixel at a time, so they have no image files.
 - `src/lib/music.ts`: background songs (Jingle Bells, Good King Wenceslas, Deck
   the Halls, Silent Night, We Wish You a Merry Christmas, all public domain) as
   a chiptune, with a swing feel on the bouncy ones. There are no spoken voices. Plays while sound is
   on and the music button (♪) is on; pauses on Day 8, which makes its own music.
-- `src/days/dayNN/index.ts`: each day exports `mount(container, ctx)` and
-  `unmount()`. Register new days in `src/days/registry.ts`; days not built yet
-  show a "still being wrapped" placeholder in preview.
-- `src/engine/`: shared retro arcade engine for Days 3, 5 and 11
+- `src/days/dayNN/index.ts`: each game exports `mount(container, ctx)` and
+  `unmount()`. `src/days/registry.ts` says which game opens on which day. The
+  folder numbers are the games' original days and no longer match for Days 1-6:
+  Day 1 is `day06` (Elf Yourselves), then `day01`-`day05` are Days 2-6. The
+  folders and save keys kept their names so nothing saved is lost.
+  Days not built yet show a "still being wrapped" placeholder in preview.
+- `src/engine/`: shared retro arcade engine for Days 4, 6 and 11
   (fixed-timestep loop, arrows/WASD/Space input, sprite loader, AABB
   collisions, HUD, start and end screens, arcade cabinet frame). The pixel
   font (Press Start 2P, OFL) is bundled from `@fontsource`.
