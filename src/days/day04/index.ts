@@ -92,58 +92,78 @@ function drawAction(g: CanvasRenderingContext2D, a: Action) {
   g.restore();
 }
 
-/** Placeholder gingerbread house, used until day04-gingerbread-house.png exists. */
+/**
+ * Placeholder gingerbread house, used until day04-gingerbread-house.png exists.
+ * Shaped like our bungalow: a wide, low house with a hip roof, a tall chimney up
+ * the outside of the left wall, two big windows and a raised front door with
+ * steps coming down to the left.
+ */
 function drawPlaceholderHouse(g: CanvasRenderingContext2D) {
   const ginger = '#c98b52';
+  const dark = '#b97a44';
   const edge = '#8f5a2f';
+  const glow = '#f5d27a';
   g.lineJoin = 'round';
-  // chimney
-  g.fillStyle = ginger;
   g.strokeStyle = edge;
   g.lineWidth = 8;
-  g.beginPath();
-  g.rect(560, 120, 60, 110);
-  g.fill();
-  g.stroke();
-  // walls
-  g.beginPath();
-  g.roundRect(220, 290, 460, 300, 10);
-  g.fill();
-  g.stroke();
-  // roof
-  g.fillStyle = '#b97a44';
-  g.beginPath();
-  g.moveTo(170, 310);
-  g.lineTo(450, 80);
-  g.lineTo(730, 310);
-  g.closePath();
-  g.fill();
-  g.stroke();
-  // door and windows
-  g.fillStyle = '#8f5a2f';
-  g.beginPath();
-  g.moveTo(400, 590);
-  g.lineTo(400, 470);
-  g.arc(450, 470, 50, Math.PI, 0);
-  g.lineTo(500, 590);
-  g.closePath();
-  g.fill();
-  for (const x of [270, 560]) {
+  const shape = (fill: string, draw: () => void) => {
+    g.fillStyle = fill;
     g.beginPath();
-    g.roundRect(x, 370, 80, 80, 8);
-    g.fillStyle = '#f5d27a';
+    draw();
     g.fill();
     g.stroke();
+  };
+  // walls: the upper storey, and a darker lower band
+  shape(ginger, () => g.roundRect(140, 320, 620, 265, 8));
+  shape(dark, () => g.rect(140, 470, 620, 115));
+  // tall chimney up the outside of the left wall
+  shape(ginger, () => g.roundRect(92, 110, 56, 475, 6));
+  shape(edge, () => g.rect(86, 100, 68, 18));
+  // hip roof
+  shape(dark, () => {
+    g.moveTo(100, 330);
+    g.lineTo(270, 180);
+    g.lineTo(640, 180);
+    g.lineTo(800, 330);
+    g.closePath();
+  });
+  // windows: narrow, wide, narrow
+  const windowAt = (x: number, panes: number[]) => {
+    let px = x;
+    for (const w of panes) {
+      shape(glow, () => g.roundRect(px, 360, w, 82, 6));
+      px += w + 8;
+    }
+  };
+  windowAt(190, [44, 100, 44]);
+  windowAt(560, [40, 90, 40]);
+  // porch: raised floor, door, post and steps down to the left
+  shape(dark, () => g.rect(430, 470, 110, 115));
+  shape(edge, () => g.roundRect(444, 352, 66, 118, 6));
+  shape(glow, () => g.roundRect(458, 366, 38, 26, 4));
+  g.fillStyle = edge;
+  g.fillRect(522, 340, 10, 130);
+  for (let i = 0; i < 4; i++) {
+    const sx = 330 + i * 25;
+    const sy = 585 - (i + 1) * 29;
+    shape(ginger, () => g.rect(sx, sy, 430 - sx, 585 - sy));
   }
-  // cookie freckles
+  // cookie freckles on the walls, avoiding the windows and door
   g.fillStyle = '#a8703c';
-  for (let i = 0; i < 70; i++) {
-    const x = rand(230, 670);
-    const y = rand(300, 580);
-    if (x > 395 && x < 505 && y > 415) continue;
+  const clear = [
+    [186, 356, 210, 90],
+    [556, 356, 186, 90],
+    [326, 352, 214, 233],
+  ];
+  let placed = 0;
+  while (placed < 70) {
+    const x = rand(150, 750);
+    const y = rand(330, 575);
+    if (clear.some(([cx, cy, cw, ch]) => x > cx && x < cx + cw && y > cy && y < cy + ch)) continue;
     g.beginPath();
     g.arc(x, y, 1.6, 0, Math.PI * 2);
     g.fill();
+    placed++;
   }
 }
 
