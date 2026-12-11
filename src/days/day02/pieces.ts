@@ -124,6 +124,5 @@ export const PIECES: Piece[] = [
 export const GLOBE = { cx: 55.5, cy: 20, r: 17, floor: 33 };
 /** Where the tray is, in art pixels. */
 export const TRAY = { x: 1, y: 1, w: 35, h: 33 };
-/** The snowman is finished when these are out, plus a few more pieces. */
+/** Once these are out, the snowman can talk. */
 export const CORE = ['bottom', 'middle', 'head'];
-export const ENOUGH = 8;

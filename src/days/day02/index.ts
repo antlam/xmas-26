@@ -7,7 +7,7 @@ import { SNOW, disc, gridCanvas, mosaic, rng } from '../../lib/flat';
 
 // Inside the glass: icy blues a shade deeper than the room, so the white snowman stands out.
 const GLASS = ['#b9daee', '#c3e0f1', '#aed3ea', '#cbe5f3', '#b4d7ec'];
-import { CORE, ENOUGH, GLOBE, PAL, PIECES, PX, TRAY, type Piece } from './pieces';
+import { CORE, GLOBE, PAL, PIECES, PX, TRAY, type Piece } from './pieces';
 import './day02.css';
 import { withIcon } from '../../lib/icons';
 
@@ -48,7 +48,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   const spots = loadSpots();
   const persist = () => save(KEYS.snowman, Object.fromEntries(spots));
 
-  box.append(backdrop());
+  box.append(...backdrop());
   const snow = snowfall(ctx.reducedMotion);
   box.append(snow.el, glassShine());
   const bubble = h('div', { class: 'speech', 'aria-live': 'polite' });
@@ -207,29 +207,14 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     sfx.silly();
   }
 
-  let wasDone = false;
+  // No ending: keep decorating as long as you like. Once all three snowballs
+  // are out he starts talking, and the day quietly counts as done.
   function update(justPlaced: boolean) {
-    // Finished: all three snowballs out, plus a few more pieces of any kind.
-    const done = CORE.every((id) => spots.has(id)) && spots.size >= ENOUGH;
-    box.classList.toggle('done', done);
-    again.hidden = !done;
-    if (!done) bubble.classList.remove('show');
-    if (done && !wasDone) {
-      if (justPlaced) {
-        setTimeout(() => {
-          sfx.win();
-          snow.flurry();
-          box.classList.add('cheer');
-          setTimeout(() => box.classList.remove('cheer'), 2000);
-          talk();
-          ctx.complete();
-        }, 450);
-      } else {
-        talk();
-        ctx.complete();
-      }
-    }
-    wasDone = done;
+    const built = CORE.every((id) => spots.has(id));
+    again.hidden = !built;
+    if (!built) bubble.classList.remove('show');
+    else if (justPlaced && !bubble.classList.contains('show')) talk();
+    if (built) ctx.complete({ quiet: true });
   }
 
   again.addEventListener('click', talk);
@@ -256,14 +241,20 @@ export function mount(container: HTMLElement, ctx: DayContext) {
 }
 
 /** The room, the tray, and the snowglobe (glass, snow floor and base), all in flat pixels. */
-function backdrop(): HTMLCanvasElement {
+function layer(cls: string) {
   const c = document.createElement('canvas');
   c.width = ART_W;
   c.height = ART_H;
-  c.className = 'pixel day02-bg';
+  c.className = `pixel day02-bg ${cls}`;
   c.style.width = `${ART_W * PX}px`;
   c.style.height = `${ART_H * PX}px`;
-  const g = c.getContext('2d')!;
+  return c;
+}
+
+/** The room and tray, then the snowglobe on its own layer so it can shake by itself. */
+function backdrop(): HTMLCanvasElement[] {
+  const c = layer('day02-room');
+  let g = c.getContext('2d')!;
   const rand = rng(7);
   // The room: soft lavender-blue tiles, a little darker near the floor.
   mosaic(g, 0, 0, ART_W, ART_H, 2, ['#e4e7f4', '#dde2f1', '#e9ecf7', '#d7dcee'], rand);
@@ -276,6 +267,8 @@ function backdrop(): HTMLCanvasElement {
   for (let x = TRAY.x; x < TRAY.x + TRAY.w; x += 2) (g.fillRect(x, TRAY.y, 1, 1), g.fillRect(x, TRAY.y + TRAY.h - 1, 1, 1));
   for (let y = TRAY.y; y < TRAY.y + TRAY.h; y += 2) (g.fillRect(TRAY.x, y, 1, 1), g.fillRect(TRAY.x + TRAY.w - 1, y, 1, 1));
 
+  const globe = layer('day02-globe');
+  g = globe.getContext('2d')!;
   const { cx, cy, r, floor } = GLOBE;
   const inside = (x: number, y: number, rr = r) => (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= rr * rr;
   // Shadow under the globe, then the glass: icy tiles inside the circle.
@@ -313,7 +306,7 @@ function backdrop(): HTMLCanvasElement {
   g.fillRect(baseX + 1, 39, 23, 1);
   g.fillStyle = '#b9c2dd';
   g.fillRect(baseX + 2, 40, 21, 1);
-  return c;
+  return [c, globe];
 }
 
 /** White shine on the glass, drawn above the snowman so it looks like it's inside. */

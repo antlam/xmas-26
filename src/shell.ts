@@ -68,9 +68,9 @@ export function openDay(root: HTMLElement, day: number): () => void {
     text,
     content,
     reducedMotion: reducedMotion(),
-    complete() {
+    complete(opts) {
       markCompleted(day);
-      if (cardShown) return;
+      if (cardShown || opts?.quiet) return;
       cardShown = true;
       // Let the day's own celebration land first.
       setTimeout(() => {
