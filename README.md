@@ -17,7 +17,7 @@ Anyone can read this repo, so:
   crawling, but anyone with the link can still open it.
 - Everything the family makes (lights, snowman, outfits, scores) is saved
   only in this browser on the computer you use: settings and progress in
-  localStorage, keepsake pictures (Days 4, 6, 7, 9) in the browser's
+  localStorage, keepsake pictures (Days 1, 5, 7, 9) in the browser's
   IndexedDB, because a few paintings would fill localStorage's ~5 MB.
   Nothing is uploaded.
 
@@ -73,7 +73,7 @@ whenever it's ready.
 2. Put it in `public/assets/`.
 3. Commit and push. That's it.
 
-Kid drawings for the retro games (Days 3, 5, 11) are shrunk to a small pixel
+Kid drawings for the retro games (Days 4 and 8) are shrunk to a small pixel
 size and drawn with crisp pixels, so bold, chunky drawings work best. Draw
 characters **facing right**.
 
@@ -99,7 +99,7 @@ All positions are in the house picture's own pixels (1600×1000):
   is the present in the yard by the snowman, 2 (Snowball Toss) the left window, 3 the snowman,
   4 the tree, 5 the right window, 6-9 presents on the roof, 10 and 11 presents
   in the yard, and 12 the front door.
-- `lightPoints`: the dots for String the Lights (`src/days/day01`, not on any day right now). Keep the `id`s
+- `lightPoints`: the dots for hanging lights, the first step of Day 11 (Light Up the House). Keep the `id`s
   stable once lights are saved, or saved strands will lose those points.
 - `rooms`: Day 11's rooms (each big window is one room across its three
   panes: the living room on the left, the bedroom on the right); `hit` is the clickable area and `windows` are the
@@ -119,17 +119,19 @@ All positions are in the house picture's own pixels (1600×1000):
 - `src/lib/music.ts`: background songs (Jingle Bells, Good King Wenceslas, Deck
   the Halls, Silent Night, We Wish You a Merry Christmas, all public domain) as
   a chiptune, with a swing feel on the bouncy ones. There are no spoken voices. Plays while sound is
-  on and the music button (♪) is on; pauses on Day 8, which makes its own music.
+  on and the music button (♪) is on; pauses on Day 6 (Jingle Keys), which makes its own music.
 - `src/days/dayNN/index.ts`: each game exports `mount(container, ctx)` and
   `unmount()`. `src/days/registry.ts` says which game opens on which day. The
   folder numbers are the games' original days and no longer match for Days 1-6:
   Day 1 is `day06` (Elf Yourselves), Day 2 is `snowball` (Snowball Toss, which
   uses the Day 1 elves via `src/days/day06/family.ts`), and `day02`-`day05` are
-  Days 3-6. Day 10 is `day11` (Spelling Presents) and Day 11 is `day10`
-  (Light Up the House). String the Lights (`day01`) is set aside, not on any day. The
+  Days 3-6, except that Snow Day Dash (`day05`) is Day 8 and Jingle Keys
+  (`day08`) is Day 6. Day 10 is `day11` (Spelling Presents) and Day 11 is `day10`
+  (Light Up the House), which starts with String the Lights: hang lights, flip
+  the switch, then light the rooms. `day01` is no longer a day of its own. The
   folders and save keys kept their names so nothing saved is lost.
   Days not built yet show a "still being wrapped" placeholder in preview.
-- `src/engine/`: shared retro arcade engine for Days 4, 6 and 11
+- `src/engine/`: shared retro arcade engine for Days 4 and 8
   (fixed-timestep loop, arrows/WASD/Space input, sprite loader, AABB
   collisions, HUD, start and end screens, arcade cabinet frame). The pixel
   font (Press Start 2P, OFL) is bundled from `@fontsource`.

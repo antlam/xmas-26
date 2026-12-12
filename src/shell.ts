@@ -8,7 +8,7 @@ import { soundToggle } from './lib/ui';
 import { pauseMusic } from './lib/music';
 
 // Days that make their own music: the background carols pause there.
-const OWN_MUSIC = [8];
+const OWN_MUSIC = [6]; // Jingle Keys
 import { withIcon } from './lib/icons';
 
 /** Builds the page around a day: title, tools and stage. Returns cleanup. */
