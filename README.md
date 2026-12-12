@@ -17,7 +17,7 @@ Anyone can read this repo, so:
   which are public like the rest of the site. Run each through
   `scripts/prep-photo.swift` first: it removes the GPS location (iPhone
   photos record exactly where they were taken), the camera and the date. No
-  people in them, and no house number.
+  faces in them, and no house number.
 - The site has `noindex, nofollow` and a `robots.txt` that disallows all
   crawling, but anyone with the link can still open it.
 - Everything the family makes (lights, snowman, outfits, scores) is saved
