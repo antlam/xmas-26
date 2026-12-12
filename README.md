@@ -109,9 +109,9 @@ All positions are in the house picture's own pixels (1600×1000):
 - Day 11's photos: put them in `src/days/day10/photos/<spot id>/` (spot ids:
   `living-room`, `front-door`, `kid-room`), prepared with
   `swift scripts/prep-photo.swift <iPhone photo> <spot folder>/1.jpg`. They
-  show in file-name order; each spot opens only its own photos. A message for each photo goes in `photoNotes` in
-  `src/data/content.json`, keyed `"<spot id>/<file name>"`; without one the
-  spot's `roomMoments` line shows.
+  show in file-name order; each spot opens only its own photos. Each group's caption, shown under all its photos, is its
+  `roomMoments` line in `src/data/content.json`. To give one photo its own
+  caption, add it to `photoNotes`, keyed `"<spot id>/<file name>"`.
 - `rooms`: Day 11's three spots: the living room (left window, all three
   panes), outside (the front door's glass panel) and the kitchen & bath
   (right window);
