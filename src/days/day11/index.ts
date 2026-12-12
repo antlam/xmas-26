@@ -1,4 +1,4 @@
-// Day 11: Spelling Presents (ages 7-10). Fill the boxes with letter tiles (or the keyboard)
+// Day 10: Spelling Presents (ages 7-10). Fill the boxes with letter tiles (or the keyboard)
 // at your own pace, change your mind any time, then press Check. Nothing is timed
 // and nothing is marked until Check. A right word gets confetti and wraps a present.
 import type { DayContext } from '../types';

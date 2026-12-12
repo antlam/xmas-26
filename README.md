@@ -59,8 +59,8 @@ All text lives in `src/data/content.json`:
 | `days."1"` … `days."12"` | Each day's `title`, `message` and `activity` (neither is shown at the moment) |
 | `snowmanLines` | Silly things the Day 3 snowman says |
 | `reindeerNames`, `reindeerCheers` | Day 4 reindeer names and end-of-game cheers |
-| `roomMoments` | Day 10: the family moment shown in each room |
-| `spelling` | Day 11 (ages 7–10): word lists under `christmas` and `everyday`, each with `easy` (5–7 letters, ages 7–8; the first letter is shown) and `tricky` (6–11 letters with silent letters and tricky endings, ages 9–10); `roundSize`, `cheers`, `tryAgain` and the `done` line. Each word needs a picture in `src/days/day11/sprites.ts` (others show a present) |
+| `roomMoments` | Day 11: the family moment shown in each room |
+| `spelling` | Day 10 (ages 7–10): word lists under `christmas` and `everyday`, each with `easy` (5–7 letters, ages 7–8; the first letter is shown) and `tricky` (6–11 letters with silent letters and tricky endings, ages 9–10); `roundSize`, `cheers`, `tryAgain` and the `done` line. Each word needs a picture in `src/days/day11/sprites.ts` (others show a present) |
 | `holoCards`, `secretCard` | Day 12 trading cards: name, title, stats, flavour text |
 
 ## Add art
@@ -101,7 +101,7 @@ All positions are in the house picture's own pixels (1600×1000):
   in the yard, and 12 the front door.
 - `lightPoints`: the dots for String the Lights (`src/days/day01`, not on any day right now). Keep the `id`s
   stable once lights are saved, or saved strands will lose those points.
-- `rooms`: Day 10's rooms (each big window is one room across its three
+- `rooms`: Day 11's rooms (each big window is one room across its three
   panes: the living room on the left, the bedroom on the right); `hit` is the clickable area and `windows` are the
   panes that glow when the room is lit.
 - `chimney`: the top of the chimney (not used by any day right now).
@@ -125,7 +125,8 @@ All positions are in the house picture's own pixels (1600×1000):
   folder numbers are the games' original days and no longer match for Days 1-6:
   Day 1 is `day06` (Elf Yourselves), Day 2 is `snowball` (Snowball Toss, which
   uses the Day 1 elves via `src/days/day06/family.ts`), and `day02`-`day05` are
-  Days 3-6. String the Lights (`day01`) is set aside, not on any day. The
+  Days 3-6. Day 10 is `day11` (Spelling Presents) and Day 11 is `day10`
+  (Light Up the House). String the Lights (`day01`) is set aside, not on any day. The
   folders and save keys kept their names so nothing saved is lost.
   Days not built yet show a "still being wrapped" placeholder in preview.
 - `src/engine/`: shared retro arcade engine for Days 4, 6 and 11

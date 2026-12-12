@@ -58,14 +58,14 @@
       "activity": "Fold paper and cut out real snowflakes. Tape them to a window."
     },
     "10": {
-      "title": "Light Up the House",
-      "message": "Click each room to turn on the lights and see what's inside.",
-      "activity": "Share your favourite memory from this year. Grown-ups go first!"
-    },
-    "11": {
       "title": "Spelling Presents",
       "message": "Spell each word, then press Check. Every right word wraps a present!",
       "activity": "Put out a snack for Santa and a carrot for the reindeer before bed."
+    },
+    "11": {
+      "title": "Light Up the House",
+      "message": "Click each room to turn on the lights and see what's inside.",
+      "activity": "Share your favourite memory from this year. Grown-ups go first!"
     },
     "12": {
       "title": "Holiday Pack Opening",
