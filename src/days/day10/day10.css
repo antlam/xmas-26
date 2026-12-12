@@ -40,7 +40,7 @@
 .close-up[hidden] { display: none; }
 .close-card {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px;
-  max-width: 900px; height: 610px; padding: 18px 22px 16px; background: #fffdf7; rotate: -1deg;
+  width: 900px; flex: none; height: 610px; padding: 18px 22px 16px; background: #fffdf7; rotate: -1deg;
   box-shadow: 0 -6px 0 var(--ink), 0 6px 0 var(--ink), -6px 0 0 var(--ink), 6px 0 0 var(--ink), 0 20px 0 #0006;
 }
 .close-top { width: 100%; display: flex; align-items: baseline; gap: 14px; padding-right: 56px; }
@@ -60,7 +60,8 @@
   background: var(--cream); color: var(--ink); display: flex; align-items: center; justify-content: center;
   box-shadow: 0 -5px 0 var(--ink), 0 5px 0 var(--ink), -5px 0 0 var(--ink), 5px 0 0 var(--ink), 0 10px 0 #0006;
 }
-.close-arrow[hidden] { display: block; visibility: hidden; }
+/* A missing arrow keeps its space, so the card never moves. */
+.close-arrow.gone { visibility: hidden; }
 .close-arrow:hover { background: var(--butter); }
 .close-arrow:active { translate: 0 4px; }
 .close-arrow .px-icon { width: 34px; height: 34px; }

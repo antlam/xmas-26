@@ -146,11 +146,16 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     if (pos >= SONG.length) lyric.innerHTML = '<span class="now">Hooray! You played Jingle Bells! 🎉</span>';
   }
 
+  const ringTimers = new Map<number, number>();
+
+  /** Shows a key pressed for a moment (while its bell swings), then lets it back up. */
   function flash(i: number) {
     const el = keyEls[i];
     el.classList.remove('ring');
     void el.offsetWidth;
     el.classList.add('ring');
+    clearTimeout(ringTimers.get(i));
+    ringTimers.set(i, window.setTimeout(() => el.classList.remove('ring'), 600));
   }
 
   function press(i: number) {

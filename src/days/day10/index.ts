@@ -120,8 +120,9 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     cTitle.textContent = group.label;
     cCount.textContent = `${at + 1} / ${group.photos.length}`;
     cNote.textContent = notes[`${group.id}/${p.file}`] ?? captions[group.id] ?? '';
-    prev.hidden = at === 0;
-    next.hidden = at === group.photos.length - 1;
+    // Arrows at the ends fade out but keep their space, so the card stays put.
+    setArrow(prev, at > 0);
+    setArrow(next, at < group.photos.length - 1);
     // Reaching the last photo of a group counts as looking through it.
     if (at === group.photos.length - 1 && !seen.has(group.id)) {
       seen.add(group.id);
@@ -133,6 +134,12 @@ export function mount(container: HTMLElement, ctx: DayContext) {
         ctx.complete();
       }
     }
+  }
+
+  function setArrow(b: HTMLButtonElement, on: boolean) {
+    b.classList.toggle('gone', !on);
+    b.disabled = !on;
+    b.tabIndex = on ? 0 : -1;
   }
 
   function close() {
