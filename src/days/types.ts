@@ -4,8 +4,6 @@ export type Content = typeof contentJson;
 
 export interface DayText {
   title: string;
-  message: string;
-  activity: string;
 }
 
 export interface DayContext {

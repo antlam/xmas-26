@@ -156,7 +156,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
 
   game = new RetroGame({
     container,
-    title: who === 'snowman' ? 'SNOWMAN CATCH' : 'REINDEER CATCH',
+    title: 'CARROT CATCH',
     controls: ['ARROWS OR A / D TO MOVE'],
     hooks: {
       reset() {
@@ -225,7 +225,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
         ctx.complete();
       },
       hud: () => ({ left: `CARROTS ${score}`, right: `TIME ${Math.max(0, Math.ceil(ROUND - elapsed))}` }),
-      titleLines: () => [who === 'snowman' ? 'SNOWMAN CATCH' : 'REINDEER CATCH', `STARRING ${name()}`, '', 'CATCH THE CARROTS!', 'GOLDEN ONES = +5'],
+      titleLines: () => ['CARROT CATCH', `STARRING ${name()}`, '', 'CATCH THE CARROTS!', 'GOLDEN ONES = +5'],
       endLines: () => [
         "TIME'S UP!",
         `${name()} ${who === 'snowman' ? 'GOT' : 'ATE'} ${score}!`,
@@ -286,7 +286,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
     save(KEYS.catcher, who);
     fitCatcher();
     const marquee = container.querySelector('.marquee span');
-    if (marquee) marquee.textContent = who === 'snowman' ? 'SNOWMAN CATCH' : 'REINDEER CATCH';
+    if (marquee) marquee.textContent = 'CARROT CATCH';
     game?.canvas.focus({ preventScroll: true });
   });
 

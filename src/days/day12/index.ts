@@ -10,7 +10,8 @@ import './day12.css';
 import { setLabel, withIcon } from '../../lib/icons';
 
 const OPENED = 'day12.opened';
-const KEEPSAKE_DAYS: Record<number, string> = { 4: 'Gingerbread', 6: 'Elves', 7: 'Northern Lights', 9: 'Snowflake' };
+// Days whose pictures go in the gallery (by the day they're played on now).
+const KEEPSAKE_DAYS: Record<number, string> = { 1: 'Elves', 5: 'Gingerbread', 7: 'Aurora lights', 9: 'Snowflake' };
 const TYPE_ICON: Record<string, string> = { Hug: '🤗', Silly: '🤪', Magic: '✨' };
 
 let cleanup: (() => void) | null = null;
@@ -30,7 +31,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     const strip = h('div', { class: 'pack-strip' }, [h('span', { text: 'TEAR HERE ✂' })]);
     const face = h('div', { class: 'pack-face' }, [
       h('div', { class: 'pack-brand', text: 'Twelve Nights' }),
-      h('div', { class: 'pack-title', text: 'Christmas Card Pack' }),
+      h('div', { class: 'pack-title', text: 'Christmas Cards' }),
       h('div', { class: 'pack-star', text: '★' }),
       h('div', { class: 'pack-count', text: '4 shiny cards inside!' }),
     ]);
@@ -39,7 +40,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
       img.addEventListener('error', () => img.remove());
       face.prepend(img);
     }
-    const pack = h('div', { class: 'pack', role: 'button', tabindex: '0', 'aria-label': 'The Christmas card pack. Drag across the top to tear it open, or press Enter.' }, [strip, face]);
+    const pack = h('div', { class: 'pack', role: 'button', tabindex: '0', 'aria-label': 'The Christmas cards pack. Drag across the top to tear it open, or press Enter.' }, [strip, face]);
     const hint = h('div', { class: 'pack-hint' }, [h('span', { class: 'hand', text: '👆' }), h('span', { text: 'Drag across the top to tear it open!' })]);
     const skip = h('button', { class: 'btn', type: 'button', }, withIcon('picture', 'Skip to our pictures'));
     skip.hidden = !load<boolean>(OPENED, false);
@@ -224,7 +225,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     if (!box.isConnected) return;
     download.disabled = items.length === 0;
     if (!items.length) {
-      grid.append(h('p', { class: 'gallery-empty', text: 'No pictures yet! Make some on Days 4, 6, 7 and 9, and they will all be here.' }));
+      grid.append(h('p', { class: 'gallery-empty', text: 'No pictures yet! Make some on Days 1, 5, 7 and 9, and they will all be here.' }));
       return;
     }
     for (const it of items) {

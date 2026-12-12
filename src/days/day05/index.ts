@@ -99,7 +99,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
 
   game = new RetroGame({
     container,
-    title: 'SNOW DAY DASH',
+    title: "DASH TO SANTA'S",
     controls: ['SPACE OR W TO JUMP'],
     hooks: {
       reset() {
@@ -211,7 +211,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
         ctx.complete();
       },
       hud: () => ({ left: `COOKIES ${got}`, right: `SANTA ${Math.max(0, Math.ceil((LEVEL_END - p.x) / 40))}M` }),
-      titleLines: () => ['SNOW DAY DASH', `STARRING ${names[runner]}`, 'RUN TO SANTA\'S HOUSE!', 'SPACE TO JUMP AND GRAB COOKIES', `TRIP ${TRIPS} TIMES AND IT'S OVER`],
+      titleLines: () => ["DASH TO SANTA'S", `STARRING ${names[runner]}`, 'RUN TO SANTA\'S HOUSE!', 'SPACE TO JUMP AND GRAB COOKIES', `TRIP ${TRIPS} TIMES AND IT'S OVER`],
       endLines: () =>
         fallen > 0
           ? ['GAME OVER', `ONLY ${Math.max(0, Math.ceil((LEVEL_END - p.x) / 40))}M TO SANTA'S`, `COOKIES: ${got}`, 'TRY AGAIN!']

@@ -353,7 +353,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
 
   reset();
   showCard(
-    'Snowball Toss',
+    'Snowball fight!',
     [`${names.slice(0, 3).join(', ')} and ${names[PET]} are hiding behind the snow walls.`, 'Click to throw a snowball when someone pops up!', `Hitting ${names[PET]} is worth 3!`, `Hit ${STREAK} in a row for x2, then x3, x4. A miss starts it again!`],
     'Start',
   );

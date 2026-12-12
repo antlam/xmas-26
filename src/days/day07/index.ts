@@ -242,7 +242,7 @@ export async function mount(container: HTMLElement, ctx: DayContext) {
     g.drawImage(aurora.canvas, 0, 0);
     g.drawImage(front.canvas, 0, 0);
     done.disabled = true;
-    const ok = await addToGallery(ctx.day, 'Northern Lights', out);
+    const ok = await addToGallery(ctx.day, 'Aurora lights', out);
     done.disabled = false;
     sfx.win();
     toast(ok ? 'So magical! Saved to your gallery! 🖼️' : 'So magical! (It could not be saved on this computer.)');

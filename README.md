@@ -61,7 +61,7 @@ All text lives in `src/data/content.json`:
 | --- | --- |
 | `family.names`, `family.pet` | Names (or initials) of the three of us, and the pet, for Day 1 (Elf Yourselves) |
 | `home` | The home-screen title |
-| `days."1"` … `days."12"` | Each day's `title`, `message` and `activity` (neither is shown at the moment) |
+| `days."1"` … `days."12"` | Each day's `title` (shown at the top of the day and on its door) |
 | `snowmanLines` | Silly things the Day 3 snowman says |
 | `reindeerNames`, `reindeerCheers` | Day 4 reindeer names and end-of-game cheers |
 | `roomMoments` | Day 11: the family moment shown in each room |
