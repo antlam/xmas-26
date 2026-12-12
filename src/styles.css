@@ -113,13 +113,12 @@ button { font: inherit; }
 .door:active .door-face { transform: translateY(3px); }
 .badge-shadow { fill: #16302099; }
 
-/* Locked: frosted, padlock, number and countdown. */
+/* Locked: a quiet cream badge on top of the art. */
 .door.locked { cursor: not-allowed; }
-.door-lock { fill: var(--sage-deep); }
-.locked-num { font-size: 44px; fill: var(--sage-deep); }
-.door-count { font-family: var(--pixel); font-size: 17px; fill: var(--pine); text-anchor: middle; dominant-baseline: middle; }
-.door.locked:hover .frost { fill-opacity: 0.9; }
-.door.locked:hover .door-lock, .door.locked:hover .locked-num { fill: var(--pine); }
+.locked-badge { fill: #efe3c8; stroke: var(--pine-dark); stroke-width: 4; }
+.door-lock { fill: #8a7d66; }
+.door.locked:hover .locked-badge { fill: #f6eedd; }
+.door.locked:hover .door-lock { fill: var(--pine); }
 .door.locked:active .door-face { transform: none; }
 
 /* Ready: glowing frame and red badge (and tonight's caret). */

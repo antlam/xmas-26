@@ -1,6 +1,6 @@
 import content from './data/content.json';
 import house from './data/house.json';
-import { isUnlocked, latestUnlocked, msUntil, sleepsUntil, unlockTime } from './config';
+import { isUnlocked, latestUnlocked, sleepsUntil, unlockTime } from './config';
 import { createPixelHouse } from './lib/pixelHouse';
 import { pixelArt } from './engine/sprites';
 import { pixelCanvas } from './lib/pixel';
@@ -11,15 +11,6 @@ import { sfx } from './lib/sound';
 import { isOpened, load, KEYS } from './lib/storage';
 import { soundToggle, toast } from './lib/ui';
 
-const fmt = (n: number) => String(n).padStart(2, '0');
-
-function countdownText(day: number): string {
-  const sleeps = sleepsUntil(day);
-  if (sleeps > 1) return `${sleeps} sleeps`;
-  const ms = msUntil(day);
-  const s = Math.floor(ms / 1000);
-  return `${fmt(Math.floor(s / 3600))}:${fmt(Math.floor((s % 3600) / 60))}:${fmt(s % 60)}`;
-}
 
 // Pixel shapes for the doors ('#' is a filled pixel).
 const LOCK = ['..###..', '.#...#.', '.#...#.', '#######', '###.###', '###.###', '#######'];
@@ -120,13 +111,11 @@ export function mountHome(root: HTMLElement): () => void {
       // Everything that lifts on hover and dips when pressed.
       const face = svg('g', { class: 'door-face' }, g);
       if (state === 'locked') {
-        // Frosted over, with a padlock, the number and a countdown.
-        svg('rect', { class: 'frost', x: d.x, y: d.y, width: d.w, height: d.h, fill: 'url(#pxfrost)' }, g);
-        g.insertBefore(g.lastChild!, face); // frost stays put under the face
-        pixels(LOCK, 5, cx - 17, cy - 58, 'door-lock', face);
-        svg('text', { class: 'door-num locked-num', x: cx, y: cy + 4 }, face).textContent = String(d.day);
-        count = svg('text', { class: 'door-count', x: cx, y: cy + 44 }, face);
-        count.textContent = countdownText(d.day);
+        // Locked: the art shows through, with a cream badge and a padlock (the
+        // number only shows once it's time). Clicking says how many sleeps are left.
+        svg('rect', { class: 'badge-shadow', x: cx - 26, y: cy - 20, width: 52, height: 52 }, face);
+        svg('rect', { class: 'locked-badge', x: cx - 26, y: cy - 26, width: 52, height: 52 }, face);
+        pixels(LOCK, 4, cx - 14, cy - 14, 'door-lock', face);
       } else if (state === 'ready') {
         // Ready to open: a glowing frame and a red badge; tonight's also gets
         // the red caret bobbing above it.
@@ -174,14 +163,13 @@ export function mountHome(root: HTMLElement): () => void {
   drawDoors();
   const stopSnow = startSnow(snowCanvas, load<string[]>(KEYS.flakes, []));
 
-  // Tick the countdowns; redraw when a door unlocks at midnight.
+  // Redraw when a door unlocks at midnight.
   const timer = setInterval(() => {
     for (const [day, el] of doorEls) {
       if (el.state === 'locked' && isUnlocked(day)) {
         drawDoors();
         return;
       }
-      if (el.count) el.count.textContent = countdownText(day);
     }
   }, 1000);
 
