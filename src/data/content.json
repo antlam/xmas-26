@@ -10,7 +10,7 @@
   "days": {
     "1": {
       "title": "Elf Yourselves",
-      "message": "Time to become elves! Pick hats, ears and shoes for everyone.",
+      "message": "Time to become elves! Dress everyone up, then press Save.",
       "activity": "Elf helper night: everybody secretly does one kind job for someone else in the family."
     },
     "2": {
@@ -39,13 +39,13 @@
       "activity": "Have a family sing-along. Everyone picks one song, and you must do the actions."
     },
     "7": {
-      "title": "Northern Lights Painter",
+      "title": "Northern Lights",
       "message": "Paint the sky with glowing Northern Lights. Drag across the sky!",
       "activity": "Turn off the lights and make a light show on the ceiling with flashlights. Make it wiggle like the Northern Lights!"
     },
     "8": {
       "title": "Snow Day Dash",
-      "message": "Run, jump and collect cookies all the way to Santa's house!",
+      "message": "Run and jump all the way to Santa's house! Three trips and it's game over.",
       "activity": "Build a blanket fort and read a winter story inside it with a flashlight."
     },
     "9": {
@@ -59,12 +59,12 @@
       "activity": "Put out a snack for Santa and a carrot for the reindeer before bed."
     },
     "11": {
-      "title": "Light Up the House",
+      "title": "Memory Lane",
       "message": "Look back at the old house! Click a photo to see it up close.",
       "activity": "Share your favourite memory from this year. Grown-ups go first!"
     },
     "12": {
-      "title": "Holiday Pack Opening",
+      "title": "Christmas Card Pack",
       "message": "Merry Christmas! Tear open the shiny pack to see who's inside.",
       "activity": "Look through all the pictures you made this year and pick a favourite to print."
     }

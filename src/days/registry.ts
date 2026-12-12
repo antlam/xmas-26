@@ -14,11 +14,11 @@ const loaders: Record<number, Loader> = {
   4: () => import('./day03/index.ts'), // Reindeer Catch
   5: () => import('./day04/index.ts'), // Gingerbread Icing
   6: () => import('./day08/index.ts'), // Jingle Keys
-  7: () => import('./day07/index.ts'), // Northern Lights Painter
+  7: () => import('./day07/index.ts'), // Northern Lights
   8: () => import('./day05/index.ts'), // Snow Day Dash
   9: () => import('./day09/index.ts'),
   10: () => import('./day11/index.ts'), // Spelling Presents
-  11: () => import('./day10/index.ts'), // Light Up the House
+  11: () => import('./day10/index.ts'), // Memory Lane
   12: () => import('./day12/index.ts'),
 };
 
