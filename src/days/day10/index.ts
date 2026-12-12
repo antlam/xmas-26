@@ -1,8 +1,7 @@
 // Day 11: Light Up the House. Click a spot on the house (a window or the front
-// door) to switch its light on and see a family moment. A red caret, like the
-// one on Day 1, bobs above each spot still to light. Each spot opens its own
-// group of before-the-renos photos full screen, with arrows to go through
-// that group.
+// door) to switch its light on and open its group of before-the-renos photos
+// full screen, with arrows to go through them. A red caret, like the one on
+// Day 1, bobs above each spot still to light.
 import house from '../../data/house.json';
 import type { DayContext } from '../types';
 import { createPixelHouse } from '../../lib/pixelHouse';
@@ -10,7 +9,7 @@ import { h, svg } from '../../lib/dom';
 import { sfx } from '../../lib/sound';
 import { KEYS, load, save } from '../../lib/storage';
 import './day10.css';
-import { icon, withIcon } from '../../lib/icons';
+import { icon } from '../../lib/icons';
 
 // Photos live in photos/<spot id>/, shown in file-name order. Prepare them
 // with scripts/prep-photo.swift first (it removes the location; see README).
@@ -41,7 +40,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   const notes = ((ctx.content as Record<string, unknown>).photoNotes ?? {}) as Record<string, string>;
   const slides = buildSlides();
   let lit = load<string[]>(KEYS.rooms, []).filter((id) => house.rooms.some((r) => r.id === id));
-  let shown: string | null = lit.at(-1) ?? null;
 
   const view = createPixelHouse('day10-house');
 
@@ -68,13 +66,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     return { id: room.id, g };
   });
 
-  const count = h('h3');
-  const cardLabel = h('div', { class: 'moment-label' });
-  const cardText = h('p', { class: 'moment-text' });
-  const card = h('div', { class: 'moment-card' }, [cardLabel, cardText]);
-  const chips = h('div', { class: 'moment-chips' });
-  const lightsOut = h('button', { class: 'btn', type: 'button' }, withIcon('moon', 'Lights out'));
-
   // The photo viewer: full screen, photo in the middle, message under it,
   // arrows on the left and right edges.
   const photo = h('img', { class: 'viewer-photo', alt: '' });
@@ -98,7 +89,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   container.replaceChildren(
     h('div', { class: 'day10' }, [
       h('div', { class: 'day10-sky' }, [view.el]),
-      h('div', { class: 'tool-panel day10-panel' }, [count, card, chips, lightsOut]),
     ]),
     viewer,
   );
@@ -111,31 +101,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
       const room = house.rooms.find((r) => r.id === id)!;
       g.setAttribute('aria-label', on ? `${room.label}: ${moments[id] ?? ''}` : `Turn on the ${room.label} light`);
     });
-    count.textContent = `${lit.length} of ${house.rooms.length} lights on`;
-    if (shown) {
-      const room = house.rooms.find((r) => r.id === shown)!;
-      cardLabel.textContent = room.label;
-      cardText.textContent = moments[shown] ?? '';
-      card.classList.remove('empty');
-    } else {
-      cardLabel.textContent = '';
-      cardText.textContent = 'Click a dark window or the door to switch on the light!';
-      card.classList.add('empty');
-    }
-    chips.replaceChildren(
-      ...lit.map((id) => {
-        const room = house.rooms.find((r) => r.id === id)!;
-        const b = h('button', { class: 'btn chip', type: 'button', text: room.label, 'aria-pressed': String(id === shown) });
-        b.addEventListener('click', () => {
-          shown = id;
-          sfx.click();
-          paint();
-          openPhotos(id);
-        });
-        return b;
-      }),
-    );
-    lightsOut.disabled = lit.length === 0;
   }
 
   /** Lights a spot (once), finishing the day when they're all on. */
@@ -153,11 +118,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
 
   function toggle(id: string) {
     if (!light(id)) sfx.click();
-    shown = id;
     paint();
-    card.classList.remove('pop');
-    void card.offsetWidth;
-    card.classList.add('pop');
     openPhotos(id);
   }
 
@@ -198,14 +159,6 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     else if (e.key === 'Escape') closeViewer();
   };
   window.addEventListener('keydown', onKey);
-
-  lightsOut.addEventListener('click', () => {
-    lit = [];
-    shown = null;
-    save(KEYS.rooms, lit);
-    sfx.click();
-    paint();
-  });
 
   paint();
   cleanup = () => (window.removeEventListener('keydown', onKey), view.destroy(), container.replaceChildren());
