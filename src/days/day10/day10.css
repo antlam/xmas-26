@@ -64,3 +64,6 @@
 .close-arrow:hover { background: var(--butter); }
 .close-arrow:active { translate: 0 4px; }
 .close-arrow .px-icon { width: 34px; height: 34px; }
+/* The tape comes off once you pick the photo up. */
+.tape { transition: opacity 0.12s; }
+.polaroid:hover .tape, .polaroid:focus-visible .tape { opacity: 0; }

@@ -3,8 +3,12 @@
 import { load } from '../../lib/storage';
 import { drawElf, drawPet, type Outfit } from './elf';
 
+// What the other games use: written only when Save is pressed on Day 1.
 export const OUTFITS_KEY = 'day06.elves';
 export const NAMES_KEY = 'day06.names'; // the names typed under the elves (kept in this browser only)
+// Day 1's work in progress since the last Save, so it survives a reload.
+export const DRAFT_OUTFITS_KEY = 'day06.elves.draft';
+export const DRAFT_NAMES_KEY = 'day06.names.draft';
 export const PET = 3; // the fourth one is the family pet (a dog or a cat)
 export const KID = 2; // the third one is the kid: a shorter elf
 
@@ -16,14 +20,14 @@ export const DEFAULT_OUTFITS: Outfit[] = [
 ];
 
 /** Saved outfits, with defaults filling anything missing (older saves have no accessory). */
-export function loadOutfits(): Outfit[] {
-  const saved = load<Outfit[]>(OUTFITS_KEY, []);
+export function loadOutfits(key = OUTFITS_KEY): Outfit[] {
+  const saved = load<Outfit[]>(key, []);
   return DEFAULT_OUTFITS.map((d, i) => ({ ...structuredClone(d), ...(saved[i] ?? {}) }));
 }
 
 /** The names under the elves, or the family's names from content.json. */
-export function loadNames(defaults: string[]): string[] {
-  const saved = load<string[]>(NAMES_KEY, []);
+export function loadNames(defaults: string[], key = NAMES_KEY): string[] {
+  const saved = load<string[]>(key, []);
   return defaults.map((n, i) => saved[i] || n);
 }
 

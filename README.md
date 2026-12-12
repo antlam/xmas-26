@@ -139,10 +139,12 @@ All positions are in the house picture's own pixels (1600×1000):
   `unmount()`. `src/days/registry.ts` says which game opens on which day. The
   folder numbers are the games' original days and no longer match for Days 1-6:
   Day 1 is `day06` (Elf Yourselves), Day 2 is `snowball` (Snowball Toss, which
-  uses the Day 1 elves via `src/days/day06/family.ts`), and `day02`-`day05` are
+  uses the Day 1 elves via `src/days/day06/family.ts`; the other games only
+  see the elves and names once Save is pressed on Day 1, and changes before
+  that are kept as a draft), and `day02`-`day05` are
   Days 3-6, except that Snow Day Dash (`day05`) is Day 8 and Jingle Keys
   (`day08`) is Day 6. Day 10 is `day11` (Spelling Presents) and Day 11 is `day10`
-  (Light Up the House). String the Lights (`day01`) is set aside, not on any day. The
+  (the memory scrapbook). String the Lights (`day01`) is set aside, not on any day. The
   folders and save keys kept their names so nothing saved is lost.
   Days not built yet show a "still being wrapped" placeholder in preview.
 - `src/engine/`: shared retro arcade engine for Days 4 and 8

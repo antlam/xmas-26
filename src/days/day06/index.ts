@@ -4,12 +4,12 @@ import type { DayContext } from '../types';
 import { fitBox, h } from '../../lib/dom';
 import { addToGallery } from '../../lib/gallery';
 import { sfx } from '../../lib/sound';
-import { save } from '../../lib/storage';
+import { load, remove, save } from '../../lib/storage';
 import { toast } from '../../lib/ui';
 import { blowUp } from '../../lib/pixel';
 import { ICE, ICE_LIGHT, SNOW, gridCanvas, mosaic, rng } from '../../lib/flat';
 import { COLORS, COLOR_NAMES, PET_STYLE_NAMES, SPRITE_H, SPRITE_W, STYLE_NAMES, type Outfit } from './elf';
-import { KID, NAMES_KEY, OUTFITS_KEY as KEY, PET, familySprite as sprite, loadNames, loadOutfits } from './family';
+import { DRAFT_NAMES_KEY, DRAFT_OUTFITS_KEY, KID, NAMES_KEY, OUTFITS_KEY, PET, familySprite as sprite, loadNames, loadOutfits } from './family';
 import './day06.css';
 import { type IconName, setLabel, withIcon } from '../../lib/icons';
 
@@ -50,8 +50,10 @@ let cleanup: (() => void) | null = null;
 
 export function mount(container: HTMLElement, ctx: DayContext) {
   const defaultNames = [...ctx.content.family.names, ctx.content.family.pet];
-  const names = loadNames(defaultNames);
-  const elves: Outfit[] = loadOutfits();
+  // Pick up unsaved changes from last time, else what was last saved.
+  const hasDraft = load<unknown>(DRAFT_OUTFITS_KEY, null) !== null || load<unknown>(DRAFT_NAMES_KEY, null) !== null;
+  const names = hasDraft ? loadNames(defaultNames, DRAFT_NAMES_KEY) : loadNames(defaultNames);
+  const elves: Outfit[] = hasDraft ? loadOutfits(DRAFT_OUTFITS_KEY) : loadOutfits();
   let who = 0;
   let part: Part = 'hat';
 
@@ -92,7 +94,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   const styleRow = h('div', { class: 'style-row' });
   const colorRow = h('div', { class: 'tool-row' });
   const mix = h('button', { class: 'btn', type: 'button' }, withIcon('dice', 'Mix it up!'));
-  const savePic = h('button', { class: 'btn primary big', type: 'button' }, withIcon('camera', 'Save picture'));
+  const savePic = h('button', { class: 'btn primary big', type: 'button' }, withIcon('camera', 'Save'));
 
   // Editable names under the characters: click and type.
   const nameInputs = names.map((n, i) => {
@@ -109,7 +111,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     input.style.left = `${centreX(i) - 98}px`;
     input.addEventListener('input', () => {
       names[i] = input.value.trim() || defaultNames[i];
-      save(NAMES_KEY, names);
+      saveDraft();
       whoBtns[i].textContent = names[i];
       hits[i].setAttribute('aria-label', `Dress ${names[i]}`);
     });
@@ -179,7 +181,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
 
   function apply(fn: (o: Outfit) => void) {
     fn(elves[who]);
-    save(KEY, elves);
+    saveDraft();
     sfx.pop();
     paint();
   }
@@ -251,12 +253,24 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     sfx.bonus();
   });
 
+  /** Changes since the last Save: kept for Day 1 only. */
+  function saveDraft() {
+    save(DRAFT_OUTFITS_KEY, elves);
+    save(DRAFT_NAMES_KEY, names);
+  }
+
+  // Save: the other games switch to these elves and names, and the picture
+  // goes in the gallery.
   savePic.addEventListener('click', async () => {
     savePic.disabled = true;
+    save(OUTFITS_KEY, elves);
+    save(NAMES_KEY, names);
+    remove(DRAFT_OUTFITS_KEY);
+    remove(DRAFT_NAMES_KEY);
     const ok = await exportPicture();
     savePic.disabled = false;
     sfx.win();
-    toast(ok ? 'Say cheese! Saved to your gallery!' : 'Great elves! (It could not be saved on this computer.)');
+    toast(ok ? 'Saved! Your elves will turn up in the other games.' : 'Saved! Your elves will turn up in the other games. (The picture could not be saved on this computer.)');
     ctx.complete();
   });
 
