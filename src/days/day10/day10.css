@@ -1,41 +1,66 @@
-.day10 { display: flex; height: 100%; }
-.day10-sky {
-  flex: 1; min-width: 0; padding: 18px 10px 0;
-  background: var(--sky);
+/* Day 11: a scrapbook page of polaroids from the old house. */
+.scrapbook {
+  position: relative; width: 100%; height: 100%;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 26px 30px 22px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 39px, #2b221812 39px 40px),
+    var(--grain), var(--paper);
+  box-shadow: inset 0 0 0 6px #d8c7a2, inset 0 0 60px #b89a6a40;
 }
-.room { cursor: pointer; outline: none; }
-.room-hit { fill: transparent; }
-/* Same red bobbing caret as Day 1: above every spot still to light, and on hover or keyboard focus. */
-.room-caret { display: none; animation: room-caret-bob 0.9s steps(2) infinite; }
-.room:not(.lit) .room-caret, .room:hover .room-caret, .room:focus-visible .room-caret { display: inline; }
-@keyframes room-caret-bob { from { transform: translateY(0); } to { transform: translateY(10px); } }
+.group { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.group-title {
+  margin: 0; display: flex; align-items: center; gap: 10px;
+  font-family: var(--pixel); font-size: 18px; line-height: 1.4; color: var(--berry);
+}
+.group-star { display: inline-flex; color: #2b221826; }
+.group-star .px-icon { width: 24px; height: 24px; }
+.group-star.on { color: var(--butter); filter: drop-shadow(2px 2px 0 var(--ink)); }
+.pile { position: relative; width: 360px; height: 470px; margin-top: 14px; }
+.group-caption { margin: 0; font-family: var(--hand); font-size: 30px; line-height: 1.2; color: var(--ink); text-align: center; }
 
-/* Before-the-renos photos: full screen, arrows on the edges, message underneath. */
-.photo-viewer {
-  position: fixed; inset: 0; z-index: 50; background: #140f0cee;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px 110px 30px;
+.polaroid {
+  position: absolute; width: 160px; padding: 10px 10px 34px; border: 0; cursor: pointer;
+  background: #fffdf7; rotate: var(--tilt, 0deg);
+  box-shadow: 0 2px 0 #0000001a, 3px 6px 14px #3b2a1640;
+  transition: rotate 0.15s, scale 0.15s, box-shadow 0.15s;
 }
-.photo-viewer[hidden] { display: none; }
-.viewer-top { width: 100%; display: flex; align-items: center; gap: 18px; }
-.viewer-label { font-family: var(--pixel); font-size: 22px; color: var(--butter); }
-.viewer-count { font-family: var(--pixel); font-size: 16px; color: #f6eedd99; }
-.viewer-close { margin-left: auto; min-height: 48px; }
-.viewer-frame {
-  flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center;
+.polaroid img { display: block; width: 140px; height: 175px; object-fit: cover; background: #ddd; }
+.polaroid:hover, .polaroid:focus-visible { rotate: 0deg; scale: 1.08; z-index: 5; box-shadow: 0 2px 0 #0000001a, 6px 14px 24px #3b2a1660; outline: none; }
+.polaroid:focus-visible { box-shadow: 0 0 0 5px var(--butter), 6px 14px 24px #3b2a1660; }
+.tape {
+  position: absolute; top: -12px; left: 50%; width: 70px; height: 24px; translate: -50% 0; rotate: -3deg;
+  background: #edc76aa6; box-shadow: 0 1px 0 #0000001a;
 }
-.viewer-photo {
-  max-width: 100%; max-height: 100%; object-fit: contain; background: var(--cream); padding: 10px;
-  box-shadow: 0 -6px 0 var(--ink), 0 6px 0 var(--ink), -6px 0 0 var(--ink), 6px 0 0 var(--ink), 0 18px 0 #0006;
+
+/* Close-up: a big photo card on a dimmed page. */
+.close-up {
+  position: absolute; inset: 0; z-index: 20; background: #2b2218d9;
+  display: flex; align-items: center; justify-content: center; gap: 26px;
 }
-.viewer-note { margin: 0; max-width: 900px; text-align: center; font-size: 30px; font-weight: 700; color: var(--cream); min-height: 1.3em; }
-.viewer-arrow {
-  position: absolute; top: 50%; translate: 0 -50%; width: 72px; height: 120px; border: 0; cursor: pointer;
+.close-up[hidden] { display: none; }
+.close-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  max-width: 900px; height: 610px; padding: 18px 22px 16px; background: #fffdf7; rotate: -1deg;
+  box-shadow: 0 -6px 0 var(--ink), 0 6px 0 var(--ink), -6px 0 0 var(--ink), 6px 0 0 var(--ink), 0 20px 0 #0006;
+}
+.close-top { width: 100%; display: flex; align-items: baseline; gap: 14px; padding-right: 56px; }
+.close-title { font-family: var(--pixel); font-size: 18px; color: var(--berry); }
+.close-count { font-family: var(--pixel); font-size: 14px; color: #2b221880; }
+.close-frame { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.close-photo { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.close-note { margin: 0; font-family: var(--hand); font-size: 38px; line-height: 1.1; color: var(--ink); text-align: center; }
+.close-shut {
+  position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; cursor: pointer;
+  background: var(--cream); color: var(--ink); display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 -4px 0 var(--ink), 0 4px 0 var(--ink), -4px 0 0 var(--ink), 4px 0 0 var(--ink);
+}
+.close-shut:hover { background: var(--butter); }
+.close-arrow {
+  flex: none; width: 70px; height: 110px; border: 0; cursor: pointer;
   background: var(--cream); color: var(--ink); display: flex; align-items: center; justify-content: center;
   box-shadow: 0 -5px 0 var(--ink), 0 5px 0 var(--ink), -5px 0 0 var(--ink), 5px 0 0 var(--ink), 0 10px 0 #0006;
 }
-.viewer-arrow[hidden] { display: none; }
-.viewer-arrow:hover { background: var(--butter); }
-.viewer-arrow:active { translate: 0 calc(-50% + 4px); }
-.viewer-arrow .px-icon { width: 36px; height: 36px; }
-.viewer-arrow.prev { left: 22px; }
-.viewer-arrow.next { right: 22px; }
+.close-arrow[hidden] { display: block; visibility: hidden; }
+.close-arrow:hover { background: var(--butter); }
+.close-arrow:active { translate: 0 4px; }
+.close-arrow .px-icon { width: 34px; height: 34px; }

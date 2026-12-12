@@ -106,16 +106,19 @@ All positions are in the house picture's own pixels (1600×1000):
   in the yard, and 12 the front door.
 - `lightPoints`: the dots for String the Lights (`src/days/day01`, not on any day right now). Keep the `id`s
   stable once lights are saved, or saved strands will lose those points.
-- Day 11's photos: put them in `src/days/day10/photos/<spot id>/` (spot ids:
-  `living-room`, `front-door`, `kid-room`), prepared with
-  `swift scripts/prep-photo.swift <iPhone photo> <spot folder>/1.jpg`. They
-  show in file-name order; each spot opens only its own photos. Each group's caption, shown under all its photos, is its
-  `roomMoments` line in `src/data/content.json`. To give one photo its own
-  caption, add it to `photoNotes`, keyed `"<spot id>/<file name>"`.
-- `rooms`: Day 11's three spots: the living room (left window, all three
-  panes), outside (the front door's glass panel) and the kitchen & bath
-  (right window);
-  `hit` is the clickable area and `windows` are the panes that glow when lit.
+- Day 11's scrapbook: one group of polaroids per entry in `rooms`, in that
+  order, named by its `label`. Put each group's photos in
+  `src/days/day10/photos/<room id>/` (`living-room`, `front-door`,
+  `kid-room`), prepared with
+  `swift scripts/prep-photo.swift <iPhone photo> <group folder>/1.jpg`. They
+  show in file-name order (up to 4 on the page; all of them in the close-up).
+  Each group's caption is its `roomMoments` line in `src/data/content.json`;
+  to give one photo its own caption, add it to `photoNotes`, keyed
+  `"<room id>/<file name>"`. The day is done once every group has been looked
+  through, and those groups' windows glow on the home screen.
+- `rooms`: also the windows that glow on the home screen (`hit` and
+  `windows`: the left window, the front door's glass panel, the right
+  window).
 - `chimney`: the top of the chimney (not used by any day right now).
 
 ## How it's built
@@ -123,7 +126,7 @@ All positions are in the house picture's own pixels (1600×1000):
 - Vite + TypeScript, no UI framework. `npm run build` type-checks and builds to `dist/`.
 - `src/main.ts`: hash router (`#/` home, `#/day/N`).
 - `src/home.ts`: the house, doors, snowfall, and saved lights/rooms/snowflakes.
-- `src/shell.ts`: the page around each day (title, Back to House, music and
+- `src/shell.ts`: the page around each day (title, Back button, music and
   sound buttons; sound is off by default).
 - `src/lib/flat.ts`: flat pixel-art helpers. Day 3's snowman and snowglobe
   (`src/days/day02/pieces.ts`) and Day 1's elves and pet (`src/days/day06/elf.ts`)

@@ -18,7 +18,7 @@ export function openDay(root: HTMLElement, day: number): () => void {
 
   const sound = soundToggle();
   pauseMusic(OWN_MUSIC.includes(day));
-  const back = h('a', { class: 'btn back', href: '#/' }, withIcon('home', 'Back to House'));
+  const back = h('a', { class: 'btn back', href: '#/' }, withIcon('home', 'Back'));
   const stage = h('main', { class: 'stage', id: 'stage' });
 
   root.replaceChildren(
