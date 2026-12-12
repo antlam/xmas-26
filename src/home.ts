@@ -23,7 +23,6 @@ function countdownText(day: number): string {
 
 // Pixel shapes for the doors ('#' is a filled pixel).
 const LOCK = ['..###..', '.#...#.', '.#...#.', '#######', '###.###', '###.###', '#######'];
-const TICK = ['......##', '.....##.', '##..##..', '.####...', '..##....'];
 const CARET = ['#######', '.#####.', '..###..', '...#...'];
 
 /** Draws a pixel shape as one path, each pixel `cell` units square. */
@@ -142,12 +141,10 @@ export function mountHome(root: HTMLElement): () => void {
           pixels(CARET, 10, 0, 0, 'door-caret-px', svg('g', { class: 'door-caret-bob' }, caret));
         }
       } else {
-        // Opened: a gold badge with the number and a green tick in its corner.
+        // Opened: a green badge (ready is red), so colour alone says it's done.
         svg('rect', { class: 'badge-shadow', x: cx - 26, y: cy - 20, width: 52, height: 52 }, face);
         svg('rect', { class: 'opened-badge', x: cx - 26, y: cy - 26, width: 52, height: 52 }, face);
         svg('text', { class: 'opened-num', x: cx, y: cy + 1 }, face).textContent = String(d.day);
-        svg('rect', { class: 'tick-badge', x: cx + 12, y: cy - 40, width: 28, height: 28 }, face);
-        pixels(TICK, 3, cx + 14.5, cy - 36, 'tick', face);
       }
       svg('rect', { class: 'focus-ring', x: d.x - 10, y: d.y - 10, width: d.w + 20, height: d.h + 20 }, g);
 
