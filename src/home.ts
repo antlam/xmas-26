@@ -21,6 +21,20 @@ function countdownText(day: number): string {
   return `${fmt(Math.floor(s / 3600))}:${fmt(Math.floor((s % 3600) / 60))}:${fmt(s % 60)}`;
 }
 
+// Pixel shapes for the doors ('#' is a filled pixel).
+const LOCK = ['..###..', '.#...#.', '.#...#.', '#######', '###.###', '###.###', '#######'];
+const TICK = ['......##', '.....##.', '##..##..', '.####...', '..##....'];
+const CARET = ['#######', '.#####.', '..###..', '...#...'];
+
+/** Draws a pixel shape as one path, each pixel `cell` units square. */
+function pixels(rows: string[], cell: number, x: number, y: number, cls: string, parent: SVGElement) {
+  let d = '';
+  rows.forEach((row, py) => {
+    for (let px = 0; px < row.length; px++) if (row[px] === '#') d += `M${x + px * cell} ${y + py * cell}h${cell}v${cell}h-${cell}z`;
+  });
+  return svg('path', { class: cls, d, 'shape-rendering': 'crispEdges' }, parent);
+}
+
 /** A little pixel moon with craters. */
 function moon(): HTMLElement {
   const c = pixelCanvas(16, 16, 'moon');
@@ -100,22 +114,40 @@ export function mountHome(root: HTMLElement): () => void {
         unlocked ? `Day ${d.day}: ${title}${opened ? ' (opened)' : ''}` : `Day ${d.day}, locked. Opens ${unlockTime(d.day).toDateString()}`,
       );
       const cx = d.x + d.w / 2;
-      const cy = d.y + d.h / 2;
+      // A door can set where its badge sits (the front door keeps its wreath clear).
+      const cy = (d as { badgeY?: number }).badgeY ?? d.y + d.h / 2;
       svg('rect', { class: 'door-hit', x: d.x - 8, y: d.y - 8, width: d.w + 16, height: d.h + 16, rx: 14 }, g);
       let count: SVGTextElement | undefined;
+      // Everything that lifts on hover and dips when pressed.
+      const face = svg('g', { class: 'door-face' }, g);
       if (state === 'locked') {
+        // Frosted over, with a padlock, the number and a countdown.
         svg('rect', { class: 'frost', x: d.x, y: d.y, width: d.w, height: d.h, fill: 'url(#pxfrost)' }, g);
-        svg('text', { class: 'door-num locked-num', x: cx, y: cy - 4 }, g).textContent = String(d.day);
-        count = svg('text', { class: 'door-count', x: cx, y: cy + 40 }, g);
+        g.insertBefore(g.lastChild!, face); // frost stays put under the face
+        pixels(LOCK, 5, cx - 17, cy - 58, 'door-lock', face);
+        svg('text', { class: 'door-num locked-num', x: cx, y: cy + 4 }, face).textContent = String(d.day);
+        count = svg('text', { class: 'door-count', x: cx, y: cy + 44 }, face);
         count.textContent = countdownText(d.day);
       } else if (state === 'ready') {
+        // Ready to open: a glowing frame and a red badge; tonight's also gets
+        // the red caret bobbing above it.
         svg('rect', { class: 'ready-ring', x: d.x - 5, y: d.y - 5, width: d.w + 10, height: d.h + 10 }, g);
-        svg('rect', { class: 'num-badge', x: cx - 40, y: cy - 46, width: 80, height: 80 }, g);
-        svg('text', { class: 'door-num ready-num', x: cx, y: cy - 4 }, g).textContent = String(d.day);
-        svg('text', { class: 'door-hint', x: cx, y: d.y + d.h - 10 }, g).textContent = 'Open me!';
+        g.insertBefore(g.lastChild!, face);
+        svg('rect', { class: 'badge-shadow', x: cx - 40, y: cy - 38, width: 80, height: 80 }, face);
+        svg('rect', { class: 'num-badge', x: cx - 40, y: cy - 46, width: 80, height: 80 }, face);
+        svg('text', { class: 'door-num ready-num', x: cx, y: cy - 4 }, face).textContent = String(d.day);
+        svg('text', { class: 'door-hint', x: cx, y: Math.max(d.y + d.h - 10, cy + 54) }, face).textContent = 'Open me!';
+        if (d.day === latest) {
+          const caret = svg('g', { class: 'door-caret', transform: `translate(${cx - 35} ${d.y - 58})` }, g);
+          pixels(CARET, 10, 0, 0, 'door-caret-px', svg('g', { class: 'door-caret-bob' }, caret));
+        }
       } else {
-        svg('rect', { class: 'opened-badge', x: cx - 24, y: cy - 24, width: 48, height: 48 }, g);
-        svg('text', { class: 'opened-num', x: cx, y: cy + 1 }, g).textContent = String(d.day);
+        // Opened: a gold badge with the number and a green tick in its corner.
+        svg('rect', { class: 'badge-shadow', x: cx - 26, y: cy - 20, width: 52, height: 52 }, face);
+        svg('rect', { class: 'opened-badge', x: cx - 26, y: cy - 26, width: 52, height: 52 }, face);
+        svg('text', { class: 'opened-num', x: cx, y: cy + 1 }, face).textContent = String(d.day);
+        svg('rect', { class: 'tick-badge', x: cx + 12, y: cy - 40, width: 28, height: 28 }, face);
+        pixels(TICK, 3, cx + 14.5, cy - 36, 'tick', face);
       }
       svg('rect', { class: 'focus-ring', x: d.x - 10, y: d.y - 10, width: d.w + 20, height: d.h + 20 }, g);
 

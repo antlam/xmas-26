@@ -106,17 +106,39 @@ button { font: inherit; }
 .door .focus-ring { fill: none; stroke: var(--butter); stroke-width: 10; opacity: 0; }
 .door:focus-visible .focus-ring { opacity: 1; }
 .door-num { font-family: var(--pixel); text-anchor: middle; dominant-baseline: middle; }
-.locked-num { font-size: 50px; fill: var(--sage-deep); }
+
+/* Every door's face lifts on hover and dips when pressed. */
+.door-face { transition: transform 0.1s steps(2); }
+.door:hover .door-face, .door:focus-visible .door-face { transform: translateY(-6px); }
+.door:active .door-face { transform: translateY(3px); }
+.badge-shadow { fill: #16302099; }
+
+/* Locked: frosted, padlock, number and countdown. */
+.door.locked { cursor: not-allowed; }
+.door-lock { fill: var(--sage-deep); }
+.locked-num { font-size: 44px; fill: var(--sage-deep); }
 .door-count { font-family: var(--pixel); font-size: 17px; fill: var(--pine); text-anchor: middle; dominant-baseline: middle; }
 .door.locked:hover .frost { fill-opacity: 0.9; }
-.ready-ring { fill: none; stroke: var(--butter); stroke-width: 10; stroke-dasharray: 20 10; animation: pulse 1.2s steps(2) infinite; }
+.door.locked:hover .door-lock, .door.locked:hover .locked-num { fill: var(--pine); }
+.door.locked:active .door-face { transform: none; }
+
+/* Ready: glowing frame, red badge, "Open me!" (and tonight's caret). */
+.ready-ring { fill: none; stroke: var(--butter); stroke-width: 10; animation: pulse 1.2s steps(2) infinite; }
 .num-badge { fill: var(--berry); stroke: var(--cream); stroke-width: 6; }
 .ready-num { font-size: 40px; fill: var(--cream); }
 .door-hint { font-family: var(--pixel); font-size: 16px; fill: var(--butter); text-anchor: middle; paint-order: stroke; stroke: var(--pine-dark); stroke-width: 8px; }
-.door.ready:hover .num-badge { fill: #d34b38; }
+.door.ready:hover .num-badge { fill: #d34b38; stroke: var(--butter); }
+.door.ready:hover .ready-ring { stroke-opacity: 1; animation: none; }
+.door-caret-px { fill: #d23a32; }
+.door-caret-bob { animation: door-caret-bob 0.9s steps(2) infinite; }
+@keyframes door-caret-bob { from { transform: translateY(0); } to { transform: translateY(14px); } }
+
+/* Opened: gold badge with a green tick. */
 .opened-badge { fill: var(--butter); stroke: var(--pine-dark); stroke-width: 5; }
 .opened-num { font-family: var(--pixel); font-size: 20px; fill: var(--ink); text-anchor: middle; dominant-baseline: middle; }
-.door.opened:hover .opened-badge { fill: #fff; }
+.tick-badge { fill: var(--sage-deep); stroke: var(--pine-dark); stroke-width: 4; }
+.tick { fill: var(--cream); }
+.door.opened:hover .opened-badge { fill: #f6d98a; stroke: var(--cream); }
 .door.wiggle { animation: wiggle 0.5s; transform-box: fill-box; transform-origin: center; }
 
 /* Lights */

@@ -356,12 +356,12 @@
 <rect x="1038" y="226" width="14" height="14" fill="#2d5a3a"/>
 <path d="M984 234 q30 -10 61 -2 q30 -10 61 2 v4 h-122 z" fill="#ffffff"/>
 <rect x="1176" y="324" width="110" height="10" fill="#00000022"/>
-<rect x="1170" y="248" width="110" height="82" fill="#f6eedd"/>
-<rect x="1164" y="236" width="122" height="22" fill="#efe3c8"/>
-<rect x="1217" y="236" width="16" height="94" fill="#3f7a4f"/>
-<rect x="1170" y="286" width="110" height="12" fill="#3f7a4f"/>
-<path d="M1225 238 q-30 -26 -34 -4 q4 14 34 4 z M1225 238 q30 -26 34 -4 q-4 14 -34 4 z" fill="#3f7a4f"/>
-<rect x="1218" y="230" width="14" height="14" fill="#3f7a4f"/>
+<rect x="1170" y="248" width="110" height="82" fill="#c3402e"/>
+<rect x="1164" y="236" width="122" height="22" fill="#c3402e"/>
+<rect x="1217" y="236" width="16" height="94" fill="#edc76a"/>
+<rect x="1170" y="286" width="110" height="12" fill="#edc76a"/>
+<path d="M1225 238 q-30 -26 -34 -4 q4 14 34 4 z M1225 238 q30 -26 34 -4 q-4 14 -34 4 z" fill="#edc76a"/>
+<rect x="1218" y="230" width="14" height="14" fill="#edc76a"/>
 <path d="M1164 238 q30 -10 61 -2 q30 -10 61 2 v4 h-122 z" fill="#ffffff"/>
 <rect x="426" y="884" width="110" height="10" fill="#00000022"/>
 <rect x="420" y="808" width="110" height="82" fill="#edc76a"/>
@@ -391,9 +391,9 @@
 <ellipse cx="320" cy="782" rx="70" ry="34" fill="#ffffff"/>
 <circle cx="320" cy="730" r="30" fill="#ffffff"/>
 <rect x="288" y="748" width="64" height="12" fill="#c3402e"/><rect x="330" y="756" width="12" height="30" fill="#c3402e"/>
-<rect x="292" y="682" width="56" height="10" fill="#1f1f1f"/><rect x="300" y="650" width="40" height="34" fill="#1f1f1f"/><rect x="300" y="672" width="40" height="6" fill="#c3402e"/>
-<rect x="298" y="712" width="20" height="20" fill="#1f1f1f"/><rect x="324" y="712" width="20" height="20" fill="#1f1f1f"/>
-<polygon points="314,734 356,740 314,750" fill="#e0823c"/>
+<rect x="300" y="664" width="40" height="34" fill="#1f1f1f"/><rect x="300" y="686" width="40" height="6" fill="#c3402e"/><rect x="290" y="696" width="60" height="10" fill="#1f1f1f"/>
+<g fill="#1f1f1f"><rect x="304" y="716" width="9" height="9"/><rect x="327" y="716" width="9" height="9"/><rect x="304" y="738" width="6" height="6"/><rect x="312" y="742" width="6" height="6"/><rect x="322" y="742" width="6" height="6"/><rect x="330" y="738" width="6" height="6"/></g>
+<polygon points="318,727 344,731 318,736" fill="#e0823c"/>
 <g fill="#1f1f1f"><rect x="310" y="768" width="20" height="20"/><rect x="310" y="806" width="20" height="20"/><rect x="310" y="842" width="20" height="20"/></g>
 <path d="M282 780 L244 752 M358 780 L396 752" stroke="#5a3a22" stroke-width="7"/>
 <path d="M0 880 Q200 860 400 878 T800 886 T1200 874 T1600 882 V1000 H0 Z" fill="#efe3c8"/>
