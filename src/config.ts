@@ -9,7 +9,7 @@ const params = new URLSearchParams(location.search);
  * TEMPORARY: unlocks every day for everyone, for grown-up testing.
  * Set back to false before the first day (Mon Dec 14), or the surprise is spoiled!
  */
-export const UNLOCK_ALL = true;
+export const UNLOCK_ALL = false;
 
 /** `?preview=all` unlocks every day (just for that visit). */
 export const PREVIEW_ALL = UNLOCK_ALL || params.get('preview') === 'all';
