@@ -12,7 +12,12 @@ Anyone can read this repo, so:
 
 - **First names only** in `src/data/content.json`. No surnames, ages, school
   names, addresses, or anything else that identifies us.
-- **No family photos** in the repo. Kid's drawings are fine.
+- **No family photos** in the repo. Kid's drawings are fine. The one
+  exception is Day 11's before-the-renos photos of the house (our choice),
+  which are public like the rest of the site. Run each through
+  `scripts/prep-photo.swift` first: it removes the GPS location (iPhone
+  photos record exactly where they were taken), the camera and the date. No
+  people in them, and no house number.
 - The site has `noindex, nofollow` and a `robots.txt` that disallows all
   crawling, but anyone with the link can still open it.
 - Everything the family makes (lights, snowman, outfits, scores) is saved
@@ -101,6 +106,13 @@ All positions are in the house picture's own pixels (1600×1000):
   in the yard, and 12 the front door.
 - `lightPoints`: the dots for String the Lights (`src/days/day01`, not on any day right now). Keep the `id`s
   stable once lights are saved, or saved strands will lose those points.
+- Day 11's photos: put them in `src/days/day10/photos/<spot id>/` (spot ids:
+  `living-room`, `front-door`, `kid-room`), prepared with
+  `swift scripts/prep-photo.swift <iPhone photo> <spot folder>/1.jpg`. They
+  show in file-name order, and the arrows go through every spot's photos in
+  turn. A message for each photo goes in `photoNotes` in
+  `src/data/content.json`, keyed `"<spot id>/<file name>"`; without one the
+  spot's `roomMoments` line shows.
 - `rooms`: Day 11's three spots: the living room (left window, all three
   panes), the front door (its glass panel) and the bedroom (right window);
   `hit` is the clickable area and `windows` are the panes that glow when lit.
