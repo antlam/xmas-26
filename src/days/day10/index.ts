@@ -1,8 +1,8 @@
 // Day 11: Light Up the House. Click a spot on the house (a window or the front
 // door) to switch its light on and see a family moment. A red caret, like the
-// one on Day 1, bobs above each spot still to light. Spots with
-// before-the-renos photos open them full screen, with arrows to go through
-// every spot's photos.
+// one on Day 1, bobs above each spot still to light. Each spot opens its own
+// group of before-the-renos photos full screen, with arrows to go through
+// that group.
 import house from '../../data/house.json';
 import type { DayContext } from '../types';
 import { createPixelHouse } from '../../lib/pixelHouse';
@@ -92,6 +92,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
     next,
   ]);
   viewer.hidden = true;
+  let group: Slide[] = []; // the open spot's photos
   let at = 0;
 
   container.replaceChildren(
@@ -161,28 +162,23 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   }
 
   function openPhotos(id: string) {
-    const first = slides.findIndex((s) => s.spot === id);
-    if (first < 0) return;
+    group = slides.filter((s) => s.spot === id);
+    if (!group.length) return;
     viewer.hidden = false;
-    show(first);
+    show(0);
     close.focus();
   }
 
   function show(i: number) {
-    at = Math.max(0, Math.min(slides.length - 1, i));
-    const s = slides[at];
+    at = Math.max(0, Math.min(group.length - 1, i));
+    const s = group[at];
     photo.src = s.url;
     photo.alt = `${s.label} before the renos`;
     vLabel.textContent = s.label;
-    vCount.textContent = `${at + 1} / ${slides.length}`;
+    vCount.textContent = `${at + 1} / ${group.length}`;
     vNote.textContent = notes[`${s.spot}/${s.file}`] ?? moments[s.spot] ?? '';
     prev.hidden = at === 0;
-    next.hidden = at === slides.length - 1;
-    // Reaching a spot's photos switches its light on too.
-    if (light(s.spot)) {
-      shown = s.spot;
-      paint();
-    }
+    next.hidden = at === group.length - 1;
   }
 
   function closeViewer() {
@@ -198,7 +194,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
   const onKey = (e: KeyboardEvent) => {
     if (viewer.hidden) return;
     if (e.key === 'ArrowLeft' && at > 0) show(at - 1);
-    else if (e.key === 'ArrowRight' && at < slides.length - 1) show(at + 1);
+    else if (e.key === 'ArrowRight' && at < group.length - 1) show(at + 1);
     else if (e.key === 'Escape') closeViewer();
   };
   window.addEventListener('keydown', onKey);

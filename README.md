@@ -109,12 +109,12 @@ All positions are in the house picture's own pixels (1600×1000):
 - Day 11's photos: put them in `src/days/day10/photos/<spot id>/` (spot ids:
   `living-room`, `front-door`, `kid-room`), prepared with
   `swift scripts/prep-photo.swift <iPhone photo> <spot folder>/1.jpg`. They
-  show in file-name order, and the arrows go through every spot's photos in
-  turn. A message for each photo goes in `photoNotes` in
+  show in file-name order; each spot opens only its own photos. A message for each photo goes in `photoNotes` in
   `src/data/content.json`, keyed `"<spot id>/<file name>"`; without one the
   spot's `roomMoments` line shows.
 - `rooms`: Day 11's three spots: the living room (left window, all three
-  panes), the front door (its glass panel) and the bedroom (right window);
+  panes), outside (the front door's glass panel) and the kitchen & bath
+  (right window);
   `hit` is the clickable area and `windows` are the panes that glow when lit.
 - `chimney`: the top of the chimney (not used by any day right now).
 
