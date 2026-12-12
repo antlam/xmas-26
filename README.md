@@ -99,11 +99,11 @@ All positions are in the house picture's own pixels (1600×1000):
   is the present in the yard by the snowman, 2 (Snowball Toss) the left window, 3 the snowman,
   4 the tree, 5 the right window, 6-9 presents on the roof, 10 and 11 presents
   in the yard, and 12 the front door.
-- `lightPoints`: the dots for hanging lights, the first step of Day 11 (Light Up the House). Keep the `id`s
+- `lightPoints`: the dots for String the Lights (`src/days/day01`, not on any day right now). Keep the `id`s
   stable once lights are saved, or saved strands will lose those points.
-- `rooms`: Day 11's rooms (each big window is one room across its three
-  panes: the living room on the left, the bedroom on the right); `hit` is the clickable area and `windows` are the
-  panes that glow when the room is lit.
+- `rooms`: Day 11's three spots: the living room (left window, all three
+  panes), the front door (its glass panel) and the bedroom (right window);
+  `hit` is the clickable area and `windows` are the panes that glow when lit.
 - `chimney`: the top of the chimney (not used by any day right now).
 
 ## How it's built
@@ -127,8 +127,7 @@ All positions are in the house picture's own pixels (1600×1000):
   uses the Day 1 elves via `src/days/day06/family.ts`), and `day02`-`day05` are
   Days 3-6, except that Snow Day Dash (`day05`) is Day 8 and Jingle Keys
   (`day08`) is Day 6. Day 10 is `day11` (Spelling Presents) and Day 11 is `day10`
-  (Light Up the House), which starts with String the Lights: hang lights, flip
-  the switch, then light the rooms. `day01` is no longer a day of its own. The
+  (Light Up the House). String the Lights (`day01`) is set aside, not on any day. The
   folders and save keys kept their names so nothing saved is lost.
   Days not built yet show a "still being wrapped" placeholder in preview.
 - `src/engine/`: shared retro arcade engine for Days 4 and 8

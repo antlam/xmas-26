@@ -9,7 +9,7 @@ type Loader = () => Promise<DayModule>;
 // swapped places too.
 const loaders: Record<number, Loader> = {
   1: () => import('./day06/index.ts'), // Elf Yourselves
-  2: () => import('./snowball/index.ts'), // Snowball Toss (String the Lights is now part of Day 11)
+  2: () => import('./snowball/index.ts'), // Snowball Toss (String the Lights, in day01, is set aside)
   3: () => import('./day02/index.ts'), // Build a Snowman
   4: () => import('./day03/index.ts'), // Reindeer Catch
   5: () => import('./day04/index.ts'), // Gingerbread Icing
