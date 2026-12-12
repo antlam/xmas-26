@@ -1,7 +1,7 @@
 # Twelve Nights of Christmas
 
 A family countdown to Christmas: one new interactive "day" each evening from
-Mon Dec 14 to Fri Dec 25, 2026, opened together on a desktop browser (at least
+Sun Dec 13 to Thu Dec 24 (Christmas Eve), 2026, opened together on a desktop browser (at least
 1280px wide).
 
 Live site: https://antlam.github.io/xmas-26/ (not indexed by search engines)
@@ -40,7 +40,7 @@ Open http://localhost:5173/xmas-26/ (Vite shows the exact port).
 ## Preview any day
 
 Days unlock at local midnight: Day N opens on `START_DATE + (N - 1)`, set in
-`src/config.ts` (`START_DATE = "2026-12-14"`). To test before then:
+`src/config.ts` (`START_DATE = "2026-12-13"`). To test before then:
 
 - `?preview=all` unlocks every day: http://localhost:5173/xmas-26/?preview=all
 - `?date=2026-12-20` pretends it's that date: http://localhost:5173/xmas-26/?date=2026-12-20
@@ -49,7 +49,7 @@ Days unlock at local midnight: Day N opens on `START_DATE + (N - 1)`, set in
 Both work on the live site too.
 
 `UNLOCK_ALL` in `src/config.ts` opens every day for everyone (used for
-grown-up testing). **Set it to `false` before Mon Dec 14.** To reset saved progress, open the browser's
+grown-up testing). **Keep it `false` from Sun Dec 13 on.** To reset saved progress, open the browser's
 dev tools and clear the site's storage (localStorage keys start with
 `xmas26:`; keepsake pictures are in the IndexedDB database `xmas26`).
 

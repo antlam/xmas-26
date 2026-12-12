@@ -188,7 +188,7 @@ export function mount(container: HTMLElement, ctx: DayContext) {
         card.classList.add('flipped');
         sfx.win();
         sparkle();
-        msg.textContent = 'Merry Christmas! 🎄';
+        msg.textContent = 'Happy Christmas Eve! See you in the morning! 🎄';
         toGallery.hidden = false;
         ctx.complete();
       });

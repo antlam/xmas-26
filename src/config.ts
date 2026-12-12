@@ -1,13 +1,13 @@
 // Day N unlocks at local midnight on START_DATE + (N - 1).
-// Day 1 = Mon Dec 14, Day 12 = Fri Dec 25.
-export const START_DATE = '2026-12-14';
+// Day 1 = Sun Dec 13, Day 12 = Thu Dec 24 (Christmas Eve), like an advent calendar.
+export const START_DATE = '2026-12-13';
 export const DAY_COUNT = 12;
 
 const params = new URLSearchParams(location.search);
 
 /**
  * TEMPORARY: unlocks every day for everyone, for grown-up testing.
- * Set back to false before the first day (Mon Dec 14), or the surprise is spoiled!
+ * Keep false once the family is playing (from Sun Dec 13), or the surprise is spoiled!
  */
 export const UNLOCK_ALL = false;
 
