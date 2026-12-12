@@ -135,7 +135,6 @@ export function mountHome(root: HTMLElement): () => void {
         svg('rect', { class: 'badge-shadow', x: cx - 40, y: cy - 38, width: 80, height: 80 }, face);
         svg('rect', { class: 'num-badge', x: cx - 40, y: cy - 46, width: 80, height: 80 }, face);
         svg('text', { class: 'door-num ready-num', x: cx, y: cy - 4 }, face).textContent = String(d.day);
-        svg('text', { class: 'door-hint', x: cx, y: Math.max(d.y + d.h - 10, cy + 54) }, face).textContent = 'Open me!';
         if (d.day === latest) {
           const caret = svg('g', { class: 'door-caret', transform: `translate(${cx - 35} ${d.y - 58})` }, g);
           pixels(CARET, 10, 0, 0, 'door-caret-px', svg('g', { class: 'door-caret-bob' }, caret));

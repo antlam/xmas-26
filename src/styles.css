@@ -122,11 +122,10 @@ button { font: inherit; }
 .door.locked:hover .door-lock, .door.locked:hover .locked-num { fill: var(--pine); }
 .door.locked:active .door-face { transform: none; }
 
-/* Ready: glowing frame, red badge, "Open me!" (and tonight's caret). */
+/* Ready: glowing frame and red badge (and tonight's caret). */
 .ready-ring { fill: none; stroke: var(--butter); stroke-width: 10; animation: pulse 1.2s steps(2) infinite; }
 .num-badge { fill: var(--berry); stroke: var(--cream); stroke-width: 6; }
 .ready-num { font-size: 40px; fill: var(--cream); }
-.door-hint { font-family: var(--pixel); font-size: 16px; fill: var(--butter); text-anchor: middle; paint-order: stroke; stroke: var(--pine-dark); stroke-width: 8px; }
 .door.ready:hover .num-badge { fill: #d34b38; stroke: var(--butter); }
 .door.ready:hover .ready-ring { stroke-opacity: 1; animation: none; }
 .door-caret-px { fill: #d23a32; }
