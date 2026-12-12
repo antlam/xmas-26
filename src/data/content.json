@@ -93,16 +93,14 @@
     "front-door/1.jpg": "Outside, a giant hole was dug beside the house.",
     "front-door/2.jpg": "The backyard, with the old garage and a wobbly fence.",
     "front-door/3.jpg": "Inside the old garage, looking at its big wooden door.",
-    "kid-room/1.jpg": "The old kitchen, full of tools, with a chandelier and a hole in the ceiling.",
     "kid-room/2.jpg": "The kitchen corner by the back door.",
     "kid-room/3.jpg": "The kitchen walls, opened up.",
     "kid-room/4.jpg": "Inside the walls: wood, wires and fluffy pink insulation!",
-    "kid-room/5.jpg": "The old bathroom, all the way down to the wood.",
-    "kid-room/6.jpg": "After: a bright new kitchen floor and a shiny new fridge!"
+    "kid-room/5.jpg": "The old bathroom, all the way down to the wood."
   },
   "roomMoments": {
     "front-door": "Outside, before the renos: diggers, a big hole and the old garage.",
-    "kid-room": "The kitchen and bathroom, before and after the renos.",
+    "kid-room": "The kitchen and bathroom, before the renos.",
     "living-room": "The living room, before and after the renos."
   },
   "spelling": {
