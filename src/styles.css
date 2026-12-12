@@ -75,7 +75,6 @@ button { font: inherit; }
   padding: 22px 36px 0;
 }
 .home-bar h1 { font-size: 36px; color: var(--cream); text-shadow: 4px 4px 0 var(--berry-deep); }
-.home-message { margin: 14px 0 0; font-size: 26px; font-weight: 700; color: var(--butter); }
 .home-stage { position: absolute; inset: 130px 0 0 0; z-index: 1; }
 .pixel-house { position: relative; width: 100%; height: 100%; }
 /* Snowy ground under the house picture that runs to both edges. The picture is

@@ -5,11 +5,7 @@
     "signoff": "Love, the North Pole Elves"
   },
   "home": {
-    "title": "Twelve Nights of Christmas",
-    "beforeStart": "The first window opens in {sleeps}!",
-    "ready": "Day {day} is ready! Click the glowing window.",
-    "allOpened": "You opened tonight's window. See you tomorrow night!",
-    "christmas": "Merry Christmas! Every window is open."
+    "title": "Twelve Nights of Christmas"
   },
   "days": {
     "1": {

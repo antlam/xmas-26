@@ -1,6 +1,6 @@
 import content from './data/content.json';
 import house from './data/house.json';
-import { DAY_COUNT, isUnlocked, latestUnlocked, msUntil, sleepsUntil, unlockTime } from './config';
+import { isUnlocked, latestUnlocked, msUntil, sleepsUntil, unlockTime } from './config';
 import { createPixelHouse } from './lib/pixelHouse';
 import { pixelArt } from './engine/sprites';
 import { pixelCanvas } from './lib/pixel';
@@ -19,17 +19,6 @@ function countdownText(day: number): string {
   const ms = msUntil(day);
   const s = Math.floor(ms / 1000);
   return `${fmt(Math.floor(s / 3600))}:${fmt(Math.floor((s % 3600) / 60))}:${fmt(s % 60)}`;
-}
-
-function headline(): string {
-  const latest = latestUnlocked();
-  if (latest === 0) {
-    const n = sleepsUntil(1);
-    return content.home.beforeStart.replace('{sleeps}', n === 1 ? '1 sleep' : `${n} sleeps`);
-  }
-  if (latest >= DAY_COUNT && isOpened(DAY_COUNT)) return content.home.christmas;
-  if (!isOpened(latest)) return content.home.ready.replace('{day}', String(latest));
-  return content.home.allOpened;
 }
 
 /** A little pixel moon with craters. */
@@ -62,7 +51,6 @@ function moon(): HTMLElement {
 
 export function mountHome(root: HTMLElement): () => void {
   const sound = soundToggle();
-  const message = h('p', { class: 'home-message', text: headline() });
   const view = createPixelHouse('home-house');
 
   // Persisted creations from earlier days.
@@ -87,7 +75,7 @@ export function mountHome(root: HTMLElement): () => void {
       stars,
       moon(),
       h('header', { class: 'home-bar' }, [
-        h('div', {}, [h('h1', { text: content.home.title }), message]),
+        h('div', {}, [h('h1', { text: content.home.title })]),
         h('div', { class: 'shell-tools' }, [sound.el]),
       ]),
       h('div', { class: 'home-stage' }, [view.el]),
@@ -163,7 +151,6 @@ export function mountHome(root: HTMLElement): () => void {
     for (const [day, el] of doorEls) {
       if (el.state === 'locked' && isUnlocked(day)) {
         drawDoors();
-        message.textContent = headline();
         return;
       }
       if (el.count) el.count.textContent = countdownText(day);

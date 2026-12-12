@@ -55,7 +55,7 @@ All text lives in `src/data/content.json`:
 | Key | What it is |
 | --- | --- |
 | `family.names`, `family.pet` | Names (or initials) of the three of us, and the pet, for Day 1 (Elf Yourselves) |
-| `home` | Home-screen headline messages |
+| `home` | The home-screen title |
 | `days."1"` … `days."12"` | Each day's `title`, `message` and `activity` (neither is shown at the moment) |
 | `snowmanLines` | Silly things the Day 3 snowman says |
 | `reindeerNames`, `reindeerCheers` | Day 4 reindeer names and end-of-game cheers |
